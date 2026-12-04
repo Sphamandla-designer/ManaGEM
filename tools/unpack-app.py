@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Unpack the bundled product prototype into a normal project folder at app/.
 
-    python3 tools/unpack-app.py            # writes app/ from reference/product/managem-app.html
+    python3 tools/unpack-app.py [--force]  # writes app/ from reference/product/managem-app.html
+
+app/ is now edited directly (data in app/data, screens wired to it), so the script refuses to
+replace an existing app/ unless --force is given.
 
 reference/product/managem-app.html is left untouched. The bundle is a loader script
 plus a JSON manifest of gzip+base64 resources keyed by UUID, and a page template that
@@ -22,7 +25,7 @@ Result:
 The JSX is compiled in the browser by Babel standalone, which fetches each src with
 XHR, so app/ must be served over http (python3 -m http.server), not opened as a file.
 """
-import base64, gzip, json, os, re, shutil, zlib
+import base64, gzip, json, os, re, shutil, sys, zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROTO = os.path.join(ROOT, 'reference', 'product', 'managem-app.html')
@@ -51,6 +54,9 @@ def main():
         data[k] = (v['mime'], raw)
 
     if os.path.isdir(OUT):
+        # app/ is now the source of the product: never overwrite it by accident.
+        if '--force' not in sys.argv:
+            sys.exit('app/ already exists and is now edited directly. Re-run with --force to replace it from the bundle.')
         shutil.rmtree(OUT)
     for d in ('vendor', 'src', 'styles', 'assets/fonts'):
         os.makedirs(os.path.join(OUT, d))

@@ -16,7 +16,7 @@ export const issuedVersions = (quote, today) => (quote ? quote.versions.filter((
 export const latestIssued = (quote, today) => issuedVersions(quote, today).slice(-1)[0] || null;
 /** The version whose value counts: the accepted one, else the latest issued one. */
 export const countingVersion = (quote, today) => acceptedVersion(quote) || latestIssued(quote, today);
-export const quoteValue = (db, quote, today) => { const v = countingVersion(quote, today); return v ? versionValue(db, v) : 0; };
+export const quoteAmount = (db, quote, today) => { const v = countingVersion(quote, today); return v ? versionValue(db, v) : 0; };
 
 /** Draft | Sent | Superseded | Accepted | Declined | Expired */
 export const versionStatus = (quote, version, today) => {

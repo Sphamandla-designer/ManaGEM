@@ -24,6 +24,12 @@ later is a small edit.
 8. **Finance** is a user access level for the bookkeeper, shown with the existing neutral badge.
 9. **Inspecting is a permission** on the user. By default foremen and sales managers have it.
 
+10a. **Financial year — NEEDS CLIENT CONFIRMATION.** "This year" and quarters follow the
+    company's financial year (`fyStartMonth`). The prototype assumes it starts in **January**.
+10b. **Weeks run Monday to Sunday.**
+10c. **Completed without the customer's sign-off** stays in the completed stage and is flagged
+    "awaiting sign-off".
+
 ## Made while building the data
 
 10. **Today is fixed at 6 May 2026** for every relative date, period and aging figure.
@@ -46,7 +52,8 @@ later is a small edit.
 18. **Quote line prices** come from the catalogue price on the day the version was issued.
     A line may carry a discount. A net price below cost needs a written reason.
 19. **Warranty starts on the job's completion date.** "Due soon" means the next maintenance
-    visit falls within 60 days of today. Expired warranties have no maintenance status.
+    visit, or the warranty's end date, falls within 60 days of today (60 days counts).
+    Expired warranties have no maintenance status.
 20. **Stock on hand is the sum of movements**, starting from an opening stock take.
     Low stock = physical, current product with on hand at or below its reorder level.
     Every dispatch and return names a job; receipts, transfers, counter sales and

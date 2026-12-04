@@ -1,0 +1,20 @@
+// Everything the screens and tests use: the dataset, settings and helpers.
+import * as dataset from './dataset.js';
+import { makeDb } from './helpers/db.js';
+export * from './config.js';
+export * from './ids.js';
+export * from './money.js';
+export * from './helpers/dates.js';
+export * from './helpers/periods.js';
+export * from './helpers/catalogue.js';
+export * from './helpers/quotes.js';
+export * from './helpers/invoices.js';
+export * from './helpers/jobs.js';
+export * from './helpers/sales.js';
+export * from './helpers/debtors.js';
+export * from './helpers/stock.js';
+export * from './helpers/warranties.js';
+export * from './helpers/targets.js';
+export * from './helpers/factory.js';
+export { makeDb, dataset };
+export const db = makeDb(dataset);

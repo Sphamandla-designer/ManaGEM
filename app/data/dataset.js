@@ -2,7 +2,7 @@
 // The prototype's one dataset. Money is integer cents ex VAT unless noted. See SCHEMA.md.
 
 export const companies = [
-  {"id":"CO-01","name":"ManaGEM","jobPrefix":"MG-","accounting":"Sage","vatRatePct":15,"depositPct":50}
+  {"id":"CO-01","name":"ManaGEM","jobPrefix":"MG-","accounting":"Sage","vatRatePct":15,"depositPct":50,"fyStartMonth":1}
 ];
 
 export const customers = [

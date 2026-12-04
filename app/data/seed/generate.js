@@ -21,7 +21,7 @@ const R = (rands) => Math.round(rands * 100); // rands → cents
 const CO = 'CO-01';
 
 // ---------------------------------------------------------------- company
-const companies = [{ id: CO, name: 'ManaGEM', jobPrefix: 'MG-', accounting: 'Sage', vatRatePct: 15, depositPct: 50 }];
+const companies = [{ id: CO, name: 'ManaGEM', jobPrefix: 'MG-', accounting: 'Sage', vatRatePct: 15, depositPct: 50, fyStartMonth: 1 }];
 
 // ---------------------------------------------------------------- staff
 const staff = [
