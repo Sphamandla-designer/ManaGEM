@@ -1,41 +1,16 @@
 // ===== STAFF RECORDS =====
 
-const STAFF_MEMBERS = [
-  { id:'EMP-001', name:'Liam Botha',  jobTitle:'Sales Manager',     type:'Permanent',   dept:'Sales',         joined:'12 Jan 2020', phone:'+27 82 555 0017', email:'liam@managem.co.za', status:'Active' },
-  { id:'EMP-002', name:'Kagiso Dube',      jobTitle:'Sales Manager',     type:'Permanent',   dept:'Sales',         joined:'04 Apr 2021', phone:'+27 83 555 0023', email:'kagiso@managem.co.za',      status:'Active' },
-  { id:'EMP-003', name:'Zanele Ndlovu',  jobTitle:'Sales Rep',         type:'Permanent',   dept:'Sales',         joined:'18 Sep 2022', phone:'+27 71 555 0015', email:'zanele@managem.co.za',    status:'Active' },
-  { id:'EMP-004', name:'Johan Venter', jobTitle:'Sales Rep',         type:'Fixed-term',  dept:'Sales',         joined:'02 Feb 2023', phone:'+27 84 555 0025', email:'johan@managem.co.za',    status:'Active' },
-  { id:'EMP-005', name:'Sizwe Mthembu',  jobTitle:'Foreman',           type:'Permanent',   dept:'Operations',    joined:'15 Mar 2019', phone:'+27 82 555 0020', email:'sizwe@managem.co.za',    status:'Active' },
-  { id:'EMP-006', name:'Bongani Zulu',  jobTitle:'Foreman',           type:'Permanent',   dept:'Operations',    joined:'08 Aug 2021', phone:'+27 83 555 0024', email:'bongani@managem.co.za',   status:'Active' },
-  { id:'EMP-007', name:'Ruan Coetzee',  jobTitle:'Foreman',           type:'Contractor',  dept:'Operations',    joined:'22 Oct 2020', phone:'+27 82 555 0018', email:'ruanc@managem.co.za',   status:'Active' },
-  { id:'EMP-008', name:'Priya Govender', jobTitle:'Bookkeeper',        type:'Permanent',   dept:'Admin',         joined:'10 Jun 2018', phone:'+27 71 555 0016', email:'priya@managem.co.za',    status:'Active' },
-  { id:'EMP-009', name:'Gareth Fourie',    jobTitle:'Factory Lead',      type:'Permanent',   dept:'Factory',       joined:'01 Feb 2017', phone:'+27 83 555 0021', email:'gareth@managem.co.za',    status:'Active' }
-];
+// Current staff, from the dataset (data/views.js).
+const STAFF_MEMBERS = MG.staffRows();
 
-const STAFF_DELETED = [
-  { id:'EMP-010', name:'Farai Chikore',     role:'Sales Rep',         dept:'Sales',         joined:'12 May 2019', exit:'30 Sep 2024', reason:'Resigned',  status:'Inactive' },
-  { id:'EMP-011', name:'Kevin Reddy',    role:'Foreman',           dept:'Operations',    joined:'04 Mar 2020', exit:'15 Jan 2025', reason:'Retrenched',status:'Deleted' },
-  { id:'EMP-012', name:'Carla Viljoen',      role:'Sales Rep',         dept:'Sales',         joined:'18 Nov 2021', exit:'02 Mar 2026', reason:'Resigned',  status:'Inactive' }
-];
+// Staff who have left, from the dataset.
+const STAFF_DELETED = MG.staffLeftRows();
 
-const STAFF_FILES = [
-  { id:'F-2026-042', employee:'Sizwe Mthembu',  type:'Contract',     name:'Employment Contract 2024.pdf',  size:'420 KB', uploaded:'12 Jan 2024' },
-  { id:'F-2026-041', employee:'Liam Botha',  type:'ID Document',  name:'ID-Copy.pdf',                   size:'180 KB', uploaded:'12 Jan 2020' },
-  { id:'F-2026-040', employee:'Zanele Ndlovu',  type:'Qualification',name:'Diploma-Sales.pdf',             size:'1.2 MB', uploaded:'18 Sep 2022' },
-  { id:'F-2026-039', employee:'Johan Venter', type:'Medical',      name:'Annual-Medical-2026.pdf',       size:'840 KB', uploaded:'12 Mar 2026' },
-  { id:'F-2026-038', employee:'Bongani Zulu',  type:'Certification',name:'Safety-Cert-2026.pdf',          size:'520 KB', uploaded:'08 Feb 2026' },
-  { id:'F-2026-037', employee:'Sizwe Mthembu',  type:'Disciplinary', name:'Verbal-Warning-Mar26.pdf',      size:'48 KB',  uploaded:'18 Mar 2026' },
-  { id:'F-2026-036', employee:'Gareth Fourie',    type:'Contract',     name:'Renewal-2026.pdf',              size:'380 KB', uploaded:'01 Feb 2026' }
-];
+// Staff documents, from the dataset.
+const STAFF_FILES = MG.staffFileRows();
 
-const PROJECT_RATES = [
-  { id:'PR-001', role:'Foreman',          type:'Hourly',    baseRate: 320, otRate: 480, perDiem: 280, mileage: 4.50, effective:'01 Jan 2026' },
-  { id:'PR-002', role:'Senior Foreman',   type:'Hourly',    baseRate: 420, otRate: 630, perDiem: 320, mileage: 4.50, effective:'01 Jan 2026' },
-  { id:'PR-003', role:'Site Worker',      type:'Daily',     baseRate: 180, otRate: 270, perDiem: 220, mileage: 0,    effective:'01 Jan 2026' },
-  { id:'PR-004', role:'Apprentice',       type:'Daily',     baseRate: 120, otRate: 180, perDiem: 180, mileage: 0,    effective:'01 Jan 2026' },
-  { id:'PR-005', role:'Driver',           type:'Hourly',    baseRate: 220, otRate: 330, perDiem: 220, mileage: 4.50, effective:'01 Jan 2026' },
-  { id:'PR-006', role:'Inspector',        type:'Fixed Fee', baseRate: 485, otRate: 728, perDiem: 320, mileage: 4.50, effective:'01 Jan 2026' }
-];
+// Project pay rates (rands), from the dataset.
+const PROJECT_RATES = MG.projectRateRows();
 
 const STAFF_MASTER = {
   "Organisation": [

@@ -1,21 +1,15 @@
 // ===== DASHBOARD =====
-const PERIOD_DATA = {
-  today:     { label: 'Today',         enquiries: 3,  quotes: 142800,   sales: 41200,    opps: 1200000,    deltaQ: '+5%',  deltaS: '+2%',  deltaE: '+1' },
-  yesterday: { label: 'Yesterday',     enquiries: 5,  quotes: 218400,   sales: 67800,    opps: 1180000,    deltaQ: '-2%',  deltaS: '-3%',  deltaE: '0' },
-  '7d':      { label: 'Last 7 days',   enquiries: 14, quotes: 892400,   sales: 312500,   opps: 8240000,    deltaQ: '+12%', deltaS: '+9%',  deltaE: '+3' },
-  '30d':     { label: 'Last 30 days',  enquiries: 41, quotes: 3348130,  sales: 955202,   opps: 34644096,   deltaQ: '+8%',  deltaS: '-2%',  deltaE: '+5' },
-  month:     { label: 'This month',    enquiries: 41, quotes: 3348130,  sales: 955202,   opps: 34644096,   deltaQ: '+8%',  deltaS: '-2%',  deltaE: '+5' },
-  quarter:   { label: 'This quarter',  enquiries: 118,quotes: 9842000,  sales: 2814000,  opps: 38120000,   deltaQ: '+14%', deltaS: '+11%', deltaE: '+22' },
-  year:      { label: 'This year',     enquiries: 384,quotes: 31562000, sales: 9420800,  opps: 41280000,   deltaQ: '+18%', deltaS: '+15%', deltaE: '+72' }
-};
+// KPI figures per preset period, worked out from the dataset (data/views.js).
+const PERIOD_DATA = MG.dashboardPeriods();
 
-const fmtR = (n) => 'R ' + n.toLocaleString('en-ZA');
+const fmtR = (n) => MG.formatMoney(n * 100); // the app's one money format (data/money.js)
 
-const SALES_DATA = {
-  daily:   { labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], open: [4,6,5,8,7,3,2], won: [2,3,4,5,6,2,1], title: 'Daily Sales Summary', sub: 'Last 7 days' },
-  monthly: { labels: ['May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr'], open: [32,38,41,45,42,48,44,49,47,52,50,51], won: [18,21,25,22,28,30,27,32,30,34,36,38], title: 'Monthly Sales Summary', sub: 'Last 12 months' },
-  annual:  { labels: ['2020','2021','2022','2023','2024','2025','2026'], open: [310,365,402,458,489,528,561], won: [180,215,248,290,320,358,384], title: 'Annual Sales Summary', sub: 'Last 7 years' }
-};
+// Sales Summary chart series, from the dataset.
+const SALES_DATA = MG.salesSummary();
+
+// The app's "today" is the dataset's fixed TODAY, not the computer clock.
+const mgToday = () => new Date(MG.today + 'T00:00:00');
+const isoOf = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
 const monthName = (m) => ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m];
 const fmtDate = (d) => d.getDate() + ' ' + monthName(d.getMonth()) + ' ' + d.getFullYear();
@@ -23,7 +17,7 @@ const fmtDate = (d) => d.getDate() + ' ' + monthName(d.getMonth()) + ' ' + d.get
 const DateRangePicker = ({ value, onChange }) => {
   const [open, setOpen] = React.useState(false);
   const [view, setView] = React.useState(() => {
-    const d = value.date || new Date();
+    const d = value.date || mgToday();
     return { y: d.getFullYear(), m: d.getMonth() };
   });
   const ref = React.useRef(null);
@@ -51,7 +45,7 @@ const DateRangePicker = ({ value, onChange }) => {
   for (let i = 0; i < firstDay; i++) cells.push(null);
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
 
-  const today = new Date();
+  const today = mgToday();
   const isToday = (d) => d && view.y === today.getFullYear() && view.m === today.getMonth() && d === today.getDate();
   const isSelected = (d) => d && value.kind === 'date' && value.date.getFullYear() === view.y && value.date.getMonth() === view.m && value.date.getDate() === d;
 
@@ -128,21 +122,7 @@ const Dashboard = ({ onNavigate }) => {
 
   const kpi = period.kind === 'preset'
     ? PERIOD_DATA[period.preset]
-    : (() => {
-        // synthesize values for an exact date — small day-scale figures
-        const d = period.date;
-        const seed = (d.getDate() * 7 + d.getMonth() * 31 + d.getFullYear()) % 100;
-        return {
-          label: fmtDate(d),
-          enquiries: 1 + (seed % 6),
-          quotes: 80000 + seed * 4200,
-          sales: 22000 + seed * 1800,
-          opps: 1100000 + seed * 9200,
-          deltaQ: (seed % 2 ? '+' : '-') + (3 + seed % 8) + '%',
-          deltaS: (seed % 3 ? '+' : '-') + (2 + seed % 6) + '%',
-          deltaE: (seed % 2 ? '+' : '-') + (seed % 4)
-        };
-      })();
+    : MG.dashboardKpis({ from: isoOf(period.date), to: isoOf(period.date), label: fmtDate(period.date) });
 
   React.useEffect(() => {
     const trendCtx = document.getElementById('trendChart');
@@ -177,7 +157,7 @@ const Dashboard = ({ onNavigate }) => {
           labels: ['Sales Opportunities', 'Quotes Sent Out', 'Quotes Target', 'Sales', 'Sales Target'],
           datasets: [{
             label: 'Value (R)',
-            data: [34644096, 3348130, 4500000, 955202, 1200000],
+            data: MG.monthlyPerformance(),
             backgroundColor: ['#8B5CF6', '#0EA5E9', '#94A3B8', '#10B981', '#94A3B8'],
             borderRadius: 6,
             borderSkipped: false,
@@ -230,6 +210,7 @@ const Dashboard = ({ onNavigate }) => {
       }}>
         <Icon name="mail" size={14} style={{ color: '#DC2626' }} />
         <span style={{ fontWeight: 600, fontSize: 12, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#991B1B' }}>Messages</span>
+        {/* TODO(data): the data model has no messages or inbox, so this count can't be calculated. Left as designed. */}
         <span style={{ flex: 1, color: '#991B1B', fontSize: 13 }}>You have 4 new messages</span>
         <button style={{ color: '#991B1B', fontSize: 16, lineHeight: 1, padding: 4 }}>×</button>
       </div>
@@ -300,15 +281,8 @@ const Dashboard = ({ onNavigate }) => {
             <a href="#" onClick={(e) => {e.preventDefault();onNavigate('projects');}}>View all projects →</a>
           </div>
           <div style={{ padding: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }} className="proj-grid">
-            {[
-              { ref: 'P26-042', name: 'Ridgeline Group HQ Roof', addr: '28 Wildfig Rd, Sandton', foreman: 'Bongani Z.', progress: 78, due: '08 May', status: 'On Track', stage: 'Application', accent: '#10B981' },
-              { ref: 'P26-038', name: 'Riverbend Hockey Pavilion', addr: 'Bergvliet, CT', foreman: 'Sizwe M.', progress: 45, due: '14 May', status: 'On Track', stage: 'Prep', accent: '#0EA5E9' },
-              { ref: 'P26-035', name: 'Kloofview Estates Block C', addr: 'Kloofview, JHB', foreman: 'Ruan C.', progress: 92, due: '02 May', status: 'Final QC', stage: 'Inspection', accent: '#8B5CF6' },
-              { ref: 'P26-031', name: 'Horizon Bryanston Resi', addr: '14 Fynbos Close', foreman: 'Bongani Z.', progress: 22, due: '24 May', status: 'Delayed', stage: 'Awaiting Stock', accent: '#F59E0B' },
-              { ref: 'P26-028', name: 'Harbourview Primary', addr: 'Harbourview, CT', foreman: 'Sizwe M.', progress: 60, due: '12 May', status: 'On Track', stage: 'Application', accent: '#10B981' },
-              { ref: 'P26-024', name: 'Marula Creek Lodge', addr: 'Stellenbosch', foreman: 'Ruan C.', progress: 15, due: '30 May', status: 'Scheduled', stage: 'Mobilising', accent: '#94A3B8' }
-            ].map((p, i) => (
-              <div key={i} onClick={() => onNavigate('projects')} style={{
+            {MG.projectCards().map((p, i) => (
+              <div key={i} onClick={() => { MG.select('job', p.seq); onNavigate('projects'); }} style={{
                 border: '1px solid var(--border)',
                 borderRadius: 10,
                 padding: 14,
@@ -357,15 +331,10 @@ const Dashboard = ({ onNavigate }) => {
               <a href="#" onClick={(e) => {e.preventDefault();onNavigate('enquiries');}}>View all sales →</a>
             </div>
             <div>
-              {[
-              { ref: 'L04/26-124', name: 'Ridgeline Group', type: 'Repeat Customer', status: 'Deposit Paid', date: '29 Apr' },
-              { ref: 'L04/26-119', name: 'Kloofview Estates', type: 'Home Owner', status: 'Scheduled', date: '28 Apr' },
-              { ref: 'L04/26-115', name: 'Harbourview Schools', type: 'Warranty Claim', status: 'Not Quoted', date: '27 Apr' },
-              { ref: 'L04/26-111', name: 'Marula Creek Lodge', type: 'New Customer', status: 'Scheduled', date: '26 Apr' },
-              { ref: 'L04/26-108', name: 'Riverbend Hockey', type: 'Repeat Customer', status: 'Invoiced', date: '24 Apr' }].
-              map((r, i) =>
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 18px', borderBottom: i < 4 ? '1px solid var(--border)' : 'none', cursor: 'pointer' }}
-              onClick={() => onNavigate('enquiry-detail')}>
+              {MG.recentSales().
+              map((r, i, a) =>
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 18px', borderBottom: i < a.length - 1 ? '1px solid var(--border)' : 'none', cursor: 'pointer' }}
+              onClick={() => { MG.select('job', r.seq); onNavigate('enquiry-detail'); }}>
                   <span className="mono" style={{ color: 'var(--sky)', minWidth: 90, fontSize: 12 }}>{r.ref}</span>
                   <span style={{ flex: 1, fontWeight: 500 }}>{r.name}</span>
                   <TypeBadge type={r.type} />
@@ -381,14 +350,9 @@ const Dashboard = ({ onNavigate }) => {
               <a href="#" onClick={(e) => {e.preventDefault();onNavigate('projects');}}>View calendar →</a>
             </div>
             <div>
-              {[
-              { d: '01', m: 'May', addr: '28 Wildfig Rd, Sandton', foreman: 'Bongani Z.', cust: 'Ridgeline Group' },
-              { d: '02', m: 'May', addr: 'Riverbend Hockey Pavilion', foreman: 'Sizwe M.', cust: 'Riverbend Sports Club' },
-              { d: '03', m: 'May', addr: 'Kloofview Estates Block C', foreman: 'Ruan C.', cust: 'Kloofview Estates' },
-              { d: '05', m: 'May', addr: '14 Fynbos Close, Bryanston', foreman: 'Bongani Z.', cust: 'Horizon Crest Holdings' },
-              { d: '06', m: 'May', addr: 'Harbourview Primary School', foreman: 'Sizwe M.', cust: 'HV Schools' }].
-              map((r, i) =>
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 18px', borderBottom: i < 4 ? '1px solid var(--border)' : 'none' }}>
+              {MG.bookingsThisWeek().
+              map((r, i, a) =>
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 18px', borderBottom: i < a.length - 1 ? '1px solid var(--border)' : 'none' }}>
                   <div style={{ width: 44, textAlign: 'center', background: 'var(--slate-50)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 0' }}>
                     <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)', lineHeight: 1 }}>{r.d}</div>
                     <div style={{ fontSize: 10, color: 'var(--slate-500)', textTransform: 'uppercase', marginTop: 2 }}>{r.m}</div>

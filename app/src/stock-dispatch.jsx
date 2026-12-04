@@ -1,3 +1,5 @@
+// NOTE: this screen isn't routed in app.jsx (Stock Control › Dispatch is used instead), so its
+// sample rows were not wired to the dataset.
 // ===== STOCK DISPATCH =====
 const DISPATCHES = [
   { no: "0247", date: "29 Apr 2026 11:12", ref: "DSP-2603", src: "Dispatched — Riverbend Hockey", desc: "3 × white polyurethane, 50 × blind rivets", store: "Main Hardware Store", project: "L07/25-135 Riverbend Hockey Pavilion", supplier: "Duraseal Supplies", staff: "Sizwe Mthembu", returnable: true },

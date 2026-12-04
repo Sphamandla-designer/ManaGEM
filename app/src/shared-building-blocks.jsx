@@ -111,21 +111,23 @@ const Pager = ({ total = 243, page = 1, perPage = 10, onPage }) => {
   const pages = Math.max(1, Math.ceil(total/perPage));
   const view = [];
   const cur = Math.min(page, pages);
-  const start = (cur-1)*perPage + 1;
+  const start = total ? (cur-1)*perPage + 1 : 0;
   const end = Math.min(cur*perPage, total);
-  for (let p of [1,2,3]) if (p<=pages) view.push(p);
-  if (pages > 5) view.push('…');
-  if (pages > 3) view.push(pages);
+  // Page links come from the result set: every page when there are five or fewer,
+  // otherwise 1 2 3 … last (or 1 … current … last once past page 3).
+  if (pages <= 5) for (let p = 1; p <= pages; p++) view.push(p);
+  else if (cur <= 3 || cur === pages) view.push(1, 2, 3, '…', pages);
+  else view.push(1, '…', cur, '…', pages);
   return (
     <div className="pager">
       <span>Showing {start}–{end} of {total} results</span>
       <div className="pager-pages">
         <select defaultValue={perPage}><option>10</option><option>25</option><option>50</option></select>
-        <button><Icon name="chevron-left" size={14}/></button>
+        <button onClick={()=>onPage&&cur>1&&onPage(cur-1)}><Icon name="chevron-left" size={14}/></button>
         {view.map((p,i) => p === '…'
           ? <span key={i} style={{padding:'0 4px'}}>…</span>
           : <button key={i} className={p===cur?'active':''} onClick={()=>onPage&&onPage(p)}>{p}</button>)}
-        <button><Icon name="chevron-right" size={14}/></button>
+        <button onClick={()=>onPage&&cur<pages&&onPage(cur+1)}><Icon name="chevron-right" size={14}/></button>
       </div>
     </div>
   );

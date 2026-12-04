@@ -1,46 +1,25 @@
 // ===== DEBTORS MANAGEMENT (host with sub-tabs) =====
 
-const DEBTORS = [
-  { enquiry:'L04/26-124', invoice:'INV-2026-0142', ref:'REF-9842',  customer:'Ridgeline Group',           rep:'Kagiso Dube',     interactions:5, statement:'May 2026', date:'02 May 2026', aging:'Current',     balance: 425000 },
-  { enquiry:'L04/26-119', invoice:'INV-2026-0141', ref:'REF-9841',  customer:'Kloofview Estates',     rep:'Zanele Ndlovu', interactions:3, statement:'May 2026', date:'28 Apr 2026', aging:'1-30 days',   balance: 132000 },
-  { enquiry:'L04/26-108', invoice:'INV-2026-0140', ref:'REF-9840',  customer:'Riverbend Sports Club',         rep:'Kagiso Dube',     interactions:7, statement:'May 2026', date:'25 Apr 2026', aging:'1-30 days',   balance: 96500  },
-  { enquiry:'L04/26-105', invoice:'INV-2026-0139', ref:'REF-9839',  customer:'Horizon Crest Holdings',      rep:'Zanele Ndlovu', interactions:2, statement:'May 2026', date:'20 Apr 2026', aging:'1-30 days',   balance: 0      },
-  { enquiry:'L04/26-115', invoice:'INV-2026-0138', ref:'REF-9838',  customer:'Harbourview Schools',  rep:'Liam Botha', interactions:8, statement:'Apr 2026', date:'15 Apr 2026', aging:'31-60 days',  balance: 74500  },
-  { enquiry:'L04/26-111', invoice:'INV-2026-0137', ref:'REF-9837',  customer:'Marula Creek Lodge',    rep:'Johan Venter',interactions:4, statement:'Apr 2026', date:'10 Apr 2026', aging:'31-60 days',  balance: 0      },
-  { enquiry:'L03/26-091', invoice:'INV-2026-0136', ref:'REF-9836',  customer:'Baobab Properties',   rep:'Johan Venter',interactions:11,statement:'Apr 2026', date:'05 Apr 2026', aging:'61-90 days',  balance: 170000 },
-  { enquiry:'L03/26-085', invoice:'INV-2026-0135', ref:'REF-9835',  customer:'Kestrel Point Holdings',      rep:'Zanele Ndlovu', interactions:14,statement:'Mar 2026', date:'01 Apr 2026', aging:'90+ days',    balance: 62000  }
-];
+// Open invoices as at today, from the dataset (data/views.js). Money in cents.
+const DEBTORS = MG.debtorRows();
 
-const RECEIPTS = [
-  { customer:'Ridgeline Group',         bank:'FNB Business — 6230xxxx', doc:'RCT-2026-0184', ref:'EFT 02/05',      total: 425000, unallocated: 0      },
-  { customer:'Kloofview Estates',   bank:'FNB Business — 6230xxxx', doc:'RCT-2026-0183', ref:'EFT 01/05',      total:  50000, unallocated: 0      },
-  { customer:'Horizon Crest Holdings',    bank:'FNB Business — 6230xxxx', doc:'RCT-2026-0182', ref:'EFT 28/04',      total: 215000, unallocated: 0      },
-  { customer:'Marula Creek Lodge',  bank:'Nedbank — 1180xxxx',      doc:'RCT-2026-0181', ref:'EFT 25/04',      total: 128000, unallocated: 0      },
-  { customer:'Baobab Properties', bank:'FNB Business — 6230xxxx', doc:'RCT-2026-0180', ref:'EFT 22/04',      total: 170000, unallocated: 45000  },
-  { customer:'Riverbend Sports Club',       bank:'Standard Bank — 0825xxxx',doc:'RCT-2026-0179', ref:'Cheque 1289',    total:  50000, unallocated: 50000  },
-  { customer:'Kestrel Point Holdings',    bank:'FNB Business — 6230xxxx', doc:'RCT-2026-0178', ref:'EFT 15/04',      total: 280000, unallocated: 18000  }
-];
+// Receipts to date, newest first. Money in cents.
+const RECEIPTS = MG.receiptRows();
 
-const STATEMENTS = [
-  { customer:'Ridgeline Group',           period:'May 2026', opening: 0,      invoiced: 425000, receipts: 425000, balance: 0,      lastSent:'02 May 2026', method:'Email' },
-  { customer:'Kloofview Estates',     period:'May 2026', opening: 0,      invoiced: 182000, receipts: 50000,  balance: 132000, lastSent:'28 Apr 2026', method:'Email' },
-  { customer:'Riverbend Sports Club',         period:'May 2026', opening: 50000,  invoiced: 96500,  receipts: 50000,  balance: 96500,  lastSent:'01 May 2026', method:'Email' },
-  { customer:'Horizon Crest Holdings',      period:'May 2026', opening: 0,      invoiced: 215000, receipts: 215000, balance: 0,      lastSent:'25 Apr 2026', method:'Email' },
-  { customer:'Harbourview Schools',  period:'Apr 2026', opening: 0,      invoiced: 74500,  receipts: 0,      balance: 74500,  lastSent:'18 Apr 2026', method:'Email + Post' },
-  { customer:'Marula Creek Lodge',    period:'Apr 2026', opening: 0,      invoiced: 128000, receipts: 128000, balance: 0,      lastSent:'12 Apr 2026', method:'Email' },
-  { customer:'Baobab Properties',   period:'Apr 2026', opening: 215000, invoiced: 125000, receipts: 170000, balance: 170000, lastSent:'08 Apr 2026', method:'Email' },
-  { customer:'Kestrel Point Holdings',      period:'Mar 2026', opening: 0,      invoiced: 62000,  receipts: 0,      balance: 62000,  lastSent:'05 Apr 2026', method:'Email' }
-];
+// Statements are worked out per customer for the picked period (see Debtors below).
 
-const DEBT_FORMAT = (n) => 'R ' + n.toLocaleString('en-ZA');
+const DEBT_FORMAT = (cents) => MG.formatMoney(cents);
 
 const Debtors = ({ tab = 'debtors', onNavigate }) => {
   const [search, setSearch] = React.useState('');
   const [period, setPeriod] = React.useState({ kind: 'preset', preset: 'month' });
 
-  const totalOutstanding = DEBTORS.reduce((s,d) => s+d.balance, 0);
-  const overdue = DEBTORS.filter(d => d.aging !== 'Current' && d.balance > 0).reduce((s,d) => s+d.balance, 0);
-  const totalUnallocated = RECEIPTS.reduce((s,r) => s+r.unallocated, 0);
+  // Same outstanding and overdue figures as the Invoices screen.
+  const T = MG.debtorTotals();
+  const totalOutstanding = T.outstanding;
+  const overdue = T.overdue;
+  const totalUnallocated = T.unallocated;
+  const STATEMENTS = MG.statementRows(MG.pickerRange(period));
 
   const subTabs = [
     { id:'debtors',    label:'Debtors Management',  route:'debtors',            ct: DEBTORS.filter(d=>d.balance>0).length },
@@ -81,7 +60,7 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
         <div className="kpi"><div className="kpi-icon" style={{background:'var(--sky-light)',color:'var(--sky)'}}><Icon name="credit-card" size={16}/></div><div className="kpi-label">Total Outstanding</div><div className="kpi-value">{DEBT_FORMAT(totalOutstanding)}</div></div>
         <div className="kpi"><div className="kpi-icon" style={{background:'var(--red-light)',color:'var(--red)'}}><Icon name="alert-triangle" size={16}/></div><div className="kpi-label">Overdue</div><div className="kpi-value">{DEBT_FORMAT(overdue)}</div></div>
         <div className="kpi"><div className="kpi-icon" style={{background:'var(--amber-light)',color:'var(--amber)'}}><Icon name="clock" size={16}/></div><div className="kpi-label">Unallocated Receipts</div><div className="kpi-value">{DEBT_FORMAT(totalUnallocated)}</div></div>
-        <div className="kpi"><div className="kpi-icon" style={{background:'var(--emerald-light)',color:'var(--emerald)'}}><Icon name="check" size={16}/></div><div className="kpi-label">Statements Sent</div><div className="kpi-value">{STATEMENTS.length}</div></div>
+        <div className="kpi"><div className="kpi-icon" style={{background:'var(--emerald-light)',color:'var(--emerald)'}}><Icon name="check" size={16}/></div><div className="kpi-label">Statements Sent</div>{/* TODO(data): no record of statements being sent; this counts the statements due for the period. */}<div className="kpi-value">{STATEMENTS.length}</div></div>
       </div>
 
       <div className="subtabs" style={{marginBottom:14}}>

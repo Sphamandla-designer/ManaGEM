@@ -84,16 +84,8 @@ const MasterData = () => {
 };
 
 // ===== USERS =====
-const USERS = [
-  { fn:"Liam", ln:"Botha", username:"lbotha", email:"liam@managem.co.za", role:"Admin", login:"Today at 09:14", active:true },
-  { fn:"Kagiso", ln:"Dube", username:"kdube", email:"kagiso@managem.co.za", role:"Manager", login:"Today at 08:45", active:true },
-  { fn:"Zanele", ln:"Ndlovu", username:"zndlovu", email:"zanele@managem.co.za", role:"Sales Rep", login:"2 hours ago", active:true },
-  { fn:"Johan", ln:"Venter", username:"jventer", email:"johan@managem.co.za", role:"Sales Rep", login:"Yesterday at 16:22", active:true },
-  { fn:"Sizwe", ln:"Mthembu", username:"smthembu", email:"sizwe@managem.co.za", role:"Viewer", login:"3 days ago", active:true },
-  { fn:"Bongani", ln:"Zulu", username:"bzulu", email:"bongani@managem.co.za", role:"Viewer", login:"Today at 07:30", active:true },
-  { fn:"Priya", ln:"Govender", username:"pgovender", email:"priya@managem.co.za", role:"Sales Rep", login:"3 weeks ago", active:false },
-  { fn:"Gareth", ln:"Fourie", username:"gfourie", email:"gareth@managem.co.za", role:"Manager", login:"Last login: never", active:false }
-];
+// User accounts, from the dataset (data/views.js).
+const USERS = MG.userRows();
 
 const Users = () => {
   const [drawer, setDrawer] = React.useState(null);
@@ -124,7 +116,7 @@ const Users = () => {
                     </div>
                   </td>
                   <td data-label="Email" className="cell-mono" style={{fontSize:12, color:'var(--slate-600)'}}>{u.email}</td>
-                  <td data-label="Role"><Badge variant={roleVar[u.role]}>{u.role}</Badge></td>
+                  <td data-label="Role"><Badge variant={roleVar[u.role] || 'slate'}>{u.role}</Badge></td>
                   <td data-label="Login" style={{color:'var(--slate-600)', fontSize:12}}>{u.login}</td>
                   <td data-label="Status">
                     <span style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:12.5}}>
@@ -160,7 +152,7 @@ const Users = () => {
         <div className="field"><label>Email</label><input type="email" defaultValue={drawer?.user?.email||''}/></div>
         <div className="field"><label>Role</label>
           <select defaultValue={drawer?.user?.role||'Sales Rep'}>
-            <option>Admin</option><option>Manager</option><option>Sales Rep</option><option>Viewer</option>
+            <option>Admin</option><option>Manager</option><option>Sales Rep</option><option>Finance</option><option>Viewer</option>
           </select>
         </div>
         {drawer?.mode==='edit' ? (

@@ -15,6 +15,8 @@ export const sum = (list, f = (x) => x) => list.reduce((s, x) => s + f(x), 0);
  * The one currency formatter. 4250000 -> 'R 42 500'; with { cents: true } 'R 42 500.00';
  * with { compact: true } 'R 42.5K' / 'R 1.2M'.
  */
+// Non-breaking spaces, so an amount never wraps inside a table cell (as toLocaleString('en-ZA') did).
+const NBSP = '\u00A0';
 export const formatMoney = (cents, opts = {}) => {
   const neg = cents < 0;
   const rands = Math.abs(cents) / 100;
@@ -25,9 +27,9 @@ export const formatMoney = (cents, opts = {}) => {
     else body = String(Math.round(rands));
   } else {
     const whole = Math.floor(rands + 1e-9);
-    const groups = String(opts.cents ? whole : Math.round(rands)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const groups = String(opts.cents ? whole : Math.round(rands)).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
     body = opts.cents ? `${groups}.${String(Math.abs(cents) % 100).padStart(2, '0')}` : groups;
   }
-  return `${neg ? '-' : ''}R ${body}`;
+  return `${neg ? '-' : ''}R${NBSP}${body}`;
 };
 const trim = (x) => (Math.round(x * 10) / 10).toString();

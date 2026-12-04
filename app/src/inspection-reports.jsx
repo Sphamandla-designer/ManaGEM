@@ -1,18 +1,11 @@
 // ===== INSPECTION REPORTS =====
-const INSPECTIONS = [
-  { ref:'IR-2026-042', desc:'Ridgeline Group — HQ Roof inspection', comments:'Minor cracking detected on parapet flashings. Recommend re-coat.', inspector:'Sizwe Mthembu',  start:'02 May 2026', end:'02 May 2026', status:'Submitted',  files:3, customer:'Ridgeline Group',          site:'28 Wildfig Rd, Sandton' },
-  { ref:'IR-2026-041', desc:'Kloofview Estates — Block C balconies', comments:'12 balconies inspected. Membrane intact. No remedial action required.', inspector:'Bongani Zulu', start:'30 Apr 2026', end:'30 Apr 2026', status:'Submitted',  files:8, customer:'Kloofview Estates',    site:'Block C, Kloofview JHB' },
-  { ref:'IR-2026-040', desc:'Harbourview Schools — Hall ceiling',   comments:'Active leak from valley gutter. Photographs attached.', inspector:'Sizwe Mthembu',     start:'28 Apr 2026', end:'29 Apr 2026', status:'Draft',      files:5, customer:'Harbourview Schools', site:'Harbourview, CT' },
-  { ref:'IR-2026-039', desc:'Horizon Crest Holdings — Parking deck',       comments:'Membrane uplift at column 4-B. Quote attached.', inspector:'Johan Venter',           start:'24 Apr 2026', end:'25 Apr 2026', status:'Submitted',  files:6, customer:'Horizon Crest Holdings',      site:'Bryanston' },
-  { ref:'IR-2026-038', desc:'Marula Creek Lodge — Pool surrounds',   comments:'Cracking on pool coping. Re-seal scheduled.', inspector:'Bongani Zulu',                start:'20 Apr 2026', end:'20 Apr 2026', status:'Submitted',  files:4, customer:'Marula Creek Lodge',    site:'Stellenbosch' },
-  { ref:'IR-2026-037', desc:'Riverbend Sports Club — Hockey Pavilion',       comments:'Annual maintenance — clean and re-seal expansion joints.', inspector:'Sizwe Mthembu',  start:'15 Apr 2026', end:'16 Apr 2026', status:'Approved',   files:7, customer:'Riverbend Sports Club',         site:'Bergvliet, CT' },
-  { ref:'IR-2026-036', desc:'Baobab Properties — Office Block C',  comments:'No defects observed. Warranty maintained.', inspector:'Johan Venter',                     start:'10 Apr 2026', end:'10 Apr 2026', status:'Approved',   files:2, customer:'Baobab Properties',  site:'Sandton' },
-  { ref:'IR-2026-035', desc:'Ridgeline Group — Warehouse Roof',          comments:'Multiple ponding areas. Drainage modification recommended.', inspector:'Bongani Zulu', start:'05 Apr 2026', end:'06 Apr 2026', status:'Rejected',   files:9, customer:'Ridgeline Group',           site:'Linbro Park' }
-];
+// From the dataset (data/views.js), newest visit first.
+const INSPECTIONS = MG.inspectionRows();
 
 const InspectionReports = ({ onNavigate }) => {
   const [search, setSearch] = React.useState('');
   const [period, setPeriod] = React.useState({ kind: 'preset', preset: 'month' });
+  const [page, setPage] = React.useState(1);
   const filtered = INSPECTIONS.filter(r =>
     !search || (r.ref + r.desc + r.inspector + r.customer).toLowerCase().includes(search.toLowerCase())
   );
@@ -31,7 +24,7 @@ const InspectionReports = ({ onNavigate }) => {
         </>}/>
 
       <FilterToolbar
-        search={search} setSearch={setSearch}
+        search={search} setSearch={(v) => { setSearch(v); setPage(1); }}
         chips={[{label:'Status',value:'All'},{label:'Inspector',value:'All'},{label:'Customer',value:'All'}]}
         onChipRemove={()=>{}}
         extra={<DateRangePicker value={period} onChange={setPeriod}/>}/>
@@ -52,7 +45,7 @@ const InspectionReports = ({ onNavigate }) => {
               </tr>
             </thead>
             <tbody>
-              {filtered.map(r=>(
+              {MG.pageOf(filtered, page).map(r=>(
                 <tr key={r.ref} style={{cursor:'pointer'}} onClick={() => onNavigate && onNavigate('inspection-view')}>
                   <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{r.ref}</td>
                   <td data-label="Description" className="full" style={{fontWeight:500}}>
@@ -83,7 +76,7 @@ const InspectionReports = ({ onNavigate }) => {
             </tbody>
           </table>
         </div>
-        <Pager total={INSPECTIONS.length} page={1}/>
+        <Pager total={filtered.length} page={page} onPage={setPage}/>
       </div>
     </>
   );

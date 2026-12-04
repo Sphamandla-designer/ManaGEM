@@ -66,3 +66,30 @@ later is a small edit.
 23. **No customer contact may share a name or phone number with a staff member**, past or
     present. Contacts that did (Gareth Fourie, Farai Chikore, Kevin Reddy and several phone
     numbers) were renamed or renumbered. Supplier contacts that shared staff names were renamed too.
+
+## Made while wiring the screens (Step 5)
+
+24. **Factory activity is attributed to the factory lead.** Builds record when they were
+    finished but not who moved them between stages.
+25. **Projects tabs:** Current = booked and in delivery (the same jobs as the dashboard's
+    Current Projects); Pending = quote accepted, not yet booked; Closed = work completed
+    (completed, invoiced or paid); Deleted = cancelled. Lost jobs and jobs still in the sales
+    pipeline are not projects.
+26. **Bookings** are jobs booked on site that aren't closed off: in delivery or completed but
+    not yet invoiced.
+27. **Statements** are worked out per customer for the picked period: opening balance,
+    invoices, receipts, closing balance. An unallocated receipt reduces the statement balance.
+28. **Dashboard periods** run to today (a "This month" figure is month to date). "vs prior"
+    compares with the same number of days just before; it shows "—" when the prior figure is
+    zero, since no percentage can be worked out.
+29. **Sales Summary chart:** "Open" = enquiries received in each day/month/year;
+    "Closed/Won" = quotes accepted in it.
+30. **Closed Enquiries:** Won = quote accepted (whatever happened after); Lost and Cancelled
+    come from the job's exit record. Win rate = won ÷ (won + lost), warranty claims left out,
+    cancelled ignored (as in 3).
+31. **Staff who have left show as Inactive.** The data records that they left, not whether the
+    record was deleted.
+32. **Store capacity** is the average fill of its bays; a vehicle with no bays shows 0%.
+33. **Delivery labels:** the dashboard cards keep their "On Track" label for a started job
+    whose end date hasn't passed; the Projects and Bookings screens call the same state
+    "In Progress".

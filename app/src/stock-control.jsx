@@ -1,97 +1,42 @@
 // ===== STOCK CONTROL =====
 
-const SUPPLIERS = [
-  { code:'SUP-001', name:'Duraseal Supplies',            contact:'Grant Meyer',  email:'sales@duraseal.co.za',       phone:'+27 11 555 0004', terms:'30 days', balance: 184000, status:'Active' },
-  { code:'SUP-002', name:'Bondex Adhesives',             contact:'Chantel Jacobs',email:'orders@bondex.co.za',    phone:'+27 11 555 0003', terms:'30 days', balance: 42000,  status:'Active' },
-  { code:'SUP-003', name:'Hydroguard',          contact:'Ashwin Chetty',  email:'sales@hydroguard.co.za',  phone:'+27 21 555 0012', terms:'COD',     balance: 0,      status:'Active' },
-  { code:'SUP-004', name:"Buildline Depot",  contact:'Gareth Fourie',  email:'jhb@buildlinedepot.co.za',phone:'+27 11 555 0006',terms:'7 days', balance: 12800,  status:'Active' },
-  { code:'SUP-005', name:'Formsteel',            contact:'Tumelo Masilo',email:'orders@formsteel.co.za',   phone:'+27 16 555 0009', terms:'30 days', balance: 68000,  status:'Active' },
-  { code:'SUP-006', name:'Coastline Chemicals',           contact:'Carla Viljoen',    email:'sales@coastlinechem.co.za',   phone:'+27 21 555 0010', terms:'30 days', balance: 0,      status:'Dormant' }
-];
+// Suppliers, from the dataset (data/views.js).
+const SUPPLIERS = MG.supplierRows();
 
-const PURCHASE_ORDERS = [
-  { po:'PO-2026-184', supplier:'Duraseal Supplies',      date:'02 May 2026', store:'Main Hardware',     items:8, total:182400, status:'Open' },
-  { po:'PO-2026-183', supplier:'Duraseal Supplies',      date:'01 May 2026', store:'Main Hardware',     items:4, total:96800,  status:'Received' },
-  { po:'PO-2026-182', supplier:'Bondex Adhesives',       date:'28 Apr 2026', store:'Cape Town Store',   items:12,total:42000,  status:'Open' },
-  { po:'PO-2026-181', supplier:'Formsteel',      date:'25 Apr 2026', store:'Main Hardware',     items:3, total:68000,  status:'Partial' },
-  { po:'PO-2026-180', supplier:"Buildline Depot", date:'20 Apr 2026', store:'Main Hardware',items:6, total:12800,  status:'Received' },
-  { po:'PO-2026-179', supplier:'Hydroguard',    date:'18 Apr 2026', store:'Mpumalanga Store',  items:2, total:18400,  status:'Cancelled' }
-];
+// Purchase orders to date, newest first. Totals in rands at cost.
+const PURCHASE_ORDERS = MG.purchaseOrderRows();
 
-const WAREHOUSES = [
-  { code:'WH-001', name:'Main Hardware Store', type:'Hardware',       address:'41 Kraal Rd, JHB', manager:'Sizwe Mthembu', bays:42, capacity:'78%' },
-  { code:'WH-002', name:'Cape Town Store',     type:'Hardware',       address:'Epping Industrial',     manager:'Johan Venter',bays:18, capacity:'52%' },
-  { code:'WH-003', name:'Mpumalanga Store',    type:'Site Container', address:'Nelspruit',             manager:'Bongani Zulu', bays:6,  capacity:'34%' },
-  { code:'WH-004', name:'Vehicle — Bakkie 1',  type:'Vehicle',        address:'Rolling',                manager:'Sizwe Mthembu', bays:4,  capacity:'68%' },
-  { code:'WH-005', name:'Vehicle — Bakkie 2',  type:'Vehicle',        address:'Rolling',                manager:'Bongani Zulu', bays:4,  capacity:'40%' }
-];
+// Stores, from the dataset.
+const WAREHOUSES = MG.warehouseRows();
 
-const STORE_BAYS = [
-  { bay:'A-01', store:'Main Hardware Store', category:'Membranes',  items:6,  cap:'80%' },
-  { bay:'A-02', store:'Main Hardware Store', category:'Membranes',  items:4,  cap:'45%' },
-  { bay:'A-03', store:'Main Hardware Store', category:'Primers',    items:8,  cap:'90%' },
-  { bay:'B-01', store:'Main Hardware Store', category:'Sealants',   items:12, cap:'72%' },
-  { bay:'B-02', store:'Main Hardware Store', category:'Tools',      items:18, cap:'60%' },
-  { bay:'C-01', store:'Main Hardware Store', category:'Flashings',  items:5,  cap:'85%' },
-  { bay:'CT-A1',store:'Cape Town Store',     category:'Membranes',  items:4,  cap:'50%' },
-  { bay:'CT-B1',store:'Cape Town Store',     category:'Sealants',   items:3,  cap:'40%' }
-];
+// Store bays; items = products of the bay's category in stock at that store.
+const STORE_BAYS = MG.bayRows();
 
-const STOCK_MOVEMENTS = [
-  { date:'02 May 2026', ref:'MV-0184', type:'Receive',  item:'MB-101 Acrylic 5L',          qty:'+24', store:'Main Hardware', staff:'Sizwe M.' },
-  { date:'02 May 2026', ref:'MV-0183', type:'Dispatch', item:'MB-103 Bitumen torch-on',    qty:'-12', store:'Main Hardware', staff:'Bongani Z.' },
-  { date:'01 May 2026', ref:'MV-0182', type:'Transfer', item:'SL-301 PU sealant',          qty:'-30', store:'Main → CT',     staff:'Johan V.' },
-  { date:'30 Apr 2026', ref:'MV-0181', type:'Return',   item:'PR-201 Bonding primer',      qty:'+4',  store:'Main Hardware', staff:'Sizwe M.' },
-  { date:'30 Apr 2026', ref:'MV-0180', type:'Stock Take',item:'FL-501 Galv flashing',       qty:'-2',  store:'Main Hardware', staff:'Sizwe M.' },
-  { date:'29 Apr 2026', ref:'MV-0179', type:'Sell',     item:'TS-401 Roller set',          qty:'-6',  store:'Cape Town',     staff:'Johan V.' },
-  { date:'28 Apr 2026', ref:'MV-0178', type:'Dispatch', item:'MB-102 Acrylic 20L',         qty:'-8',  store:'Main Hardware', staff:'Bongani Z.' }
-];
+// Every stock movement to date, newest first. Stock on hand is the sum of these (ASSUMPTIONS.md 20).
+const STOCK_MOVEMENTS = MG.movementRows();
 
-const RECEIVES = [
-  { date:'02 May 2026', ref:'RCV-0042', po:'PO-2026-184', supplier:'Duraseal Supplies', items:8, status:'Received',  store:'Main Hardware' },
-  { date:'01 May 2026', ref:'RCV-0041', po:'PO-2026-183', supplier:'Duraseal Supplies', items:4, status:'Received',  store:'Main Hardware' },
-  { date:'25 Apr 2026', ref:'RCV-0040', po:'PO-2026-181', supplier:'Formsteel', items:2, status:'Partial',   store:'Main Hardware' },
-  { date:'20 Apr 2026', ref:'RCV-0039', po:'PO-2026-180', supplier:"Buildline Depot", items:6, status:'Received', store:'Main Hardware' }
-];
+// Goods received, one row per receiving document.
+const RECEIVES = MG.receiveRows();
 
-const TRANSFERS = [
-  { date:'01 May 2026', ref:'TFR-0028', from:'Main Hardware', to:'Cape Town Store', items:3, status:'Completed',  staff:'Johan V.' },
-  { date:'28 Apr 2026', ref:'TFR-0027', from:'Main Hardware', to:'Bakkie 1',         items:6, status:'In Transit', staff:'Sizwe M.' },
-  { date:'24 Apr 2026', ref:'TFR-0026', from:'Cape Town',     to:'Mpumalanga',       items:2, status:'Completed',  staff:'Johan V.' },
-  { date:'18 Apr 2026', ref:'TFR-0025', from:'Main Hardware', to:'Bakkie 2',         items:4, status:'Completed',  staff:'Bongani Z.' }
-];
+// Transfers between stores, one row per transfer document.
+const TRANSFERS = MG.transferRows();
 
-const STOCK_DISPATCHES = [
-  { date:'02 May 2026', ref:'DSP-2603', desc:'3 × PU 5L, 50 × rivets',  store:'Main Hardware', project:'L07/25-135 Riverbend', staff:'Sizwe M.' },
-  { date:'02 May 2026', ref:'DSP-2602', desc:'12 × acrylic 20L',         store:'Main Hardware', project:'L04/26-124 Ridgeline',  staff:'Bongani Z.' },
-  { date:'01 May 2026', ref:'DSP-2601', desc:'8 × PU sealant 600ml',     store:'Cape Town',     project:'L04/26-119 Kloofview',staff:'Johan V.' },
-  { date:'28 Apr 2026', ref:'DSP-2600', desc:'60m² torch-on bitumen',    store:'Main Hardware', project:'L04/26-105 Horizon Crest',staff:'Bongani Z.' }
-];
+// Dispatches to jobs, one row per dispatch document.
+const STOCK_DISPATCHES = MG.dispatchRows();
 
-const SELLS = [
-  { date:'02 May 2026', ref:'SEL-0084', customer:'Baobab DIY',         items:4, total: 1280, store:'Main Hardware', staff:'Sizwe M.' },
-  { date:'01 May 2026', ref:'SEL-0083', customer:'Walk-in — Cash',     items:2, total: 480,  store:'Main Hardware', staff:'Sizwe M.' },
-  { date:'29 Apr 2026', ref:'SEL-0082', customer:'Summit Properties',    items:6, total: 3240, store:'Cape Town',     staff:'Johan V.' },
-  { date:'27 Apr 2026', ref:'SEL-0081', customer:'Walk-in — Cash',     items:1, total: 165,  store:'Main Hardware', staff:'Sizwe M.' }
-];
+// Counter sales, at the catalogue price on the day (rands, ex VAT).
+const SELLS = MG.sellRows();
 
-const RETURNS = [
-  { date:'30 Apr 2026', ref:'RTN-0018', source:'L04/26-115 Harbourview', item:'PR-201 Bonding primer × 4', reason:'Site overrun', store:'Main Hardware', staff:'Sizwe M.' },
-  { date:'25 Apr 2026', ref:'RTN-0017', source:'L04/26-108 Riverbend',       item:'MB-101 Acrylic × 2',        reason:'Wrong colour', store:'Main Hardware', staff:'Bongani Z.' },
-  { date:'22 Apr 2026', ref:'RTN-0016', source:'SUP — Duraseal Supplies',         item:'MB-104 Liquid PU × 6 (faulty batch)', reason:'Damaged on receipt', store:'Main Hardware', staff:'Sizwe M.' },
-  { date:'18 Apr 2026', ref:'RTN-0015', source:'L04/26-091 Coastal',    item:'SL-301 PU sealant × 12',    reason:'Over-ordered', store:'Cape Town',     staff:'Johan V.' }
-];
+// Returns from jobs.
+const RETURNS = MG.returnRows();
 
-const STOCK_TAKES = [
-  { date:'30 Apr 2026', ref:'ST-2026-04', store:'Main Hardware', items:184, variance:-8,  status:'Completed', staff:'Sizwe M.' },
-  { date:'30 Apr 2026', ref:'ST-2026-03', store:'Cape Town',     items:62,  variance:+2,  status:'Completed', staff:'Johan V.' },
-  { date:'30 Apr 2026', ref:'ST-2026-02', store:'Mpumalanga',    items:24,  variance:0,   status:'Completed', staff:'Bongani Z.' },
-  { date:'29 Apr 2026', ref:'ST-2026-01', store:'Bakkie 1',      items:18,  variance:-1,  status:'In Progress',staff:'Sizwe M.' }
-];
+// Stock counts (opening counts and adjustments), one row per count document.
+const STOCK_TAKES = MG.stockTakeRows();
 
 const tickC = (v) => v ? <Icon name="check" size={14} style={{color:'var(--emerald)'}}/> : <span style={{color:'var(--slate-300)'}}>—</span>;
 
 const StockControl = ({ tab = 'dashboard', onNavigate }) => {
+  const SD = MG.stockDashboard();
   const [search, setSearch] = React.useState('');
   const [period, setPeriod] = React.useState({ kind:'preset', preset:'month' });
 
@@ -163,9 +108,9 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
       {tab === 'dashboard' && (
         <>
           <div className="kpi-grid" style={{gridTemplateColumns:'repeat(4,1fr)', marginBottom:16}}>
-            <div className="kpi"><div className="kpi-icon" style={{background:'var(--sky-light)',color:'var(--sky)'}}><Icon name="package" size={16}/></div><div className="kpi-label">Total SKUs</div><div className="kpi-value">486</div><div className="kpi-delta up"><Icon name="arrow-up" size={12}/> 12 this month</div></div>
-            <div className="kpi"><div className="kpi-icon" style={{background:'var(--emerald-light)',color:'var(--emerald)'}}><Icon name="boxes" size={16}/></div><div className="kpi-label">Stock Value</div><div className="kpi-value">R 1.84M</div><div className="kpi-delta up"><Icon name="arrow-up" size={12}/> 4.2% MTD</div></div>
-            <div className="kpi"><div className="kpi-icon" style={{background:'var(--amber-light)',color:'var(--amber)'}}><Icon name="alert-triangle" size={16}/></div><div className="kpi-label">Low Stock Items</div><div className="kpi-value">14</div><div className="kpi-delta" style={{color:'var(--amber)'}}>Requires reorder</div></div>
+            <div className="kpi"><div className="kpi-icon" style={{background:'var(--sky-light)',color:'var(--sky)'}}><Icon name="package" size={16}/></div><div className="kpi-label">Total SKUs</div><div className="kpi-value">{SD.skus}</div>{/* TODO(data): products have no "added on" date, so "this month" can't be counted. Left as designed. */}<div className="kpi-delta up"><Icon name="arrow-up" size={12}/> 12 this month</div></div>
+            <div className="kpi"><div className="kpi-icon" style={{background:'var(--emerald-light)',color:'var(--emerald)'}}><Icon name="boxes" size={16}/></div><div className="kpi-label">Stock Value</div><div className="kpi-value">{SD.value}</div><div className={'kpi-delta ' + (SD.valueDelta.startsWith('-') ? 'down' : 'up')}><Icon name={SD.valueDelta.startsWith('-') ? 'arrow-down' : 'arrow-up'} size={12}/> {SD.valueDelta} MTD</div></div>
+            <div className="kpi"><div className="kpi-icon" style={{background:'var(--amber-light)',color:'var(--amber)'}}><Icon name="alert-triangle" size={16}/></div><div className="kpi-label">Low Stock Items</div><div className="kpi-value">{SD.low.length}</div><div className="kpi-delta" style={{color:'var(--amber)'}}>Requires reorder</div></div>
             <div className="kpi"><div className="kpi-icon" style={{background:'var(--purple-light)',color:'var(--purple)'}}><Icon name="receipt" size={16}/></div><div className="kpi-label">Open POs</div><div className="kpi-value">{PURCHASE_ORDERS.filter(p=>p.status==='Open' || p.status==='Partial').length}</div><div className="kpi-delta muted">{fmtR(PURCHASE_ORDERS.filter(p=>p.status==='Open'||p.status==='Partial').reduce((s,p)=>s+p.total,0))}</div></div>
           </div>
 
@@ -174,7 +119,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               <div className="card-hd"><h3>Recent Stock Movements</h3><a href="#" onClick={(e)=>{e.preventDefault();onNavigate&&onNavigate('stock-movements');}}>View all →</a></div>
               <div>
                 {STOCK_MOVEMENTS.slice(0,6).map((m,i)=>(
-                  <div key={i} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 18px',borderBottom: i<5?'1px solid var(--border)':'none', fontSize:12.5}}>
+                  <div key={i} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 18px',borderBottom: i<Math.min(6, STOCK_MOVEMENTS.length)-1?'1px solid var(--border)':'none', fontSize:12.5}}>
                     <span className="mono" style={{color:'var(--sky)', minWidth:80, fontSize:11.5}}>{m.ref}</span>
                     <Badge variant={m.type==='Receive'?'emerald':m.type==='Dispatch'?'sky':m.type==='Transfer'?'purple':m.type==='Return'?'amber':m.type==='Sell'?'sky':'slate'}>{m.type}</Badge>
                     <span style={{flex:1, fontWeight:500, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>{m.item}</span>
@@ -223,12 +168,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
             <div className="card">
               <div className="card-hd"><h3>Low Stock Alerts</h3><a href="#" onClick={(e)=>{e.preventDefault();onNavigate&&onNavigate('stock-pos');}}>Reorder →</a></div>
               <div>
-                {[
-                  { code:'MB-104', desc:'Liquid PU membrane 5L', current:18, min:25 },
-                  { code:'PR-202', desc:'Damp-tolerant epoxy primer 4kg', current:6,  min:10 },
-                  { code:'FL-503', desc:'Aluminium edge trim 25mm', current:12, min:20 },
-                  { code:'SL-302', desc:'Tile adhesive sealant 290ml', current:4,  min:15 }
-                ].map((s,i,arr)=>(
+                {SD.low.map((s,i,arr)=>(
                   <div key={i} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 18px',borderBottom: i<arr.length-1?'1px solid var(--border)':'none', fontSize:12.5}}>
                     <span className="mono" style={{minWidth:70}}>{s.code}</span>
                     <span style={{flex:1, fontWeight:500}}>{s.desc}</span>

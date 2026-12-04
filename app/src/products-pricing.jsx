@@ -1,32 +1,13 @@
 // ===== PRODUCTS & PRICING (host with sub-tabs) =====
 
-const PRODUCTS = [
-  // type, code, description, sageSales, price, cost, unit, tax, date, current, deposit, stock, public, minQty, kit, component
-  { cat:'Membranes',       type:'Physical', code:'MB-101', desc:'Acrylic waterproofing — 5L white',     sageSales:'3010-Membranes', price:425,  cost:285, unit:'ea',   tax:'15%', date:'12 Mar 2026', current:true,  deposit:false, stock:84,  pub:true,  minQty:1, kit:false, component:false, supplier:'Duraseal Supplies' },
-  { cat:'Membranes',       type:'Physical', code:'MB-102', desc:'Acrylic waterproofing — 20L white',    sageSales:'3010-Membranes', price:1450, cost:980, unit:'ea',   tax:'15%', date:'12 Mar 2026', current:true,  deposit:true,  stock:42,  pub:true,  minQty:1, kit:false, component:false, supplier:'Duraseal Supplies' },
-  { cat:'Membranes',       type:'Physical', code:'MB-103', desc:'Bitumen torch-on roll 4mm',            sageSales:'3010-Membranes', price:410,  cost:320, unit:'m²',  tax:'15%', date:'02 Apr 2026', current:true,  deposit:false, stock:240, pub:true,  minQty:5, kit:false, component:false, supplier:'Duraseal Supplies' },
-  { cat:'Membranes',       type:'Physical', code:'MB-104', desc:'Liquid PU membrane — clear 5L',        sageSales:'3010-Membranes', price:510,  cost:540, unit:'ea',   tax:'15%', date:'18 Mar 2026', current:false, deposit:false, stock:18,  pub:false, minQty:1, kit:false, component:false, supplier:'Hydroguard' },
-  { cat:'Membranes',       type:'Physical', code:'MB-105', desc:'Self-adhesive flashing tape 100mm',    sageSales:'3010-Membranes', price:195,  cost:145, unit:'roll',tax:'15%', date:'22 Mar 2026', current:true,  deposit:false, stock:62,  pub:true,  minQty:1, kit:false, component:true,  supplier:'Hydroguard' },
-  { cat:'Primers',         type:'Physical', code:'PR-201', desc:'Bonding primer — 5L',                  sageSales:'3020-Primers',   price:340,  cost:240, unit:'ea',   tax:'15%', date:'05 Apr 2026', current:true,  deposit:false, stock:118, pub:true,  minQty:1, kit:false, component:true,  supplier:'Duraseal Supplies' },
-  { cat:'Primers',         type:'Physical', code:'PR-202', desc:'Damp-tolerant epoxy primer 4kg',       sageSales:'3020-Primers',   price:520,  cost:420, unit:'kit', tax:'15%', date:'05 Apr 2026', current:true,  deposit:false, stock:24,  pub:true,  minQty:1, kit:true,  component:false, supplier:'Duraseal Supplies' },
-  { cat:'Sealants',        type:'Physical', code:'SL-301', desc:'Polyurethane sealant 600ml',           sageSales:'3030-Sealants',  price:118,  cost:78,  unit:'ea',   tax:'15%', date:'10 Apr 2026', current:true,  deposit:false, stock:340, pub:true,  minQty:6, kit:false, component:true,  supplier:'Bondex Adhesives' },
-  { cat:'Sealants',        type:'Physical', code:'SL-302', desc:'Hybrid MS sealant — grey 290ml',       sageSales:'3030-Sealants',  price:95,   cost:65,  unit:'ea',   tax:'15%', date:'10 Apr 2026', current:true,  deposit:false, stock:182, pub:true,  minQty:6, kit:false, component:false, supplier:'Bondex Adhesives' },
-  { cat:'Tools & Sundries',type:'Physical', code:'TS-401', desc:'Roller frame 230mm + 2 sleeves',       sageSales:'3050-Tools',     price:165,  cost:95,  unit:'set', tax:'15%', date:'01 Apr 2026', current:true,  deposit:false, stock:54,  pub:true,  minQty:1, kit:true,  component:false, supplier:"Buildline Depot" },
-  { cat:'Tools & Sundries',type:'Service',  code:'TS-410', desc:'Site labour — inspection (per hour)',  sageSales:'3060-Labour',    price:485,  cost:0,   unit:'hr',  tax:'15%', date:'01 Apr 2026', current:true,  deposit:false, stock:0,   pub:false, minQty:1, kit:false, component:false, supplier:'Internal' },
-  { cat:'Flashings',       type:'Physical', code:'FL-501', desc:'Galvanised flashing 0.6mm × 1.2m',     sageSales:'3040-Flashings', price:220,  cost:145, unit:'m',   tax:'15%', date:'15 Mar 2026', current:true,  deposit:false, stock:128, pub:true,  minQty:2, kit:false, component:true,  supplier:'Formsteel' },
-  { cat:'Flashings',       type:'Physical', code:'FL-502', desc:'Aluminium parapet capping 200mm',      sageSales:'3040-Flashings', price:330,  cost:220, unit:'m',   tax:'15%', date:'15 Mar 2026', current:true,  deposit:false, stock:86,  pub:true,  minQty:2, kit:false, component:false, supplier:'Formsteel' }
-];
+// From the dataset (data/views.js). Stock = on hand across all stores as at today.
+const PRODUCTS = MG.productRows();
 
-const PRODUCT_VARIATIONS = [
-  { id:'V-101', product:'MB-101 Acrylic 5L white',     variant:'Colour — Terracotta' },
-  { id:'V-102', product:'MB-101 Acrylic 5L white',     variant:'Colour — Slate Grey' },
-  { id:'V-103', product:'MB-102 Acrylic 20L white',    variant:'Colour — Terracotta' },
-  { id:'V-104', product:'MB-103 Bitumen torch-on',     variant:'Thickness — 3mm' },
-  { id:'V-105', product:'MB-103 Bitumen torch-on',     variant:'Thickness — 5mm' },
-  { id:'V-106', product:'SL-301 PU sealant 600ml',     variant:'Colour — Black' },
-  { id:'V-107', product:'SL-301 PU sealant 600ml',     variant:'Colour — Grey' }
-];
+// Product variants, from the dataset.
+const PRODUCT_VARIATIONS = MG.variationRows();
 
+// TODO(data): the data model has no bill of materials (raw materials, packaging, dimensions);
+// these component rows are still the original sample and don't come from the dataset.
 const PRODUCT_COMPONENTS = [
   { code:'CMP-001', parent:'MB-101 Acrylic 5L white',   compName:'Pail — 5L plastic',          components:'PKG-501', qty:1,   dimQty:1, d1:'180mm', d2:'180mm', d3:'250mm' },
   { code:'CMP-002', parent:'MB-101 Acrylic 5L white',   compName:'Acrylic resin base',         components:'RAW-101', qty:4.2, dimQty:1, d1:'—',     d2:'—',     d3:'—' },
@@ -36,39 +17,16 @@ const PRODUCT_COMPONENTS = [
   { code:'CMP-006', parent:'SL-301 PU sealant 600ml',   compName:'Sausage pack — 600ml',       components:'PKG-510', qty:1,   dimQty:1, d1:'60mm',  d2:'60mm',  d3:'310mm' }
 ];
 
-const PRODUCT_KITS = [
-  { id:'KIT-001', kit:'Pool Deck Starter Kit',          product:'PD-310 CR coating'      },
-  { id:'KIT-002', kit:'Pool Deck Starter Kit',          product:'PD-315 Slip additive'   },
-  { id:'KIT-003', kit:'Pool Deck Starter Kit',          product:'TS-401 Roller frame set'},
-  { id:'KIT-004', kit:'Residential Re-coat Kit',        product:'MB-101 Acrylic 5L'      },
-  { id:'KIT-005', kit:'Residential Re-coat Kit',        product:'PR-201 Bonding primer'  },
-  { id:'KIT-006', kit:'Residential Re-coat Kit',        product:'TS-402 Trowel 250mm'    },
-  { id:'KIT-007', kit:'Industrial Membrane Kit',        product:'MB-103 Bitumen torch-on'},
-  { id:'KIT-008', kit:'Industrial Membrane Kit',        product:'FL-501 Galv flashing'   }
-];
+// Kit contents, from the dataset.
+const PRODUCT_KITS = MG.kitRows();
 
-const PRICE_UPDATE = [
-  { type:'Physical', supplier:'Duraseal Supplies',      code:'MB-101', desc:'Acrylic waterproofing — 5L white', priceEx:369.57, unit:'ea',  cost:285, labour:0,   gp:23 },
-  { type:'Physical', supplier:'Duraseal Supplies',      code:'MB-102', desc:'Acrylic waterproofing — 20L white',priceEx:1260.87,unit:'ea',  cost:980, labour:0,   gp:22 },
-  { type:'Physical', supplier:'Duraseal Supplies',      code:'MB-103', desc:'Bitumen torch-on roll 4mm',        priceEx:356.52, unit:'m²', cost:320, labour:45,  gp:22 },
-  { type:'Physical', supplier:'Duraseal Supplies',      code:'PR-201', desc:'Bonding primer — 5L',              priceEx:295.65, unit:'ea',  cost:240, labour:0,   gp:19 },
-  { type:'Physical', supplier:'Bondex Adhesives',       code:'SL-301', desc:'Polyurethane sealant 600ml',       priceEx:102.61, unit:'ea',  cost:78,  labour:0,   gp:24 },
-  { type:'Physical', supplier:'Formsteel',      code:'FL-501', desc:'Galvanised flashing 0.6mm',        priceEx:191.30, unit:'m',  cost:145, labour:30,  gp:24 },
-  { type:'Service',  supplier:'Internal',     code:'TS-410', desc:'Site labour — inspection (per hr)',priceEx:421.74, unit:'hr',  cost:0,   labour:340, gp:24 }
-];
+// Pricing grid, from the dataset. Labour has no field in the data model (shown as —).
+const PRICE_UPDATE = MG.priceUpdateRows();
 
-const SAGE_SYNC = [
-  { code:'MB-101', desc:'Acrylic waterproofing — 5L white',  sageLink:'STK-30101', priceEx:369.57,  unitPer:'ea',  unitCost:285,  labourCost:0,   status:'Synced' },
-  { code:'MB-102', desc:'Acrylic waterproofing — 20L white', sageLink:'STK-30102', priceEx:1260.87, unitPer:'ea',  unitCost:980,  labourCost:0,   status:'Synced' },
-  { code:'MB-103', desc:'Bitumen torch-on roll 4mm',         sageLink:'STK-30103', priceEx:356.52,  unitPer:'m²', unitCost:320,  labourCost:45,  status:'Synced' },
-  { code:'PR-201', desc:'Bonding primer — 5L',               sageLink:'STK-30201', priceEx:295.65,  unitPer:'ea',  unitCost:240,  labourCost:0,   status:'Synced' },
-  { code:'PR-202', desc:'Damp-tolerant epoxy primer 4kg',    sageLink:'—',         priceEx:452.17,  unitPer:'kit', unitCost:420,  labourCost:0,   status:'Pending' },
-  { code:'SL-301', desc:'Polyurethane sealant 600ml',        sageLink:'STK-30301', priceEx:102.61,  unitPer:'ea',  unitCost:78,   labourCost:0,   status:'Synced' },
-  { code:'FL-501', desc:'Galvanised flashing 0.6mm',         sageLink:'STK-30401', priceEx:191.30,  unitPer:'m',  unitCost:145,  labourCost:30,  status:'Synced' },
-  { code:'TS-410', desc:'Site labour — inspection',          sageLink:'—',         priceEx:421.74,  unitPer:'hr',  unitCost:0,    labourCost:340, status:'Error' }
-];
+// Sage item sync status, from the dataset.
+const SAGE_SYNC = MG.productSyncRows();
 
-const fmtZ = (n) => 'R ' + n.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtZ = (n) => (n == null ? '—' : MG.formatMoney(Math.round(n * 100), { cents: true })); // the app's one money format
 
 const Products = ({ tab = 'list', onNavigate }) => {
   const [search, setSearch] = React.useState('');
@@ -178,7 +136,7 @@ const Products = ({ tab = 'list', onNavigate }) => {
                     <td style={{fontSize:12, color:'var(--slate-600)', whiteSpace:'nowrap'}}>{p.date}</td>
                     <td style={{textAlign:'center'}}>{p.current ? <Icon name="check" size={14} style={{color:'var(--emerald)'}}/> : <span style={{color:'var(--slate-300)'}}>—</span>}</td>
                     <td style={{textAlign:'center'}}>{p.deposit ? <Icon name="check" size={14} style={{color:'var(--emerald)'}}/> : <span style={{color:'var(--slate-300)'}}>—</span>}</td>
-                    <td className="cell-num" style={{color: p.stock < 20 ? 'var(--amber)' : 'inherit', fontWeight: p.stock < 20 ? 600 : 400}}>{p.stock}</td>
+                    <td className="cell-num" style={{color: p.low ? 'var(--amber)' : 'inherit', fontWeight: p.low ? 600 : 400}}>{p.stock}</td>
                     <td style={{textAlign:'center'}}>{p.pub ? <Icon name="check" size={14} style={{color:'var(--emerald)'}}/> : <span style={{color:'var(--slate-300)'}}>—</span>}</td>
                     <td className="cell-num">{p.minQty}</td>
                     <td style={{textAlign:'center'}}>{p.kit ? <Icon name="check" size={14} style={{color:'var(--sky)'}}/> : <span style={{color:'var(--slate-300)'}}>—</span>}</td>

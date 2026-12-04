@@ -1,24 +1,9 @@
 // ===== PROJECTS MODULE =====
-const JOBS = [
-  { id:'J-2026-0042', customer:'Ridgeline Group',         desc:'HQ Roof refurb',          foreman:'Bongani Z.', start:'01 May 2026', end:'12 May 2026', progress:78,  status:'Current',  area:'Sandton' },
-  { id:'J-2026-0041', customer:'Riverbend Sports Club',       desc:'Hockey Pavilion',         foreman:'Sizwe M.',  start:'02 May 2026', end:'18 May 2026', progress:45,  status:'Current',  area:'JHB' },
-  { id:'J-2026-0040', customer:'Kloofview Estates',   desc:'Block C balconies',       foreman:'Ruan C.',  start:'28 Apr 2026', end:'08 May 2026', progress:92,  status:'Current',  area:'CT' },
-  { id:'J-2026-0039', customer:'Horizon Crest Holdings',    desc:'Parking deck membrane',   foreman:'Bongani Z.', start:'24 Apr 2026', end:'15 May 2026', progress:60,  status:'Current',  area:'Pretoria' },
-  { id:'J-2026-0038', customer:'Harbourview Schools',desc:'Hall ceiling repair',     foreman:null,         start:'06 May 2026', end:'10 May 2026', progress:0,   status:'Pending',  area:'CT' },
-  { id:'J-2026-0037', customer:'Marula Creek Lodge',  desc:'Pool deck resurface',     foreman:null,         start:'08 May 2026', end:'14 May 2026', progress:0,   status:'Pending',  area:'Mpumalanga' },
-  { id:'J-2026-0036', customer:'Baobab Properties', desc:'Office Block C',          foreman:'Ruan C.',  start:'10 Apr 2026', end:'22 Apr 2026', progress:100, status:'Closed',   area:'Sandton' },
-  { id:'J-2026-0035', customer:'Stonebridge BC',     desc:'External re-coat',        foreman:'Sizwe M.',  start:'02 Apr 2026', end:'18 Apr 2026', progress:100, status:'Closed',   area:'JHB' },
-  { id:'J-2026-0030', customer:'Northgate Trading Co',      desc:'Wall re-coat',            foreman:'—',          start:'—',           end:'—',           progress:0,   status:'Deleted',  area:'Sandton' }
-];
+// Won jobs by project tab, from the dataset (data/views.js projectTab).
+const JOBS = MG.projectRows();
 
-const PROJECT_BOOKINGS = [
-  { id:'B-2026-0084', customer:'Ridgeline Group',         start:'01 May 2026', days:8,  foreman:'Bongani Z.', address:'28 Wildfig Rd, Sandton',     status:'Scheduled', sage:'Imported' },
-  { id:'B-2026-0083', customer:'Riverbend Sports Club',       start:'02 May 2026', days:14, foreman:'Sizwe M.',  address:'Riverbend Hockey Pavilion',      status:'Scheduled', sage:'Imported' },
-  { id:'B-2026-0082', customer:'Kloofview Estates',   start:'28 Apr 2026', days:10, foreman:'Ruan C.',  address:'Kloofview Block C',           status:'In Progress', sage:'Imported' },
-  { id:'B-2026-0081', customer:'Horizon Crest Holdings',    start:'05 May 2026', days:7,  foreman:'Bongani Z.', address:'14 Fynbos Close, Bryanston',  status:'Scheduled', sage:'Pending' },
-  { id:'B-2026-0080', customer:'Harbourview Schools',start:'06 May 2026', days:4,  foreman:null,         address:'Harbourview Primary School', status:'Awaiting Foreman', sage:'Pending' },
-  { id:'B-2026-0079', customer:'Marula Creek Lodge',  start:'08 May 2026', days:6,  foreman:null,         address:'Marula Creek Lodge',          status:'Awaiting Foreman', sage:'Not synced' }
-];
+// Bookings on site not yet closed off, from the dataset.
+const PROJECT_BOOKINGS = MG.bookingRows();
 
 const ProjectsModule = ({ tab = 'current', onNavigate }) => {
   const [search, setSearch] = React.useState('');
@@ -222,7 +207,7 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
       {tab === 'calendar' && (
         <div className="card" style={{padding:18}}>
           <div style={{display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:14}}>
-            <h3 style={{margin:0, fontSize:16, fontWeight:600}}>May 2026</h3>
+            <h3 style={{margin:0, fontSize:16, fontWeight:600}}>{MG.bookingCalendar().title}</h3>
             <div style={{display:'flex', gap:4}}>
               <button className="row-actions-btn"><Icon name="chevron-left" size={14}/></button>
               <button className="row-actions-btn"><Icon name="chevron-right" size={14}/></button>
@@ -233,14 +218,10 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
               <div key={d} style={{background:'var(--slate-50)', padding:'6px 10px', fontSize:11, fontWeight:600, textTransform:'uppercase', color:'var(--slate-500)'}}>{d}</div>
             ))}
             {Array.from({length:35}).map((_,i)=>{
-              const day = i - 3;
-              const show = day >= 1 && day <= 31;
-              const events = [];
-              if (day === 1) events.push({c:'Ridgeline · 28 Wildfig', color:'#0EA5E9'});
-              if (day === 2) events.push({c:'Riverbend Hockey', color:'#10B981'});
-              if (day === 5) events.push({c:'Fynbos Close', color:'#8B5CF6'});
-              if (day === 6) events.push({c:'HV Primary', color:'#F59E0B'});
-              if (day === 8) events.push({c:'Marula Creek', color:'#EF4444'});
+              const cal = MG.bookingCalendar();
+              const day = i - cal.offset + 1;
+              const show = day >= 1 && day <= cal.days;
+              const events = show ? (cal.events[day] || []) : [];
               return (
                 <div key={i} style={{background:'white', minHeight:88, padding:6}}>
                   <div style={{fontSize:11, color: show?'var(--slate-600)':'var(--slate-300)', marginBottom:4}}>{show?day:''}</div>
@@ -257,6 +238,7 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
           <div className="summary-strip">
             <span><strong>{PROJECT_BOOKINGS.filter(b=>b.sage==='Imported').length}</strong> <span className="lbl">imported</span></span>
             <span><strong style={{color:'var(--amber)'}}>{PROJECT_BOOKINGS.filter(b=>b.sage==='Pending').length}</strong> <span className="lbl">pending import</span></span>
+            {/* TODO(data): there's no record of Sage booking imports, so the last import time can't be shown from the data. Left as designed. */}
             <span style={{marginLeft:'auto', color:'var(--slate-600)'}}>Last import: <strong>Today 09:14</strong></span>
           </div>
           <div className="table-wrap">

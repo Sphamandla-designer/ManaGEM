@@ -1,14 +1,6 @@
 // ===== PROJECTS / BOOKINGS =====
-const BOOKINGS = [
-  { no: "P-1042", start: "01 May 2026", area: "Sandton", customer: "Ridgeline Group", desc: "28 Wildfig Rd — roof waterproofing", foreman: "Bongani Zulu", rep: "Kagiso Dube", status: "Scheduled", days: 8, complete: 0 },
-  { no: "P-1041", start: "02 May 2026", area: "Johannesburg", customer: "Riverbend Sports Club", desc: "Riverbend Hockey Pavilion rebuild", foreman: "Sizwe Mthembu", rep: "Kagiso Dube", status: "Scheduled", days: 14, complete: 0 },
-  { no: "P-1040", start: "28 Apr 2026", area: "Cape Town", customer: "Kloofview Estates", desc: "Kloofview Block C — balcony membrane", foreman: "Johan Venter", rep: "Zanele Ndlovu", status: "In Progress", days: 10, complete: 35 },
-  { no: "P-1039", start: "26 Apr 2026", area: "Pretoria", customer: "Horizon Crest Holdings", desc: "Parking deck membrane", foreman: "Bongani Zulu", rep: "Zanele Ndlovu", status: "In Progress", days: 12, complete: 60 },
-  { no: "P-1038", start: "20 Apr 2026", area: "Mpumalanga", customer: "Marula Creek Lodge", desc: "Pool deck and surrounds", foreman: "Johan Venter", rep: "Johan Venter", status: "Delayed", days: 6, complete: 45 },
-  { no: "P-1037", start: "05 May 2026", area: "Bryanston", customer: "Horizon Crest Holdings", desc: "14 Fynbos Close — full pkg", foreman: null, rep: "Johan Venter", status: "Scheduled", days: 7, complete: 0 },
-  { no: "P-1036", start: "06 May 2026", area: "Cape Town", customer: "Harbourview Schools", desc: "HV Primary — hall ceiling", foreman: null, rep: "Kagiso Dube", status: "Scheduled", days: 4, complete: 0 },
-  { no: "P-1035", start: "15 Apr 2026", area: "Johannesburg", customer: "Silverleaf Property", desc: "Block 4 damp inspection", foreman: "Sizwe Mthembu", rep: "Zanele Ndlovu", status: "Completed", days: 3, complete: 100 }
-];
+// From the dataset (data/views.js). This screen isn't routed in app.jsx; Projects Module is used instead.
+const BOOKINGS = MG.bookingRows().map(b => ({ ...b, foreman: b.foremanFull }));
 
 const Projects = () => {
   const [view, setView] = React.useState('list');
@@ -16,7 +8,7 @@ const Projects = () => {
     <>
       <PageHeader
         title="Project Bookings"
-        sub="5 active bookings"
+        sub={`${BOOKINGS.filter(b => b.status !== 'Completed').length} active bookings`}
         actions={<>
           <span className="seg">
             <button className={view==='list'?'active':''} onClick={() => setView('list')}><Icon name="list" size={12}/> List</button>

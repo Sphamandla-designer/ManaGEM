@@ -1,40 +1,20 @@
 // ===== FACTORY =====
 
 // Pending — Unallocated Sales / Pending Jobs (from sales side)
-const FACTORY_PENDING = [
-  { ref:'L04/26-119', date:'28 Apr 2026', status:'Deposit Paid', type:'Home Owner',      name:'Kloofview Estates',   subject:'Balcony membrane (12 units)',  area:'Cape Town',     rep:'Zanele Ndlovu', value: 182000 },
-  { ref:'L04/26-115', date:'27 Apr 2026', status:'Not Quoted',   type:'Warranty Claim',  name:'Harbourview Schools',subject:'Hall ceiling leak',            area:'Cape Town',     rep:'Kagiso Dube',     value: 0 },
-  { ref:'L04/26-111', date:'26 Apr 2026', status:'Scheduled',    type:'New Customer',    name:'Marula Creek Lodge',  subject:'Pool deck rails — custom',     area:'Mpumalanga',    rep:'Johan Venter',value: 78000 },
-  { ref:'L04/26-102', date:'22 Apr 2026', status:'Quoted',       type:'New Customer',    name:'Ukhozi Build',  subject:'Drainage outlets × 24',        area:'Johannesburg',  rep:'Johan Venter',value: 312000 }
-];
+// Accepted jobs whose builds haven't started, from the dataset (data/views.js).
+const FACTORY_PENDING = MG.factoryPendingRows();
 
 // Product Builds
-const FACTORY_BUILDS = [
-  { no:'PB-061', ref:'L04/26-124', desc:'Custom flashing set — block A',  product:'FL-501 Galv flashing',  stage:'In Build', dept:'Waterproofing', end:'08 May 2026', received:true,  complete:false },
-  { no:'PB-060', ref:'L07/25-135', desc:'Galvanised gutters — pavilion',   product:'FL-502 Aluminium cap',  stage:'QC',       dept:'Waterproofing', end:'02 May 2026', received:true,  complete:false },
-  { no:'PB-059', ref:'L04/26-119', desc:'PU membrane bulk batch',          product:'MB-104 Liquid PU 5L',   stage:'Pending',  dept:'Waterproofing', end:'10 May 2026', received:false, complete:false },
-  { no:'PB-058', ref:'L04/26-105', desc:'Parking deck flashing kit',       product:'FL-501 Galv flashing',  stage:'Ready',    dept:'Waterproofing', end:'29 Apr 2026', received:true,  complete:false },
-  { no:'PB-057', ref:'L04/26-111', desc:'Pool deck rails — custom',        product:'PD-310 CR coating',     stage:'In Build', dept:'Pool',          end:'12 May 2026', received:true,  complete:false },
-  { no:'PB-056', ref:'L04/26-102', desc:'Drainage outlets × 24',           product:'FL-502 Aluminium cap',  stage:'Pending',  dept:'Waterproofing', end:'20 May 2026', received:false, complete:false },
-  { no:'PB-055', ref:'L04/26-095', desc:'Re-coat materials kit',           product:'MB-101 Acrylic 5L',     stage:'Ready',    dept:'Waterproofing', end:'02 May 2026', received:true,  complete:true  }
-];
+// Every product build, newest first.
+const FACTORY_BUILDS = MG.factoryBuildRows();
 
 // Current Jobs
-const FACTORY_CURRENT = [
-  { customer:'Ridgeline Group',         contact:'Sofia Ferreira',    ref:'L04/26-124', desc:'Custom flashing set — block A',  stage:'In Build', dept:'Waterproofing', end:'08 May 2026', invoiced:false, paid:false, complete:false },
-  { customer:'Riverbend Sports Club',       contact:'Gareth Fourie',    ref:'L07/25-135', desc:'Galvanised gutters — pavilion',   stage:'QC',       dept:'Waterproofing', end:'02 May 2026', invoiced:false, paid:false, complete:false },
-  { customer:'Kloofview Estates',   contact:'Werner Nel', ref:'L04/26-119', desc:'PU membrane bulk batch',          stage:'Pending',  dept:'Waterproofing', end:'10 May 2026', invoiced:false, paid:false, complete:false },
-  { customer:'Horizon Crest Holdings',    contact:'Marius Steenkamp',  ref:'L04/26-105', desc:'Parking deck flashing kit',       stage:'Ready',    dept:'Waterproofing', end:'29 Apr 2026', invoiced:false, paid:false, complete:false },
-  { customer:'Marula Creek Lodge',  contact:'Lindiwe Khoza',   ref:'L04/26-111', desc:'Pool deck rails — custom',        stage:'In Build', dept:'Pool',          end:'12 May 2026', invoiced:false, paid:false, complete:false },
-  { customer:'Ukhozi Build',  contact:'Kevin Reddy',    ref:'L04/26-102', desc:'Drainage outlets × 24',           stage:'Pending',  dept:'Waterproofing', end:'20 May 2026', invoiced:false, paid:false, complete:false }
-];
+// Builds not yet Ready or Dispatched.
+const FACTORY_CURRENT = MG.factoryCurrentRows();
 
 // Not Invoiced — completed but waiting on invoicing
-const FACTORY_NOT_INVOICED = [
-  { invoiced:false, paid:false, complete:true, customer:'Stonebridge BC',   contact:'Farai Chikore',     ref:'L04/26-095', desc:'Re-coat materials kit',     stage:'Ready',    dept:'Waterproofing', end:'02 May 2026' },
-  { invoiced:false, paid:false, complete:true, customer:'Silverleaf Property', contact:'Ruth Abrahams',  ref:'L03/26-089', desc:'Damp inspection kit',       stage:'Ready',    dept:'Waterproofing', end:'10 Apr 2026' },
-  { invoiced:false, paid:false, complete:true, customer:'Baobab Properties',contact:'Tumelo Masilo', ref:'L04/26-082', desc:'Office Block C — flashings',stage:'Ready',    dept:'Waterproofing', end:'18 Apr 2026' }
-];
+// Builds finished whose job has no final invoice yet (the sidebar Factory badge).
+const FACTORY_NOT_INVOICED = MG.factoryNotInvoicedRows();
 
 const tickCell = (v) => v ? <Icon name="check" size={14} style={{color:'var(--emerald)'}}/> : <span style={{color:'var(--slate-300)'}}>—</span>;
 
@@ -48,7 +28,8 @@ const Factory = () => {
     { id:'notinv',    l:'Not Invoiced',    ct: FACTORY_NOT_INVOICED.length, warn:true },
     { id:'done',      l:'Completed' }
   ];
-  const fmtZAR = (n) => 'R ' + n.toLocaleString('en-ZA');
+  const fmtZAR = (n) => MG.formatMoney(n * 100);
+  const FD = MG.factoryDashboard();
 
   return (
     <>
@@ -71,7 +52,7 @@ const Factory = () => {
               { l: 'Pending Jobs', v: FACTORY_PENDING.length, i: 'inbox', c1: 'var(--amber-light)', c2: 'var(--amber)' },
               { l: 'Active Builds', v: FACTORY_BUILDS.filter(b=>!b.complete).length, i: 'factory', c1: 'var(--sky-light)', c2: 'var(--sky)' },
               { l: 'Ready to Invoice', v: FACTORY_NOT_INVOICED.length, i: 'check-circle', c1: 'var(--emerald-light)', c2: 'var(--emerald)' },
-              { l: 'Completed (Apr)', v: '18', i: 'briefcase', c1: 'var(--slate-100)', c2: 'var(--slate-600)' }
+              { l: FD.completedLabel, v: FD.completedLastMonth, i: 'briefcase', c1: 'var(--slate-100)', c2: 'var(--slate-600)' }
             ].map((k,i)=>(
               <div className="kpi" key={i}>
                 <div className="kpi-icon" style={{ background: k.c1, color: k.c2 }}><Icon name={k.i} size={16}/></div>
@@ -84,13 +65,7 @@ const Factory = () => {
           <div className="card" style={{ marginBottom: 16 }}>
             <div className="card-hd"><h3>Production Pipeline</h3><span style={{fontSize:12,color:'var(--slate-500)'}}>Live</span></div>
             <div style={{ padding: 18, display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 0 }} className="funnel">
-              {[
-                { l: 'Pending', ct: FACTORY_PENDING.length, fill: 30 },
-                { l: 'In Build', ct: FACTORY_BUILDS.filter(b=>b.stage==='In Build').length, fill: 55 },
-                { l: 'QC Check', ct: FACTORY_BUILDS.filter(b=>b.stage==='QC').length, fill: 18 },
-                { l: 'Ready', ct: FACTORY_BUILDS.filter(b=>b.stage==='Ready').length, fill: 25 },
-                { l: 'Invoiced', ct: 18, fill: 90 }
-              ].map((s,i,arr) => (
+              {FD.pipeline.map((s,i,arr) => (
                 <div key={i} style={{ position: 'relative', paddingRight: i<arr.length-1 ? 16 : 0 }}>
                   <div style={{ background: 'var(--slate-50)', borderRadius: 8, padding: '12px 14px' }}>
                     <div style={{ fontSize: 11, color: 'var(--slate-500)', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 600 }}>{s.l}</div>
@@ -109,13 +84,8 @@ const Factory = () => {
           <div className="card">
             <div className="card-hd"><h3>Recent Activity</h3></div>
             <div>
-              {[
-                { t: 'Build PB-061 moved to In Build', who: 'Bongani Zulu', when: '1h ago' },
-                { t: 'Build PB-060 entered QC Check', who: 'Sizwe Mthembu', when: '3h ago' },
-                { t: 'Build PB-058 marked Ready', who: 'Sizwe Mthembu', when: '5h ago' },
-                { t: 'New build PB-061 created — Ridgeline Group', who: 'Kagiso Dube', when: 'yesterday' }
-              ].map((a,i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 18px', borderBottom: i<3?'1px solid var(--border)':'none', fontSize: 13 }}>
+              {FD.activity.map((a,i) => (
+                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 18px', borderBottom: i<FD.activity.length-1?'1px solid var(--border)':'none', fontSize: 13 }}>
                   <Avatar name={a.who}/>
                   <span style={{flex:1}}>{a.t} <span style={{color:'var(--slate-500)'}}>— {a.who}</span></span>
                   <span style={{ color:'var(--slate-500)', fontSize:11.5 }}>{a.when}</span>

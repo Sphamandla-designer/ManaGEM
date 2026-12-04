@@ -25,13 +25,14 @@ test('VAT is rounded to the cent, half away from zero, once per invoice', () => 
 });
 
 test('formatMoney is the one currency format', () => {
-  assert.equal(M.formatMoney(4250000), 'R 42 500');
-  assert.equal(M.formatMoney(4250050, { cents: true }), 'R 42 500.50');
-  assert.equal(M.formatMoney(5, { cents: true }), 'R 0.05');
-  assert.equal(M.formatMoney(-123456), '-R 1 235');
-  assert.equal(M.formatMoney(152300000, { compact: true }), 'R 1.5M');
-  assert.equal(M.formatMoney(53500000, { compact: true }), 'R 535K');
-  assert.equal(M.formatMoney(0), 'R 0');
+  const sp = (x) => x.replace(/\u00A0/g, ' '); // amounts use non-breaking spaces
+  assert.equal(sp(M.formatMoney(4250000)), 'R 42 500');
+  assert.equal(sp(M.formatMoney(4250050, { cents: true })), 'R 42 500.50');
+  assert.equal(sp(M.formatMoney(5, { cents: true })), 'R 0.05');
+  assert.equal(sp(M.formatMoney(-123456)), '-R 1 235');
+  assert.equal(sp(M.formatMoney(152300000, { compact: true })), 'R 1.5M');
+  assert.equal(sp(M.formatMoney(53500000, { compact: true })), 'R 535K');
+  assert.equal(sp(M.formatMoney(0)), 'R 0');
 });
 
 // ---------------------------------------------------------------- invoices, aging

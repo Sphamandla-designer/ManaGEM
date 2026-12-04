@@ -3,6 +3,7 @@
 import { TODAY } from '../config.js';
 import { addDays, addMonths } from './dates.js';
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const pad = (n) => String(n).padStart(2, '0');
 const firstOfMonth = (iso) => iso.slice(0, 8) + '01';
 const lastOfMonth = (iso) => addDays(addMonths(firstOfMonth(iso), 1), -1);
@@ -47,7 +48,7 @@ export const inPeriod = (iso, p) => !!iso && iso.slice(0, 10) >= p.from && iso.s
 /** The 12 calendar months ending with today's month: [{ from, to, label: 'May' }]. */
 export const last12Months = (today = TODAY) => Array.from({ length: 12 }, (_, i) => {
   const from = firstOfMonth(addMonths(today, i - 11));
-  return { from, to: lastOfMonth(from), label: new Date(from + 'T00:00:00Z').toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }) };
+  return { from, to: lastOfMonth(from), label: MONTHS[Number(from.slice(5, 7)) - 1] };
 });
 /** A target's period { type, year, month?, quarter? } as a date range (quarters follow the financial year). */
 export const targetRange = ({ type, year, month, quarter }, fyStartMonth = 1) => {

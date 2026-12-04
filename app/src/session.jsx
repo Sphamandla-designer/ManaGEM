@@ -27,7 +27,7 @@ const NAV = [
   ]},
   { group: "Sales", items: [
     { id: "new-enquiry", label: "New Enquiry", icon: "plus-circle" },
-    { id: "enquiries", label: "Open Enquiries", icon: "folder-open", badge: 51 },
+    { id: "enquiries", label: "Open Enquiries", icon: "folder-open", badge: MG.navBadges().enquiries },
     { id: "closed", label: "Closed Enquiries", icon: "folder-check" },
     { id: "invoices", label: "Invoices", icon: "file-text" },
     { id: "sage", label: "Accounting Sync", icon: "receipt" },
@@ -41,7 +41,7 @@ const NAV = [
     { id: "debtors", label: "Debtors Management", icon: "credit-card" },
     { id: "products", label: "Products & Pricing", icon: "package" },
     { id: "projects", label: "Projects Module", icon: "briefcase" },
-    { id: "factory", label: "Factory", icon: "factory", badge: 3, alert: true },
+    { id: "factory", label: "Factory", icon: "factory", badge: MG.navBadges().factory, alert: true },
     { id: "stock", label: "Stock Control", icon: "boxes" }
   ]},
   { group: "Admin", items: [
@@ -57,7 +57,7 @@ const PAGE_META = {
   "dashboard": { crumb: ["Home", "Dashboard"] },
   "customers": { crumb: ["Home", "Customers", "Customer List"] },
   "enquiries": { crumb: ["Home", "Sales", "Open Enquiries"] },
-  "enquiry-detail": { crumb: ["Home", "Sales", "Enquiries", "L04/26-124"] },
+  "enquiry-detail": { get crumb() { return ["Home", "Sales", "Enquiries", MG.enquiryDetail(MG.selected('job', MG.defaultDetailSeq())).ref]; } },
   "products": { crumb: ["Home", "Operations", "Products & Pricing"] },
   "stock": { crumb: ["Home", "Operations", "Stock Dispatch"] },
   "projects": { crumb: ["Home", "Operations", "Project Bookings"] },

@@ -10,164 +10,55 @@ const REPORT_CATS = [
   { id: 'sales-by-enquiries',label: 'Sales by Enquiries', icon: 'bar-chart-2' }
 ];
 
+// Titles, columns and chart labels per report. Rows, summaries and chart data are worked
+// out from the dataset for the picked period (data/views.js reportData).
 const REPORT_DATA = {
   enquiries: {
     title: 'Enquiries Report',
     sub: 'Enquiries logged in the selected period',
     columns: ['Ref','Date','Customer','Subject','Area','Type','Status','Sales Rep'],
-    rows: [
-      ['L04/26-124','29 Apr','Ridgeline Group','HQ Roof refurb','Sandton','Repeat Customer','New Lead','Kagiso Dube'],
-      ['L04/26-119','28 Apr','Kloofview Estates','Balcony membrane','Cape Town','Home Owner','Quoted','Zanele Ndlovu'],
-      ['L04/26-115','27 Apr','Harbourview Schools','Hall ceiling leak','Cape Town','Warranty Claim','Not Quoted','Kagiso Dube'],
-      ['L04/26-111','26 Apr','Marula Creek Lodge','Pool deck','Mpumalanga','New Customer','Quoted','Johan Venter'],
-      ['L04/26-108','24 Apr','Riverbend Sports Club','Hockey pavilion','Johannesburg','Repeat Customer','Invoiced','Kagiso Dube'],
-      ['L04/26-105','23 Apr','Horizon Crest Holdings','Parking deck','Pretoria','Repeat Customer','In Progress','Zanele Ndlovu'],
-      ['L04/26-099','21 Apr','Silverleaf Property','Damp inspection','Pretoria','Warranty Claim','Not Quoted','Zanele Ndlovu']
-    ],
-    summary: (rows) => [
-      { lbl:'Enquiries', val: rows.length },
-      { lbl:'New leads',  val: 12, color:'var(--sky)' },
-      { lbl:'Quoted',     val: 18, color:'var(--emerald)' },
-      { lbl:'Avg. response time', val: '4.2 hrs' }
-    ],
     chartLabel: 'Enquiries by Type'
   },
   quotes: {
     title: 'Quotes Report',
     sub: 'Quotes issued in the selected period',
     columns: ['Ref','Quote','Date','Customer','Sales Rep','Area','Type','Status','Value'],
-    rows: [
-      ['L04/26-124','Q-2603','29 Apr','Ridgeline Group','Kagiso Dube','Sandton','Repeat Customer','Won','R 168,780'],
-      ['L04/26-119','Q-2598','28 Apr','Kloofview Estates','Zanele Ndlovu','Cape Town','Home Owner','Open','R 92,500'],
-      ['L04/26-108','Q-2588','24 Apr','Riverbend Sports Club','Kagiso Dube','Johannesburg','Repeat Customer','Won','R 245,000'],
-      ['L04/26-105','Q-2584','23 Apr','Horizon Crest Holdings','Zanele Ndlovu','Pretoria','Repeat Customer','Won','R 134,000'],
-      ['L04/26-102','Q-2580','22 Apr','Ukhozi Build','Johan Venter','Johannesburg','New Customer','Open','R 312,000'],
-      ['L04/26-095','Q-2575','19 Apr','Stonebridge BC','Kagiso Dube','Johannesburg','Repeat Customer','Lost','R 88,000'],
-      ['L04/26-091','Q-2571','18 Apr','Bluewater Craft','Johan Venter','Western Cape','Home Owner','Won','R 64,000']
-    ],
-    summary: () => [
-      { lbl:'Total quotes', val:47 },
-      { lbl:'Value', val:'R 3,348,130', color:'var(--text)' },
-      { lbl:'Won', val:'18 (R 820,000)', color:'var(--emerald)' },
-      { lbl:'Lost', val:'9 (R 210,000)', color:'var(--red)' }
-    ],
     chartLabel: 'Quotes by Sales Rep'
   },
   opportunities: {
     title: 'Opportunities Report',
     sub: 'Open quotes ready to close',
     columns: ['Quote','Customer','Stage','Probability','Days Open','Sales Rep','Value'],
-    rows: [
-      ['Q-2598','Kloofview Estates','Quoted','70%','5','Zanele Ndlovu','R 92,500'],
-      ['Q-2592','Marula Creek Lodge','Quoted','60%','7','Johan Venter','R 78,000'],
-      ['Q-2580','Ukhozi Build','Quoted','40%','11','Johan Venter','R 312,000'],
-      ['Q-2603','Ridgeline Group','Negotiation','85%','1','Kagiso Dube','R 168,780'],
-      ['Q-2585','Baobab Properties','Quoted','55%','9','Zanele Ndlovu','R 215,000']
-    ],
-    summary: () => [
-      { lbl:'Open opps', val:34 },
-      { lbl:'Pipeline value', val:'R 34,644,096' },
-      { lbl:'Weighted', val:'R 18,420,500', color:'var(--sky)' },
-      { lbl:'Avg. age', val:'12 days' }
-    ],
     chartLabel: 'Opportunities by Stage'
   },
   sales: {
     title: 'Sales Report',
     sub: 'Invoiced revenue',
     columns: ['Invoice','Date','Customer','Sales Rep','Net','VAT','Total'],
-    rows: [
-      ['INV-2026-0142','02 May','Ridgeline Group','Kagiso Dube','R 369,565','R 55,435','R 425,000'],
-      ['INV-2026-0141','28 Apr','Kloofview Estates','Zanele Ndlovu','R 158,261','R 23,739','R 182,000'],
-      ['INV-2026-0140','25 Apr','Riverbend Sports Club','Kagiso Dube','R 83,913','R 12,587','R 96,500'],
-      ['INV-2026-0139','20 Apr','Horizon Crest Holdings','Zanele Ndlovu','R 186,957','R 28,043','R 215,000'],
-      ['INV-2026-0138','15 Apr','Harbourview Schools','Kagiso Dube','R 64,783','R 9,717','R 74,500'],
-      ['INV-2026-0137','10 Apr','Marula Creek Lodge','Johan Venter','R 111,304','R 16,696','R 128,000']
-    ],
-    summary: () => [
-      { lbl:'Invoices', val:8 },
-      { lbl:'Net', val:'R 1,083,000' },
-      { lbl:'VAT', val:'R 162,000' },
-      { lbl:'Total billed', val:'R 1,245,000', color:'var(--emerald)' }
-    ],
     chartLabel: 'Sales by Month'
   },
   'product-sales': {
     title: 'Product Sales Report',
     sub: 'Materials sold or consumed on jobs',
     columns: ['Code','Product','Category','Qty Used','Unit','Avg Price','Total'],
-    rows: [
-      ['MB-101','Acrylic membrane 5L white','Membrane','120','ea','R 425','R 51,000'],
-      ['MB-103','Bitumen torch-on roll 4mm','Membrane','840','m²','R 410','R 344,400'],
-      ['PR-201','Bonding primer 5L','Primer','62','ea','R 340','R 21,080'],
-      ['SL-301','Polyurethane sealant 600ml','Sealant','185','ea','R 118','R 21,830'],
-      ['FL-501','Galvanised flashing 0.6mm','Flashing','310','m','R 220','R 68,200']
-    ],
-    summary: () => [
-      { lbl:'Line items', val:42 },
-      { lbl:'Total value', val:'R 612,400', color:'var(--emerald)' },
-      { lbl:'Top category', val:'Membrane' },
-      { lbl:'Avg margin', val:'31%' }
-    ],
     chartLabel: 'Top Selling Products'
   },
   repairs: {
     title: 'Repairs Report',
     sub: 'Warranty repairs and remedial work',
     columns: ['Job','Customer','Issue','Logged','Closed','Days','Cost','Status'],
-    rows: [
-      ['RPR-018','Ridgeline Group','Parapet flashing crack','12 Apr','19 Apr','7','R 8,400','Closed'],
-      ['RPR-017','Kloofview Estates','Membrane uplift block C','08 Apr','—','22','R 0','Open'],
-      ['RPR-016','Harbourview Schools','Hall ceiling leak','02 Apr','06 Apr','4','R 4,200','Closed'],
-      ['RPR-015','Horizon Crest Holdings','Column 4B membrane','28 Mar','04 Apr','7','R 12,600','Closed'],
-      ['RPR-014','Marula Creek Lodge','Pool coping crack','18 Mar','—','42','R 0','Open']
-    ],
-    summary: () => [
-      { lbl:'Repairs (period)', val:12 },
-      { lbl:'Open', val:2, color:'var(--amber)' },
-      { lbl:'Avg resolution', val:'6.2 days' },
-      { lbl:'Total cost', val:'R 25,200' }
-    ],
     chartLabel: 'Repairs by Month'
   },
   'sales-by-product': {
     title: 'Sales by Product Report',
     sub: 'Revenue grouped by product',
     columns: ['Code','Product','Units Sold','Revenue','% of Total','Margin'],
-    rows: [
-      ['MB-103','Bitumen torch-on roll 4mm','840','R 344,400','28%','22%'],
-      ['CR-510','Commercial PU membrane','560','R 291,200','24%','19%'],
-      ['MB-101','Acrylic membrane 5L white','420','R 178,500','15%','33%'],
-      ['FL-501','Galvanised flashing 0.6mm','310','R 68,200','6%','34%'],
-      ['SL-301','PU sealant 600ml','185','R 21,830','2%','34%'],
-      ['PR-201','Bonding primer 5L','62','R 21,080','2%','29%']
-    ],
-    summary: () => [
-      { lbl:'Products sold', val:38 },
-      { lbl:'Revenue', val:'R 1,218,400', color:'var(--emerald)' },
-      { lbl:'Top product', val:'Bitumen torch-on' },
-      { lbl:'Avg margin', val:'27%' }
-    ],
     chartLabel: 'Revenue by Product'
   },
   'sales-by-enquiries': {
     title: 'Sales by Enquiries Report',
     sub: 'Revenue grouped by source enquiry',
     columns: ['Ref','Customer','Subject','Type','Quote','Invoiced','Conversion'],
-    rows: [
-      ['L04/26-124','Ridgeline Group','HQ Roof','Repeat Customer','R 168,780','R 168,780','100%'],
-      ['L04/26-108','Riverbend Sports Club','Hockey pavilion','Repeat Customer','R 245,000','R 245,000','100%'],
-      ['L04/26-105','Horizon Crest Holdings','Parking deck','Repeat Customer','R 134,000','R 134,000','100%'],
-      ['L04/26-091','Bluewater Craft','Hull deck','Home Owner','R 64,000','R 64,000','100%'],
-      ['L04/26-088','Sandton Mall BC','BC repairs','Repeat Customer','R 198,000','R 99,000','50%'],
-      ['L04/26-119','Kloofview Estates','Balcony membrane','Home Owner','R 92,500','R 0','0%']
-    ],
-    summary: () => [
-      { lbl:'Enquiries closed', val:18 },
-      { lbl:'Quote → invoice', val:'68%' },
-      { lbl:'Total invoiced', val:'R 820,000', color:'var(--emerald)' },
-      { lbl:'Avg deal size', val:'R 45,500' }
-    ],
     chartLabel: 'Conversion by Type'
   }
 };
@@ -179,7 +70,9 @@ const Reports = ({ onNavigate }) => {
   const [paramsOpen, setParamsOpen] = React.useState(false);
   const [showCharts, setShowCharts] = React.useState(false);
 
-  const data = REPORT_DATA[cat];
+  const range = MG.pickerRange(period);
+  const computed = MG.reportData(cat, range);
+  const data = { ...REPORT_DATA[cat], rows: computed.rows, summary: () => computed.summary, chart1: computed.chart1, chart2: computed.chart2 };
 
   React.useEffect(() => {
     if (!showCharts) return;
@@ -190,19 +83,19 @@ const Reports = ({ onNavigate }) => {
     if (c1) c1._c = new Chart(c1, {
       type: 'bar',
       data: {
-        labels: ['Kagiso Dube','Zanele Ndlovu','Johan Venter'],
-        datasets: [{ data:[675780,480500,454000], backgroundColor:'#0EA5E9', borderRadius:4 }]
+        labels: data.chart1.labels,
+        datasets: [{ data: data.chart1.data, backgroundColor:'#0EA5E9', borderRadius:4 }]
       },
       options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
         scales:{x:{grid:{display:false}}, y:{grid:{color:'#F1F5F9'}, border:{display:false}, ticks:{color:'#64748B'}}} }
     });
     if (c2) c2._c = new Chart(c2, {
       type:'bar',
-      data:{ labels:['Jan','Feb','Mar','Apr'], datasets:[{ data:[820000,950000,1100000,1284500], backgroundColor:'#10B981', borderRadius:4 }] },
+      data:{ labels: data.chart2.labels, datasets:[{ data: data.chart2.data, backgroundColor:'#10B981', borderRadius:4 }] },
       options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
         scales:{x:{grid:{display:false}}, y:{grid:{color:'#F1F5F9'}, border:{display:false}, ticks:{color:'#64748B'}}} }
     });
-  }, [showCharts, cat]);
+  }, [showCharts, cat, range.from, range.to]);
 
   return (
     <>
@@ -252,14 +145,14 @@ const Reports = ({ onNavigate }) => {
         {paramsOpen && (
           <div className="card-pad">
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }} className="rep-grid">
-              <div className="field" style={{margin:0}}><label>Sales Rep</label><select><option>All Reps</option><option>Kagiso Dube</option><option>Zanele Ndlovu</option><option>Johan Venter</option></select></div>
+              <div className="field" style={{margin:0}}><label>Sales Rep</label><select><option>All Reps</option>{MG.salesReps().map(n => <option key={n}>{n}</option>)}</select></div>
               <div className="field" style={{margin:0}}><label>Area</label><input placeholder="e.g. Sandton"/></div>
               <div className="field" style={{margin:0}}><label>Source</label><input placeholder="Website, referral…"/></div>
               <div className="field" style={{margin:0}}><label>Status</label><select><option>All</option><option>Won</option><option>Lost</option><option>Open</option></select></div>
               <div className="field" style={{margin:0}}><label>Customer</label><input placeholder="Filter by customer"/></div>
               <div className="field" style={{margin:0}}><label>Type</label><select><option>All Types</option></select></div>
-              <div className="field" style={{margin:0}}><label>Date From</label><input type="date" defaultValue="2026-04-01"/></div>
-              <div className="field" style={{margin:0}}><label>Date To</label><input type="date" defaultValue="2026-04-30"/></div>
+              <div className="field" style={{margin:0}}><label>Date From</label><input type="date" key={range.from} defaultValue={range.from}/></div>
+              <div className="field" style={{margin:0}}><label>Date To</label><input type="date" key={range.to} defaultValue={range.to}/></div>
               <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
                 <button className="btn btn-primary" style={{flex:1, justifyContent:'center'}} onClick={() => { setRun(true); setParamsOpen(false); }}>Run Report</button>
               </div>

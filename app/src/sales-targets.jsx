@@ -1,20 +1,13 @@
 // ===== SALES TARGETS =====
-const TARGETS = [
-  { id:'ST-2026-018', type:'Monthly',   year:2026, month:'May', salesTarget: 1200000, quoteTarget: 4500000, rep:'Liam Botha',  actualSales: 955202,  actualQuotes: 3348130, status:'Active' },
-  { id:'ST-2026-017', type:'Monthly',   year:2026, month:'May', salesTarget:  850000, quoteTarget: 3200000, rep:'Zanele Ndlovu',  actualSales: 612400,  actualQuotes: 2480500, status:'Active' },
-  { id:'ST-2026-016', type:'Monthly',   year:2026, month:'May', salesTarget:  900000, quoteTarget: 3000000, rep:'Johan Venter', actualSales: 1042000, actualQuotes: 3210800, status:'Active' },
-  { id:'ST-2026-015', type:'Monthly',   year:2026, month:'Apr', salesTarget: 1100000, quoteTarget: 4200000, rep:'Liam Botha',  actualSales: 1284500, actualQuotes: 4380000, status:'Achieved' },
-  { id:'ST-2026-014', type:'Quarterly', year:2026, month:'Q2',  salesTarget: 3600000, quoteTarget:13500000, rep:'Liam Botha',  actualSales: 2812000, actualQuotes:10240000, status:'Active' },
-  { id:'ST-2026-013', type:'Quarterly', year:2026, month:'Q2',  salesTarget: 2700000, quoteTarget: 9800000, rep:'Zanele Ndlovu',  actualSales: 1840000, actualQuotes: 7120000, status:'Active' },
-  { id:'ST-2026-012', type:'Annual',    year:2026, month:'—',   salesTarget:14400000, quoteTarget:48000000, rep:'Liam Botha',  actualSales: 4520000, actualQuotes:15820000, status:'Active' },
-  { id:'ST-2025-088', type:'Monthly',   year:2025, month:'Dec', salesTarget: 1400000, quoteTarget: 5000000, rep:'Johan Venter', actualSales: 1218000, actualQuotes: 4640000, status:'Missed' }
-];
+// From the dataset (data/views.js): actual sales = quotes accepted in the target's period (ASSUMPTIONS.md 7).
+const TARGETS = MG.targetRows();
 
-const fmtZAR = (n) => 'R ' + n.toLocaleString('en-ZA');
+const fmtZAR = (n) => MG.formatMoney(n * 100); // the app's one money format (data/money.js)
 
 const SalesTargets = ({ onNavigate }) => {
   const [search, setSearch] = React.useState('');
   const [period, setPeriod] = React.useState({ kind: 'preset', preset: 'year' });
+  const [page, setPage] = React.useState(1);
 
   const filtered = TARGETS.filter(t =>
     !search || (t.id + t.rep + t.month + t.year).toLowerCase().includes(search.toLowerCase())
@@ -47,7 +40,7 @@ const SalesTargets = ({ onNavigate }) => {
       </div>
 
       <FilterToolbar
-        search={search} setSearch={setSearch}
+        search={search} setSearch={(v) => { setSearch(v); setPage(1); }}
         chips={[{label:'Type',value:'All'},{label:'Sales Rep',value:'All'},{label:'Status',value:'All'}]}
         onChipRemove={()=>{}}
         extra={<DateRangePicker value={period} onChange={setPeriod}/>}/>
@@ -70,7 +63,7 @@ const SalesTargets = ({ onNavigate }) => {
               </tr>
             </thead>
             <tbody>
-              {filtered.map(t=>{
+              {MG.pageOf(filtered, page).map(t=>{
                 const progress = Math.min(100, Math.round((t.actualSales / t.salesTarget) * 100));
                 const barColor = progress >= 100 ? 'var(--emerald)' : progress >= 70 ? 'var(--sky)' : progress >= 40 ? 'var(--amber)' : 'var(--red)';
                 return (
@@ -110,7 +103,7 @@ const SalesTargets = ({ onNavigate }) => {
             </tbody>
           </table>
         </div>
-        <Pager total={TARGETS.length} page={1}/>
+        <Pager total={filtered.length} page={page} onPage={setPage}/>
       </div>
     </>
   );

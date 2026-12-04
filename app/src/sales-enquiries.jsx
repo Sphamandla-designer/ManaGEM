@@ -1,23 +1,16 @@
 // ===== SALES ENQUIRIES =====
-const ENQUIRIES = [
-  { ref: "L04/26-124", quote: "Q-2603", date: "29 Apr 2026", customer: "Ridgeline Group", subject: "Roof waterproofing — block A & B", area: "Sandton", type: "Repeat Customer", status: "Deposit Paid", rep: "Kagiso Dube", warranty: true, stage: "Deposit Paid" },
-  { ref: "L04/26-119", quote: "Q-2598", date: "28 Apr 2026", customer: "Kloofview Estates", subject: "Balcony membrane replacement (12 units)", area: "Cape Town", type: "Home Owner", status: "Scheduled", rep: "Zanele Ndlovu", warranty: false, stage: "Quoted" },
-  { ref: "L04/26-115", quote: "—", date: "27 Apr 2026", customer: "Harbourview Schools", subject: "Hall ceiling leak inspection", area: "Cape Town", type: "Warranty Claim", status: "Not Quoted", rep: "Kagiso Dube", warranty: true, stage: "New Lead" },
-  { ref: "L04/26-111", quote: "Q-2592", date: "26 Apr 2026", customer: "Marula Creek Lodge", subject: "Pool deck and surrounds", area: "Mpumalanga", type: "New Customer", status: "Scheduled", rep: "Johan Venter", warranty: false, stage: "Quoted" },
-  { ref: "L04/26-108", quote: "Q-2588", date: "24 Apr 2026", customer: "Riverbend Sports Club", subject: "Hockey pavilion roof rebuild", area: "Johannesburg", type: "Repeat Customer", status: "Invoiced", rep: "Kagiso Dube", warranty: true, stage: "Invoiced" },
-  { ref: "L04/26-105", quote: "Q-2584", date: "23 Apr 2026", customer: "Horizon Crest Holdings", subject: "Parking deck membrane", area: "Pretoria", type: "Repeat Customer", status: "In Progress", rep: "Zanele Ndlovu", warranty: false, stage: "In Progress" },
-  { ref: "L04/26-102", quote: "Q-2580", date: "22 Apr 2026", customer: "Ukhozi Build", subject: "New build — full waterproofing pkg", area: "Johannesburg", type: "New Customer", status: "Quoted", rep: "Johan Venter", warranty: false, stage: "Quoted" },
-  { ref: "L04/26-099", quote: "—", date: "21 Apr 2026", customer: "Silverleaf Property", subject: "Damp inspection — block 4", area: "Pretoria", type: "Warranty Claim", status: "Not Quoted", rep: "Zanele Ndlovu", warranty: true, stage: "New Lead" },
-  { ref: "L04/26-095", quote: "Q-2575", date: "19 Apr 2026", customer: "Stonebridge BC", subject: "Re-coat external walls", area: "Johannesburg", type: "Repeat Customer", status: "Cancelled", rep: "Kagiso Dube", warranty: false, stage: "Quoted" },
-  { ref: "L04/26-091", quote: "Q-2571", date: "18 Apr 2026", customer: "Bluewater Craft", subject: "Hull deck waterproofing", area: "Western Cape", type: "Home Owner", status: "Deposit Paid", rep: "Johan Venter", warranty: false, stage: "Deposit Paid" }
-];
+// Every job, newest enquiry first, from the dataset (data/views.js).
+const ENQUIRIES = MG.enquiryRows();
 
+// Tab membership comes from the job's derived stage (ASSUMPTIONS.md 6):
+// open = enquiry, inspection or quote; not quoted = no quote issued yet;
+// opportunities = quotes out and still valid; closed = invoiced, paid, lost or cancelled.
 const TAB_FILTERS = {
-  open:   (e) => e.status !== 'Cancelled' && e.status !== 'Invoiced',
-  notq:   (e) => e.status === 'Not Quoted',
-  opp:    (e) => e.status === 'Quoted' || e.status === 'Scheduled',
+  open:   (e) => e.isOpen,
+  notq:   (e) => e.isNotQuoted,
+  opp:    (e) => e.isOpportunity,
   all:    () => true,
-  closed: (e) => e.status === 'Cancelled' || e.status === 'Invoiced'
+  closed: (e) => e.isClosed
 };
 
 const TAB_META = {
@@ -34,25 +27,23 @@ const Enquiries = ({ onNavigate }) => {
   const [search, setSearch] = React.useState('');
   const [period, setPeriod] = React.useState({ kind: 'preset', preset: 'month' });
 
-  const stages = [
-    { id: 'New Lead', label: 'New Lead', ct: 12 },
-    { id: 'Quoted', label: 'Quoted', ct: 18 },
-    { id: 'Deposit Paid', label: 'Deposit Paid', ct: 9 },
-    { id: 'In Progress', label: 'In Progress', ct: 6 },
-    { id: 'Invoiced', label: 'Invoiced', ct: 6 }
-  ];
+  const [page, setPage] = React.useState(1);
+  // The pipeline strip counts every live job by its pipeline column.
+  const stages = MG.PIPELINE_STAGES.map(id => ({ id, label: id, ct: ENQUIRIES.filter(e => e.stage === id).length }));
 
   const tabCounts = {
-    open: ENQUIRIES.filter(TAB_FILTERS.open).length + 41,
-    notq: ENQUIRIES.filter(TAB_FILTERS.notq).length + 10,
-    opp:  ENQUIRIES.filter(TAB_FILTERS.opp).length + 4,
-    all:  ENQUIRIES.length + 178,
-    closed: ENQUIRIES.filter(TAB_FILTERS.closed).length + 92
+    open: ENQUIRIES.filter(TAB_FILTERS.open).length,
+    notq: ENQUIRIES.filter(TAB_FILTERS.notq).length,
+    opp:  ENQUIRIES.filter(TAB_FILTERS.opp).length,
+    all:  ENQUIRIES.length,
+    closed: ENQUIRIES.filter(TAB_FILTERS.closed).length
   };
 
-  let filtered = ENQUIRIES.filter(TAB_FILTERS[tab]);
-  if (stage && tab === 'open') filtered = filtered.filter(e => e.stage === stage);
+  // A pipeline column shows every job in that column (the strip spans the whole pipeline).
+  let filtered = stage && tab === 'open' ? ENQUIRIES.filter(e => e.stage === stage) : ENQUIRIES.filter(TAB_FILTERS[tab]);
   if (search) filtered = filtered.filter(e => (e.ref + e.customer + e.subject).toLowerCase().includes(search.toLowerCase()));
+
+  const pageRows = MG.pageOf(filtered, page);
 
   const showPipeline = tab === 'open';
   const meta = TAB_META[tab];
@@ -72,7 +63,7 @@ const Enquiries = ({ onNavigate }) => {
           { id: 'all', l: 'All Sales' },
           { id: 'closed', l: 'Closed' }
         ].map(t => (
-          <button key={t.id} className={`tab${tab===t.id?' active':''}`} onClick={() => { setTab(t.id); setStage(null); }}>
+          <button key={t.id} className={`tab${tab===t.id?' active':''}`} onClick={() => { setTab(t.id); setStage(null); setPage(1); }}>
             {t.l}<span className="ct">{tabCounts[t.id]}</span>
           </button>
         ))}
@@ -81,7 +72,7 @@ const Enquiries = ({ onNavigate }) => {
       {showPipeline && (
         <div className="pipeline">
           {stages.map((s, i) => (
-            <div key={s.id} className={`pipeline-cell${stage===s.id?' active':''}`} onClick={() => setStage(stage===s.id?null:s.id)}>
+            <div key={s.id} className={`pipeline-cell${stage===s.id?' active':''}`} onClick={() => { setStage(stage===s.id?null:s.id); setPage(1); }}>
               <div className="lbl">{s.label}</div>
               <div className="ct">{s.ct}</div>
               {i < stages.length-1 && <span className="arrow"/>}
@@ -91,7 +82,7 @@ const Enquiries = ({ onNavigate }) => {
       )}
 
       <FilterToolbar
-        search={search} setSearch={setSearch}
+        search={search} setSearch={(v) => { setSearch(v); setPage(1); }}
         chips={[
           { label: 'Sales Rep', value: 'All' },
           { label: 'Area', value: 'All' },
@@ -121,8 +112,8 @@ const Enquiries = ({ onNavigate }) => {
               </tr>
             </thead>
             <tbody>
-              {filtered.map(e => (
-                <tr key={e.ref} onClick={() => onNavigate('enquiry-detail')} style={{ cursor: 'pointer' }}>
+              {pageRows.map(e => (
+                <tr key={e.ref} onClick={() => { MG.select('job', e.seq); onNavigate('enquiry-detail'); }} style={{ cursor: 'pointer' }}>
                   <td onClick={(ev)=>ev.stopPropagation()}><Checkbox/></td>
                   <td data-label="Ref" className="cell-mono link" style={{ fontWeight: 600 }}>{e.ref}</td>
                   <td data-label="Quote" className="cell-mono">{e.quote}</td>
@@ -148,7 +139,7 @@ const Enquiries = ({ onNavigate }) => {
             </tbody>
           </table>
         </div>
-        <Pager total={tabCounts[tab]} page={1}/>
+        <Pager total={filtered.length} page={page} onPage={setPage}/>
       </div>
     </>
   );
