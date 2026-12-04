@@ -779,3 +779,45 @@ table.data tbody tr.muted { opacity: 0.55; }
 @media (max-width: 720px) { .mini-stats { grid-template-columns: repeat(2, 1fr); } }
 .card .tabs-wrap::before { background: linear-gradient(to right, #fff, transparent); }
 .card .tabs-wrap::after { background: linear-gradient(to left, #fff, transparent); }
+
+/* Header search: a button that opens the palette, styled as the old search box */
+.search-btn { text-align: left; cursor: text; }
+.search-btn:hover { border-color: var(--border); background: white; }
+.search-btn .search-ph { flex: 1; }
+
+/* Search palette (⌘K) — the menu-pop look, centred */
+.cmd-bg {
+  position: fixed; inset: 0; background: rgba(15,23,42,0.4); z-index: 90;
+  display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px;
+}
+.cmd {
+  width: 640px; max-width: 100%; max-height: 70vh;
+  background: white; border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow: hidden;
+}
+.cmd-input { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--slate-500); }
+.cmd-input input { flex: 1; border: none; outline: none; font-size: 15px; color: var(--text); background: transparent; }
+.cmd-list { overflow-y: auto; padding: 6px; }
+.cmd-group + .cmd-group { margin-top: 4px; }
+.cmd-group-hd {
+  display: flex; align-items: center; gap: 6px; padding: 8px 10px 4px;
+  font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--slate-500);
+}
+.cmd-more { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--slate-400); }
+.cmd-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 8px 10px; border-radius: 6px; font-size: 13px; color: var(--slate-700);
+}
+.cmd-item.active { background: var(--sky-50); color: var(--text); }
+.cmd-icon { color: var(--slate-400); display: inline-flex; }
+.cmd-item.active .cmd-icon { color: var(--sky); }
+.cmd-ref { font-size: 12px; color: var(--sky); min-width: 92px; }
+.cmd-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cmd-title { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmd-sub { font-size: 11.5px; color: var(--slate-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmd-empty { padding: 24px 12px; text-align: center; color: var(--slate-500); font-size: 13px; }
+.cmd-foot {
+  display: flex; gap: 14px; align-items: center; padding: 8px 14px; border-top: 1px solid var(--border);
+  font-size: 11px; color: var(--slate-500); background: var(--slate-50);
+}
+.cmd-foot .kbd { margin-right: 3px; }

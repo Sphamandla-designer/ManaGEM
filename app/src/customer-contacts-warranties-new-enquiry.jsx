@@ -3,8 +3,8 @@
 // From the dataset (data/views.js), most recently contacted first.
 const CONTACTS = MG.contactRows();
 
-const CustomerContacts = ({ onNavigate }) => {
-  const [search, setSearch] = React.useState('');
+const CustomerContacts = ({ q, onNavigate }) => {
+  const [search, setSearch] = React.useState(q || '');
   const filtered = CONTACTS.filter(c => !search || (c.name+c.co+c.email).toLowerCase().includes(search.toLowerCase()));
   const [pageRows, pager] = usePaged(filtered);
   return (

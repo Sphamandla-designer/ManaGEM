@@ -171,11 +171,12 @@ const Topbar = ({ crumbs = [], onMenu, onNavigate }) => (
         </span>
       ))}
     </div>
-    <div className="search">
+    {/* Opens the one search palette (src/search-palette.jsx), same as ⌘K / Ctrl+K. */}
+    <button type="button" className="search search-btn" onClick={openSearch} aria-label="Search (⌘K)">
       <Icon name="search" size={14}/>
-      <input placeholder="Search anything…"/>
-      <span className="kbd">⌘K</span>
-    </div>
+      <span className="search-ph">Search anything…</span>
+      <span className="kbd">{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}</span>
+    </button>
     <div className="topbar-right">
       <NewMenu onNavigate={onNavigate}/>
       <TaskBell onNavigate={onNavigate}/>
@@ -218,6 +219,7 @@ const Shell = ({ active, onNavigate, children }) => {
         <Topbar crumbs={MGNAV.crumbsFor(active, record)} onMenu={() => setMobileOpen(true)} onNavigate={onNavigate}/>
         <main className="page"><TrialBanner/>{children}</main>
       </div>
+      <SearchPalette onNavigate={onNavigate}/>
     </div>
   );
 };

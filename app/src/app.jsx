@@ -9,9 +9,13 @@ function App() {
     if (route && to !== route) history.replaceState(null, '', '#' + to + (window.location.hash.includes('?') ? '?' + window.location.hash.split('?')[1] : ''));
     return { route: to, params };
   };
-  const [{ route, params }, setLoc] = useState(read);
+  const [{ route, params, visit = 0 }, setLoc] = useState(read);
   const navigate = (id) => {
-    window.location.hash = MGNAV.resolveRoute(id.split('?')[0]) + (id.includes('?') ? '?' + id.split('?')[1] : '');
+    const hash = '#' + MGNAV.resolveRoute(id.split('?')[0]) + (id.includes('?') ? '?' + id.split('?')[1] : '');
+    // Opening the same address again (e.g. another job from search while a job is open)
+    // fires no hashchange, so remount the page by hand.
+    if (hash === window.location.hash) setLoc((l) => ({ ...read(), visit: (l.visit || 0) + 1 }));
+    else window.location.hash = hash;
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
   useEffect(() => {
@@ -40,8 +44,8 @@ function App() {
     case 'quotes/declined': page = <Quotes tab="declined" onNavigate={nav}/>; break;
     case 'quotes/expired': page = <Quotes tab="expired" onNavigate={nav}/>; break;
     case 'quotes/all': page = <Quotes tab="all" onNavigate={nav}/>; break;
-    case 'customers': page = <Customers onNavigate={nav}/>; break;
-    case 'customers/contacts': page = <CustomerContacts onNavigate={nav}/>; break;
+    case 'customers': page = <Customers q={params.q} onNavigate={nav}/>; break;
+    case 'customers/contacts': page = <CustomerContacts q={params.q} onNavigate={nav}/>; break;
     case 'customers/warranties': page = <Warranties onNavigate={nav}/>; break;
     case 'customer-detail': page = <Placeholder title="Customer Detail" sub="Single customer record view"/>; break;
     // Deliver
@@ -69,7 +73,7 @@ function App() {
     case 'inspection-edit': page = <InspectionReportForm mode="edit" onNavigate={nav}/>; break;
     case 'inspection-view': page = <InspectionReportForm mode="view" onNavigate={nav}/>; break;
     // Stock
-    case 'products': page = <Products tab="list" onNavigate={nav}/>; break;
+    case 'products': page = <Products tab="list" q={params.q} onNavigate={nav}/>; break;
     case 'products/variations': page = <Products tab="variations" onNavigate={nav}/>; break;
     case 'products/components': page = <Products tab="components" onNavigate={nav}/>; break;
     case 'products/kits': page = <Products tab="kits" onNavigate={nav}/>; break;
@@ -160,7 +164,8 @@ function App() {
       page = <Placeholder title="Page not found" sub={`There is no page at "${route}".`}/>;
     }
   }
-  return <Shell active={route} onNavigate={navigate}>{page}</Shell>;
+  // Keyed by the address, so a page opened with a new ?q= (from search) starts from it.
+  return <Shell active={route} onNavigate={navigate}><React.Fragment key={window.location.hash + '|' + visit}>{page}</React.Fragment></Shell>;
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App/>);

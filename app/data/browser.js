@@ -4,6 +4,7 @@
 // goes on window.MGNAV the same way.
 import * as M from './index.js';
 import * as V from './views.js';
+import * as S from './search.js';
 import * as NAV from '../src/routes.js';
-window.MG = { ...M, ...V, today: M.TODAY };
+window.MG = { ...M, ...V, ...S, today: M.TODAY };
 window.MGNAV = NAV;

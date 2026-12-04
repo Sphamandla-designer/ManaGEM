@@ -28,8 +28,8 @@ const SAGE_SYNC = MG.productSyncRows();
 
 const fmtZ = (n) => (n == null ? '—' : MG.formatMoney(Math.round(n * 100), { cents: true })); // the app's one money format
 
-const Products = ({ tab = 'list', onNavigate }) => {
-  const [search, setSearch] = React.useState('');
+const Products = ({ tab = 'list', q, onNavigate }) => {
+  const [search, setSearch] = React.useState(q || '');
   const [edits, setEdits] = React.useState({});
 
   const subTabs = [

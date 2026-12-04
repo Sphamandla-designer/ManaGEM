@@ -11,8 +11,8 @@ const CustomerTabs = ({ active, onNavigate }) => (
   ]}/>
 );
 
-const Customers = ({ onNavigate }) => {
-  const [search, setSearch] = React.useState('');
+const Customers = ({ q, onNavigate }) => {
+  const [search, setSearch] = React.useState(q || '');
   const [chips, setChips] = React.useState([{ label: 'Type', value: 'Credit' }, { label: 'Status', value: 'Active' }]);
   const [selected, setSelected] = React.useState(new Set());
   const filtered = CUSTOMERS.filter(c =>
