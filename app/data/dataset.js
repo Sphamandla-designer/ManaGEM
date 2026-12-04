@@ -578,15 +578,12 @@ export const warranties = [
 ];
 
 export const salesTargets = [
-  {"id":"ST-2025-088","repId":"EMP-004","period":{"type":"Monthly","year":2025,"month":12,"quarter":null},"salesTarget":50000000,"quoteTarget":150000000,"draft":false},
-  {"id":"ST-2026-015","repId":"EMP-001","period":{"type":"Monthly","year":2026,"month":4,"quarter":null},"salesTarget":16000000,"quoteTarget":120000000,"draft":false},
-  {"id":"ST-2026-016","repId":"EMP-004","period":{"type":"Monthly","year":2026,"month":5,"quarter":null},"salesTarget":20000000,"quoteTarget":60000000,"draft":false},
-  {"id":"ST-2026-017","repId":"EMP-003","period":{"type":"Monthly","year":2026,"month":5,"quarter":null},"salesTarget":30000000,"quoteTarget":90000000,"draft":false},
-  {"id":"ST-2026-018","repId":"EMP-001","period":{"type":"Monthly","year":2026,"month":5,"quarter":null},"salesTarget":25000000,"quoteTarget":75000000,"draft":false},
-  {"id":"ST-2026-014","repId":"EMP-001","period":{"type":"Quarterly","year":2026,"month":null,"quarter":2},"salesTarget":70000000,"quoteTarget":210000000,"draft":false},
-  {"id":"ST-2026-013","repId":"EMP-003","period":{"type":"Quarterly","year":2026,"month":null,"quarter":2},"salesTarget":140000000,"quoteTarget":420000000,"draft":false},
-  {"id":"ST-2026-012","repId":"EMP-001","period":{"type":"Annual","year":2026,"month":null,"quarter":null},"salesTarget":240000000,"quoteTarget":720000000,"draft":false},
-  {"id":"ST-2026-019","repId":"EMP-002","period":{"type":"Monthly","year":2026,"month":6,"quarter":null},"salesTarget":35000000,"quoteTarget":105000000,"draft":true}
+  {"id":"ST-2025-088","repId":"EMP-004","period":{"year":2025,"month":12},"salesTarget":50000000,"quoteTarget":150000000,"draft":false},
+  {"id":"ST-2026-015","repId":"EMP-001","period":{"year":2026,"month":4},"salesTarget":16000000,"quoteTarget":120000000,"draft":false},
+  {"id":"ST-2026-016","repId":"EMP-004","period":{"year":2026,"month":5},"salesTarget":20000000,"quoteTarget":60000000,"draft":false},
+  {"id":"ST-2026-017","repId":"EMP-003","period":{"year":2026,"month":5},"salesTarget":30000000,"quoteTarget":90000000,"draft":false},
+  {"id":"ST-2026-018","repId":"EMP-001","period":{"year":2026,"month":5},"salesTarget":25000000,"quoteTarget":75000000,"draft":false},
+  {"id":"ST-2026-019","repId":"EMP-002","period":{"year":2026,"month":6},"salesTarget":35000000,"quoteTarget":105000000,"draft":true}
 ];
 
 export const quoteTemplates = [

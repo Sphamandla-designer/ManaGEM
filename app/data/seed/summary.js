@@ -59,9 +59,8 @@ for (const j of (stages.scheduled || [])) out(`  ${jobNo(db.company, j.seq)} sta
 out('\nSales targets (sales = accepted quote value ex VAT)');
 const monthEnd = (y, m) => new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
 for (const t of db.salesTargets) {
-  const { type, year, month, quarter } = t.period;
-  const from = type === 'Monthly' ? `${year}-${String(month).padStart(2, '0')}-01` : type === 'Quarterly' ? `${year}-${String(quarter * 3 - 2).padStart(2, '0')}-01` : `${year}-01-01`;
-  const to = type === 'Monthly' ? monthEnd(year, month) : type === 'Quarterly' ? monthEnd(year, quarter * 3) : `${year}-12-31`;
+  const { year, month } = t.period, type = 'Monthly';
+  const from = `${year}-${String(month).padStart(2, '0')}-01`, to = monthEnd(year, month);
   const actual = db.quotes.reduce((s, q) => { const a = q.versions.find((v) => v.acceptedOn); const j = db.jobBySeq.get(q.seq);
     if (!a || a.acceptedOn < from || a.acceptedOn > to || a.acceptedOn > TODAY || (t.repId && j.repId !== t.repId)) return s;
     return s + a.lines.reduce((x, l) => x + Math.round(Math.round(((db.productByCode.get(l.productCode).priceHistory || []).find((h) => a.issuedOn >= h.from && a.issuedOn < h.until)?.price ?? db.productByCode.get(l.productCode).price) * (100 - l.discountPct) / 100) * l.qty), 0); }, 0);

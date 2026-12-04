@@ -487,20 +487,19 @@ const accBy = (repId, from, to) => quotes.reduce((t, q) => {
 }, 0);
 const roundTo = (c, step) => Math.round(c / step) * step;
 const STEP = R(10000);
-const T = (id, repId, type, year, sub, salesTarget, quoteTarget, draft = false) =>
-  ({ id, repId, period: { type, year, month: type === 'Monthly' ? sub : null, quarter: type === 'Quarterly' ? sub : null }, salesTarget, quoteTarget, draft });
+// Targets are stored per rep per month only. Quarterly and annual targets are the sum of
+// the months (helpers/targets.js targetRollups), so they can't disagree with them.
+const T = (id, repId, year, month, salesTarget, quoteTarget, draft = false) =>
+  ({ id, repId, period: { year, month }, salesTarget, quoteTarget, draft });
 const decJohan = accBy('EMP-004', '2025-12-01', '2025-12-31');
 const aprLiam = accBy('EMP-001', '2026-04-01', '2026-04-30');
 const salesTargets = [
-  T('ST-2025-088', 'EMP-004', 'Monthly', 2025, 12, roundTo(Math.max(decJohan * 1.4, R(500000)), STEP), R(1500000)),
-  T('ST-2026-015', 'EMP-001', 'Monthly', 2026, 4, roundTo(aprLiam * 0.8, STEP), R(1200000)),
-  T('ST-2026-016', 'EMP-004', 'Monthly', 2026, 5, R(200000), R(600000)),
-  T('ST-2026-017', 'EMP-003', 'Monthly', 2026, 5, R(300000), R(900000)),
-  T('ST-2026-018', 'EMP-001', 'Monthly', 2026, 5, R(250000), R(750000)),
-  T('ST-2026-014', 'EMP-001', 'Quarterly', 2026, 2, R(700000), R(2100000)),
-  T('ST-2026-013', 'EMP-003', 'Quarterly', 2026, 2, R(1400000), R(4200000)),
-  T('ST-2026-012', 'EMP-001', 'Annual', 2026, null, R(2400000), R(7200000)),
-  T('ST-2026-019', 'EMP-002', 'Monthly', 2026, 6, R(350000), R(1050000), true),
+  T('ST-2025-088', 'EMP-004', 2025, 12, roundTo(Math.max(decJohan * 1.4, R(500000)), STEP), R(1500000)),
+  T('ST-2026-015', 'EMP-001', 2026, 4, roundTo(aprLiam * 0.8, STEP), R(1200000)),
+  T('ST-2026-016', 'EMP-004', 2026, 5, R(200000), R(600000)),
+  T('ST-2026-017', 'EMP-003', 2026, 5, R(300000), R(900000)),
+  T('ST-2026-018', 'EMP-001', 2026, 5, R(250000), R(750000)),
+  T('ST-2026-019', 'EMP-002', 2026, 6, R(350000), R(1050000), true),
 ];
 
 // ---------------------------------------------------------------- reference lists the screens show

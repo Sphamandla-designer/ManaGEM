@@ -1,6 +1,8 @@
 // ===== SALES TARGETS =====
 // From the dataset (data/views.js): actual sales = quotes accepted in the target's period (ASSUMPTIONS.md 7).
+// Only monthly targets are stored; the quarterly and annual rows add up the months.
 const TARGETS = MG.targetRows();
+const MONTHLY = TARGETS.filter(t => !t.derived);
 
 const fmtZAR = (n) => MG.formatMoney(n * 100); // the app's one money format (data/money.js)
 
@@ -13,8 +15,9 @@ const SalesTargets = ({ onNavigate }) => {
     !search || (t.id + t.rep + t.month + t.year).toLowerCase().includes(search.toLowerCase())
   );
 
-  const totalSalesTarget = TARGETS.reduce((s,t)=>s+t.salesTarget,0);
-  const totalActualSales = TARGETS.reduce((s,t)=>s+t.actualSales,0);
+  // Totals count each month once (the quarterly and annual rows are sums of the same months).
+  const totalSalesTarget = MONTHLY.filter(t=>t.status!=='Draft').reduce((s,t)=>s+t.salesTarget,0);
+  const totalActualSales = MONTHLY.filter(t=>t.status!=='Draft').reduce((s,t)=>s+t.actualSales,0);
   const overallProgress = Math.round((totalActualSales / totalSalesTarget) * 100);
 
   const statusBadge = (s) => {
@@ -24,7 +27,7 @@ const SalesTargets = ({ onNavigate }) => {
 
   return (
     <>
-      <PageHeader title="Sales Targets" sub={`${TARGETS.length} targets · ${overallProgress}% overall progress`}
+      <PageHeader title="Sales Targets" sub={`${MONTHLY.length} monthly targets · ${overallProgress}% overall progress`}
         actions={<>
           <button className="btn btn-secondary"><Icon name="download" size={14}/> Export</button>
           <button className="btn btn-primary" onClick={() => onNavigate && onNavigate('target-new')}>
@@ -33,9 +36,9 @@ const SalesTargets = ({ onNavigate }) => {
         </>}/>
 
       <div className="kpi-grid" style={{gridTemplateColumns:'repeat(4,1fr)', marginBottom:16}}>
-        <div className="kpi"><div className="kpi-icon" style={{background:'var(--sky-light)',color:'var(--sky)'}}><Icon name="target" size={16}/></div><div className="kpi-label">Active Targets</div><div className="kpi-value">{TARGETS.filter(t=>t.status==='Active').length}</div></div>
-        <div className="kpi"><div className="kpi-icon" style={{background:'var(--emerald-light)',color:'var(--emerald)'}}><Icon name="check" size={16}/></div><div className="kpi-label">Achieved</div><div className="kpi-value">{TARGETS.filter(t=>t.status==='Achieved').length}</div></div>
-        <div className="kpi"><div className="kpi-icon" style={{background:'var(--red-light)',color:'var(--red)'}}><Icon name="alert-triangle" size={16}/></div><div className="kpi-label">Missed</div><div className="kpi-value">{TARGETS.filter(t=>t.status==='Missed').length}</div></div>
+        <div className="kpi"><div className="kpi-icon" style={{background:'var(--sky-light)',color:'var(--sky)'}}><Icon name="target" size={16}/></div><div className="kpi-label">Active Targets</div><div className="kpi-value">{MONTHLY.filter(t=>t.status==='Active').length}</div></div>
+        <div className="kpi"><div className="kpi-icon" style={{background:'var(--emerald-light)',color:'var(--emerald)'}}><Icon name="check" size={16}/></div><div className="kpi-label">Achieved</div><div className="kpi-value">{MONTHLY.filter(t=>t.status==='Achieved').length}</div></div>
+        <div className="kpi"><div className="kpi-icon" style={{background:'var(--red-light)',color:'var(--red)'}}><Icon name="alert-triangle" size={16}/></div><div className="kpi-label">Missed</div><div className="kpi-value">{MONTHLY.filter(t=>t.status==='Missed').length}</div></div>
         <div className="kpi"><div className="kpi-icon" style={{background:'var(--amber-light)',color:'var(--amber)'}}><Icon name="bar-chart-2" size={16}/></div><div className="kpi-label">Total Target Value</div><div className="kpi-value">R {(totalSalesTarget/1e6).toFixed(1)}M</div></div>
       </div>
 
@@ -67,13 +70,16 @@ const SalesTargets = ({ onNavigate }) => {
                 const progress = Math.min(100, Math.round((t.actualSales / t.salesTarget) * 100));
                 const barColor = progress >= 100 ? 'var(--emerald)' : progress >= 70 ? 'var(--sky)' : progress >= 40 ? 'var(--amber)' : 'var(--red)';
                 return (
-                  <tr key={t.id}>
+                  <tr key={t.id + t.rep}>
                     <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{t.id}</td>
                     <td data-label="Type">
                       <Badge variant={t.type==='Annual'?'purple':t.type==='Quarterly'?'sky':'slate'}>{t.type}</Badge>
                     </td>
                     <td data-label="Year" style={{color:'var(--slate-700)'}}>{t.year}</td>
-                    <td data-label="Month" style={{color:'var(--slate-700)'}}>{t.month}</td>
+                    <td data-label="Month" style={{color:'var(--slate-700)'}}>
+                      {t.month}
+                      {t.derived && <div style={{fontSize:11, color:'var(--slate-500)'}}>sum of {t.monthsSet} of {t.monthsNeeded} months</div>}
+                    </td>
                     <td data-label="Sales Target" className="cell-num" style={{fontWeight:600}}>{fmtZAR(t.salesTarget)}</td>
                     <td data-label="Quote Target" className="cell-num" style={{color:'var(--slate-600)'}}>{fmtZAR(t.quoteTarget)}</td>
                     <td data-label="Rep" className="full">
@@ -89,7 +95,10 @@ const SalesTargets = ({ onNavigate }) => {
                     </td>
                     <td data-label="Status">{statusBadge(t.status)}</td>
                     <td className="actions">
-                      <RowMenu items={[
+                      <RowMenu items={t.derived ? [
+                        { icon:'eye',   label:'View Details' },
+                        { icon:'bar-chart-2', label:'View Progress Report' }
+                      ] : [
                         { icon:'eye',   label:'View Details' },
                         { icon:'pencil',label:'Edit Target', onClick: () => onNavigate && onNavigate('target-edit') },
                         { icon:'bar-chart-2', label:'View Progress Report' },
@@ -111,16 +120,16 @@ const SalesTargets = ({ onNavigate }) => {
 
 // ===== SALES TARGET FORM (new / edit) =====
 const SalesTargetForm = ({ mode = 'new', onNavigate }) => {
+  const stored = MG.targetRows().find(t => t.id === 'ST-2026-018');
   const seed = mode === 'new'
     ? { id:'(auto-generated)', type:'Monthly', year:'2026', month:'May', salesTarget:'', quoteTarget:'', rep:'', status:'Active', notes:'' }
-    : { id:'ST-2026-018', type:'Monthly', year:'2026', month:'May', salesTarget:1200000, quoteTarget:4500000, rep:'Liam Botha', status:'Active', notes:'Stretch goal — assumes Kloofview renewal closes in May.' };
+    : { id:stored.id, type:'Monthly', year:String(stored.year), month:stored.month, salesTarget:stored.salesTarget, quoteTarget:stored.quoteTarget, rep:stored.rep, status:stored.status, notes:'Stretch goal — assumes Kloofview renewal closes in May.' };
 
   const isEdit = mode === 'edit';
   const monthOptions = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const quarterOptions = ['Q1','Q2','Q3','Q4'];
-
-  const [type, setType] = React.useState(seed.type);
-  const periodOptions = type === 'Monthly' ? monthOptions : type === 'Quarterly' ? quarterOptions : ['—'];
+  // Targets are set per month only; quarterly and annual targets add up the months.
+  const type = 'Monthly';
+  const periodOptions = monthOptions;
 
   return (
     <>
@@ -143,11 +152,10 @@ const SalesTargetForm = ({ mode = 'new', onNavigate }) => {
         <div className="field-row">
           <div className="field">
             <label>Type *</label>
-            <select value={type} onChange={(e)=>setType(e.target.value)}>
+            <select value={type} disabled>
               <option>Monthly</option>
-              <option>Quarterly</option>
-              <option>Annual</option>
             </select>
+            <div style={{fontSize:11, color:'var(--slate-500)', marginTop:4}}>Quarterly and annual targets are the sum of the monthly targets.</div>
           </div>
           <div className="field">
             <label>Year *</label>

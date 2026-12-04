@@ -157,3 +157,16 @@ test('10. enquiry timelines never have events before the enquiry was created', (
   const d = V.enquiryDetail(V.defaultDetailSeq());
   assert.ok(d.timeline.length > 0);
 });
+
+test('11. quarterly and annual targets are exactly the sum of their stored monthly targets', () => {
+  for (const t of db.salesTargets) assert.deepEqual(Object.keys(t.period).sort(), ['month', 'year'], `${t.id} is stored monthly`);
+  const rows = V.targetRows();
+  const monthly = new Map(rows.filter((r) => !r.derived).map((r) => [r.id, r]));
+  const derived = rows.filter((r) => r.derived);
+  assert.ok(derived.length > 0);
+  for (const r of derived) {
+    const months = r.monthIds.map((id) => monthly.get(id));
+    for (const k of ['salesTarget', 'quoteTarget', 'actualSales', 'actualQuotes']) assert.equal(r[k], months.reduce((s, m) => s + m[k], 0), `${r.id} ${r.rep} ${k}`);
+    assert.ok(months.every((m) => m.rep === r.rep && m.status !== 'Draft'), r.id);
+  }
+});

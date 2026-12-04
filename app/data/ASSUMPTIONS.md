@@ -93,3 +93,8 @@ later is a small edit.
 33. **Delivery labels:** the dashboard cards keep their "On Track" label for a started job
     whose end date hasn't passed; the Projects and Bookings screens call the same state
     "In Progress".
+34. **Sales targets are monthly only.** A quarterly or annual target is the sum of the rep's
+    monthly targets in that financial quarter or year, with drafts left out. Its actuals are
+    the sum of the same months' actuals. A period with missing months shows how many it has
+    ("sum of 2 of 3 months"). The three stored quarterly and annual targets that disagreed
+    with their months (ST-2026-012, -013 and -014) were removed.

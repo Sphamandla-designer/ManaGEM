@@ -303,7 +303,7 @@ The interaction count is derived from it. Statements are derived per customer pe
 | --- | --- | --- |
 | `id` | `'ST-2026-018'` | |
 | `repId` | → Staff? | Empty = company target |
-| `period` | `{ type: 'Monthly' \| 'Quarterly' \| 'Annual', year, month?, quarter? }` | |
+| `period` | `{ year, month }` | Monthly only. Quarterly and annual targets are never stored: they are the sum of the rep's monthly targets in the financial quarter or year (`targetRollups`) |
 | `salesTarget`, `quoteTarget` | cents | Ex VAT. Sales = value of quotes accepted in the period, ex VAT |
 | `draft` | boolean | |
 | actuals, progress, status *(derived)* | | Draft · Active (period includes TODAY) · Achieved / Missed (period ended) |

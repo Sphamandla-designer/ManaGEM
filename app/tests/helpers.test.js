@@ -219,15 +219,14 @@ test('warranty status, including exactly 60 days from today', () => {
 });
 
 // ---------------------------------------------------------------- targets
-test('target progress, status and the monthly-vs-quarterly check', () => {
+test('target progress, status, and quarters and years as sums of the months', () => {
   const db = stageDb();
   db.salesTargets.push(
-    { id: 'M4', repId: 'EMP-1', period: { type: 'Monthly', year: 2026, month: 4 }, salesTarget: 150000, quoteTarget: 0, draft: false },
-    { id: 'M5', repId: 'EMP-1', period: { type: 'Monthly', year: 2026, month: 5 }, salesTarget: 100000, quoteTarget: 0, draft: false },
-    { id: 'M6', repId: 'EMP-1', period: { type: 'Monthly', year: 2026, month: 6 }, salesTarget: 100000, quoteTarget: 0, draft: false },
-    { id: 'Q2', repId: 'EMP-1', period: { type: 'Quarterly', year: 2026, quarter: 2 }, salesTarget: 350000, quoteTarget: 0, draft: false },
-    { id: 'M3', repId: 'EMP-1', period: { type: 'Monthly', year: 2026, month: 3 }, salesTarget: 900000, quoteTarget: 0, draft: false },
-    { id: 'D', repId: 'EMP-1', period: { type: 'Monthly', year: 2026, month: 7 }, salesTarget: 1, quoteTarget: 0, draft: true },
+    { id: 'M4', repId: 'EMP-1', period: { year: 2026, month: 4 }, salesTarget: 150000, quoteTarget: 10, draft: false },
+    { id: 'M5', repId: 'EMP-1', period: { year: 2026, month: 5 }, salesTarget: 100000, quoteTarget: 20, draft: false },
+    { id: 'M6', repId: 'EMP-1', period: { year: 2026, month: 6 }, salesTarget: 100000, quoteTarget: 30, draft: false },
+    { id: 'M3', repId: 'EMP-1', period: { year: 2026, month: 3 }, salesTarget: 900000, quoteTarget: 40, draft: false },
+    { id: 'D', repId: 'EMP-1', period: { year: 2026, month: 7 }, salesTarget: 1, quoteTarget: 0, draft: true },
   );
   const t = (id) => db.salesTargets.find((x) => x.id === id);
   assert.equal(M.targetStatus(db, t('M4'), T), 'Achieved');  // R2 000 accepted in April vs R1 500
@@ -235,9 +234,23 @@ test('target progress, status and the monthly-vs-quarterly check', () => {
   assert.equal(M.targetStatus(db, t('M3'), T), 'Missed');
   assert.equal(M.targetStatus(db, t('M5'), T), 'Active');
   assert.equal(M.targetStatus(db, t('D'), T), 'Draft');
-  assert.deepEqual(M.targetConsistency(db), []);              // 150k + 100k + 100k = 350k
-  t('Q2').salesTarget = 400000;
-  assert.equal(M.targetConsistency(db)[0].monthlySum, 350000);
+  const roll = M.targetRollups(db, T);
+  const q2 = roll.find((r) => r.type === 'Quarterly' && r.quarter === 2);
+  assert.equal(q2.salesTarget, 350000);                       // 150k + 100k + 100k
+  assert.equal(q2.quoteTarget, 60);
+  assert.deepEqual([q2.monthsSet, q2.monthsNeeded, q2.status], [3, 3, 'Active']);
+  const q1 = roll.find((r) => r.type === 'Quarterly' && r.quarter === 1);
+  assert.deepEqual([q1.salesTarget, q1.monthsSet, q1.status], [900000, 1, 'Missed']);
+  const fy = roll.find((r) => r.type === 'Annual');
+  assert.equal(fy.salesTarget, 1250000);                      // the draft July target is left out
+  assert.equal(fy.monthsSet, 4);
+  assert.equal(roll.length, 3);
+  // A change to a month changes its quarter and year: nothing to keep in step.
+  t('M5').salesTarget = 200000;
+  assert.equal(M.targetRollups(db, T).find((r) => r.quarter === 2).salesTarget, 450000);
+  // March–February financial year: March is Q1 of the year ending Feb 2027.
+  assert.deepEqual(M.fiscalOf({ year: 2026, month: 3 }, 3), { quarter: 1, fyYear: 2027 });
+  assert.deepEqual(M.fiscalOf({ year: 2026, month: 2 }, 3), { quarter: 4, fyYear: 2026 });
 });
 
 // ---------------------------------------------------------------- factory, the seeded data

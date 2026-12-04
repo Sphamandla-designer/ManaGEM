@@ -25,7 +25,7 @@ import { openInvoices, outstanding, overdue, overdueInvoices, agingTotals } from
 import { factoryPendingJobs, currentBuilds, builtNotInvoiced, factoryCounts } from './helpers/factory.js';
 import { stockOnHand, isLowStock, lowStock, stockValue } from './helpers/stock.js';
 import { warrantyEnd, nextMaintenance, warrantyStatus } from './helpers/warranties.js';
-import { targetDates, targetActuals, targetProgress, targetStatus } from './helpers/targets.js';
+import { targetDates, targetActuals, targetProgress, targetStatus, targetRollups } from './helpers/targets.js';
 import { priceOn } from './helpers/catalogue.js';
 
 // ---------- formatting shared by the views ----------
@@ -142,7 +142,7 @@ export const salesSummary = (db = DB, today = TODAY) => {
   };
 };
 
-const activeMonthlyTargets = (db, today) => db.salesTargets.filter((t) => !t.draft && t.period.type === 'Monthly' && inPeriod(today, targetDates(db, t)));
+const activeMonthlyTargets = (db, today) => db.salesTargets.filter((t) => !t.draft && inPeriod(today, targetDates(db, t)));
 /** Monthly Performance bars, in rands: [opportunities, quotes sent, quotes target, sales, sales target]. */
 export const monthlyPerformance = (db = DB, today = TODAY) => {
   const m = clampToToday(namedPeriod('month', { today }), today);
@@ -487,16 +487,28 @@ export const inspectionRows = (db = DB, today = TODAY) => db.inspections.filter(
 
 // ---------- sales targets ----------
 /** Targets with actuals to date (accepted-quote value and quotes issued, ex VAT, in rands). */
-export const targetRows = (db = DB, today = TODAY) => [...db.salesTargets]
-  .sort((a, b) => (a.id < b.id ? 1 : -1))
-  .map((t) => {
+export const targetRows = (db = DB, today = TODAY) => {
+  // Stored monthly targets…
+  const months = [...db.salesTargets].sort((a, b) => (a.id < b.id ? 1 : -1)).map((t) => {
     const a = targetActuals(db, t, today), p = t.period;
     return {
-      id: t.id, type: p.type, year: p.year, month: p.type === 'Monthly' ? MON[p.month - 1] : p.type === 'Quarterly' ? `Q${p.quarter}` : '—',
+      id: t.id, type: 'Monthly', derived: false, year: p.year, month: MON[p.month - 1],
       salesTarget: rands(t.salesTarget), quoteTarget: rands(t.quoteTarget), rep: staffName(db, t.repId),
       actualSales: rands(a.sales), actualQuotes: rands(a.quotes), status: targetStatus(db, t, today),
     };
   });
+  // …then the quarters and years they add up to (never stored; see helpers/targets.js).
+  const order = { Quarterly: 0, Annual: 1 };
+  const rollups = targetRollups(db, today)
+    .sort((a, b) => b.year - a.year || order[a.type] - order[b.type] || (b.quarter || 0) - (a.quarter || 0) || staffName(db, a.repId).localeCompare(staffName(db, b.repId)))
+    .map((r) => ({
+      id: r.type === 'Quarterly' ? `Q${r.quarter} ${r.year}` : `FY ${r.year}`, type: r.type, derived: true,
+      year: r.year, month: r.type === 'Quarterly' ? `Q${r.quarter}` : '—', monthsSet: r.monthsSet, monthsNeeded: r.monthsNeeded, monthIds: r.monthIds,
+      salesTarget: rands(r.salesTarget), quoteTarget: rands(r.quoteTarget), rep: staffName(db, r.repId),
+      actualSales: rands(r.actualSales), actualQuotes: rands(r.actualQuotes), status: r.status,
+    }));
+  return [...months, ...rollups];
+};
 
 // ---------- reports ----------
 const pct = (a, b) => (b ? Math.round(a / b * 100) : 0);
