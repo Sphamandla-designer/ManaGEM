@@ -131,6 +131,28 @@ figures; all 6 dashboard project cards appear under Projects › Current Jobs.
 | ST-2026-013 Q2 | Zanele Ndlovu | only 1 of 3: R 300 000 of R 1 400 000 sales, R 900 000 of R 4 200 000 quotes |
 | ST-2026-012 2026 | Liam Botha | only 2 of 12: R 410 000 of R 2 400 000 sales, R 1 950 000 of R 7 200 000 quotes |
 
+## Layout check: before vs after
+
+I took screenshots of all 61 routes at 1440×900, from the original bundle
+(`reference/product/managem-app.html`) and from `app/`. A script then compared every
+heading, table header and tab: its tag, class, text (with digits masked), x position and width.
+
+- **15 routes are identical:** login, dashboard, customer detail, new enquiry, enquiry detail,
+  templates (3), sales master data, staff, inactive staff, staff master data, companies,
+  master data and settings.
+- **46 routes have the same elements in the same order, and only widths moved:**
+  - Table columns are auto-sized, so they widen or narrow with the real cell contents.
+    For example, the Customers "Name" column is 242 → 263 px. No column was added, removed or
+    reordered.
+  - Tab and sub-tab widths change when a count changes length. For example, "Closed 3"
+    becomes "Closed 12" on Projects, and the tabs after it shift by up to 9 px.
+- **One visible difference: Projects › Bookings, the "Sage Imports" tab has no count.** The
+  tab shows the number of bookings pending import. The dataset has no import record (TODO 8),
+  so that number is 0. The tab's existing rule hides a zero count, so the badge disappears and
+  the next tab moves 19 px left. I left it as it is rather than invent a figure.
+
+No styling, copy or navigation was changed to get this result.
+
 ## Still open from earlier
 
 - The client-data file (`ManaGEM (5).html`, commit 2b78a8a) and the ERP build (a63cd4c) are
