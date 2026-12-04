@@ -59,11 +59,11 @@ test('searches customers, contacts, quotes, invoices and products too, grouped b
 
 test('a full job, quote or invoice number jumps straight to it', () => {
   const j = live[live.length - 1], ref = jobRef(db, j);
-  assert.deepEqual([exactMatch(ref).type, exactMatch(ref).ref, exactMatch(ref).route, exactMatch(ref).select], ['job', ref, 'enquiry-detail', { kind: 'job', id: j.seq }]);
+  assert.deepEqual([exactMatch(ref).type, exactMatch(ref).ref, exactMatch(ref).route], ['job', ref, `jobs/${ref}`]);
   assert.equal(exactMatch(ref.toLowerCase().replace('-', '')).ref, ref);
   const q = quoteRows()[0];
   assert.equal(exactMatch(q.ref).ref, q.ref);
-  assert.equal(exactMatch(q.ref).select.id, q.seq);
+  assert.equal(exactMatch(q.ref).route, `jobs/${q.job}/quote`);
   const inv = db.invoices.find((i) => i.issuedOn <= TODAY);
   assert.equal(exactMatch(inv.no).ref, inv.no);
   assert.equal(exactMatch(inv.no).route, `invoices?q=${inv.no}`);

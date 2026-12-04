@@ -282,7 +282,7 @@ const Dashboard = ({ onNavigate }) => {
           </div>
           <div style={{ padding: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }} className="proj-grid">
             {MG.projectCards().map((p, i) => (
-              <div key={i} onClick={() => { MG.select('job', p.seq); onNavigate('site-jobs'); }} style={{
+              <div key={i} onClick={() => openJobPage(onNavigate, p.seq, 'schedule')} style={{
                 border: '1px solid var(--border)',
                 borderRadius: 10,
                 padding: 14,
@@ -334,7 +334,7 @@ const Dashboard = ({ onNavigate }) => {
               {MG.recentSales().
               map((r, i, a) =>
               <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 18px', borderBottom: i < a.length - 1 ? '1px solid var(--border)' : 'none', cursor: 'pointer' }}
-              onClick={() => { MG.select('job', r.seq); onNavigate('enquiry-detail'); }}>
+              onClick={() => openJobPage(onNavigate, r.seq)}>
                   <span className="mono" style={{ color: 'var(--sky)', minWidth: 90, fontSize: 12 }}>{r.ref}</span>
                   <span style={{ flex: 1, fontWeight: 500 }}>{r.name}</span>
                   <TypeBadge type={r.type} />
@@ -352,7 +352,7 @@ const Dashboard = ({ onNavigate }) => {
             <div>
               {MG.bookingsThisWeek().
               map((r, i, a) =>
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 18px', borderBottom: i < a.length - 1 ? '1px solid var(--border)' : 'none' }}>
+              <div key={i} onClick={() => openJobPage(onNavigate, r.seq, 'schedule')} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 18px', borderBottom: i < a.length - 1 ? '1px solid var(--border)' : 'none', cursor: 'pointer' }}>
                   <div style={{ width: 44, textAlign: 'center', background: 'var(--slate-50)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 0' }}>
                     <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)', lineHeight: 1 }}>{r.d}</div>
                     <div style={{ fontSize: 10, color: 'var(--slate-500)', textTransform: 'uppercase', marginTop: 2 }}>{r.m}</div>

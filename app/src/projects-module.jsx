@@ -78,7 +78,7 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
                 </tr></thead>
                 <tbody>
                   {pageRows.map(j=>(
-                    <tr key={j.id} className={j.status==='Deleted'?'muted':''}>
+                    <tr key={j.id} className={j.status==='Deleted'?'muted':''} onClick={() => openJobPage(onNavigate, j.seq)} style={{ cursor: 'pointer' }}>
                       <td data-label="Job" className="cell-mono link" style={{fontWeight:600}}>{j.id}</td>
                       <td data-label="Customer" className="cell-bold full">{j.customer}</td>
                       <td data-label="Description" style={{color:'var(--slate-700)'}}>{j.desc}</td>
@@ -148,7 +148,7 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
                 </tr></thead>
                 <tbody>
                   {pageRows.map(b=>(
-                    <tr key={b.id}>
+                    <tr key={b.id} onClick={() => openJobPage(onNavigate, b.seq, 'schedule')} style={{ cursor: 'pointer' }}>
                       <td data-label="Booking" className="cell-mono link" style={{fontWeight:600}}>{b.id}</td>
                       <td data-label="Customer" className="cell-bold">{b.customer}</td>
                       <td data-label="Address" className="full" style={{color:'var(--slate-700)'}}>{b.address}</td>
@@ -239,7 +239,7 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
               </tr></thead>
               <tbody>
                 {pageRows.map(b=>(
-                  <tr key={b.id}>
+                  <tr key={b.id} onClick={() => openJobPage(onNavigate, b.seq, 'schedule')} style={{ cursor: 'pointer' }}>
                     <td data-label="Booking" className="cell-mono link">{b.id}</td>
                     <td data-label="Customer" className="cell-bold full">{b.customer}</td>
                     <td data-label="Start" style={{color:'var(--slate-600)', fontSize:12}}>{b.start}</td>

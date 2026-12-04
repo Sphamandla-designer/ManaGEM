@@ -635,6 +635,8 @@ table.data tbody tr.muted { opacity: 0.55; }
 .menu-item:hover { background: var(--slate-50); }
 .menu-item.danger { color: var(--red); }
 .menu-item.danger svg { color: var(--red); }
+.btn:disabled, .menu-item:disabled, .row-actions-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.menu-item:disabled:hover { background: none; }
 .menu-divider { height: 1px; background: var(--border); margin: 4px 0; }
 
 /* Tabs */

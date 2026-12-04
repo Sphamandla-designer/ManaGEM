@@ -13,7 +13,7 @@
 //
 // This is the demo's model of what each role may do: the screens hide what a role can't view,
 // but there is no server enforcing it.
-import { GROUPS, SETTINGS, ROUTES, navItem } from '../src/routes.js';
+import { GROUPS, SETTINGS, ROUTES, navItem, recordRoute } from '../src/routes.js';
 
 export const ACTIONS = ['view', 'create', 'edit', 'approve'];
 
@@ -122,6 +122,8 @@ export const routeAction = (route) => {
 /** May this role open this route? (Routes belong to the module of their nav entry.) */
 export const canRoute = (role, route) => {
   if (route === 'login') return true;
+  const rec = recordRoute(route);
+  if (rec) return rec.navs.some((n) => can(role, n));
   const meta = ROUTES[route] || (route.startsWith('master-data-') ? { nav: 'settings/master-data' } : route.startsWith('report-create-') ? { nav: 'reports' } : null);
   return !!meta && can(role, meta.nav, routeAction(route));
 };
@@ -154,6 +156,7 @@ export const TASK_PERMISSION = {
   'sign-off': ['site-jobs', 'approve'], 'to-invoice': ['invoices', 'create'], overdue: ['debtors', 'edit'], 'sync-errors': ['invoices', 'edit'],
 };
 export const taskGroupsFor = (role, groups) => groups.filter((g) => TASK_PERMISSION[g.key] && can(role, ...TASK_PERMISSION[g.key]));
+// A job result opens the job page, which Enquiries or Site jobs viewers may open (see canRoute).
 export const SEARCH_MODULE = { job: 'enquiries', quote: 'quotes', invoice: 'invoices', customer: 'customers', contact: 'customers', product: 'products' };
 
 export { navItem };

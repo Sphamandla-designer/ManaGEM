@@ -32,6 +32,8 @@ export const SEARCH_TYPES = [
 ];
 
 const indexCache = new WeakMap();
+/** Forget the index after the data changed (data/changes.js). */
+export const clearSearchIndex = (db = DB) => indexCache.delete(db);
 /** One flat list of searchable items, built once per dataset. */
 export const searchIndex = (db = DB, today = TODAY) => {
   if (indexCache.has(db)) return indexCache.get(db);
@@ -51,11 +53,11 @@ export const searchIndex = (db = DB, today = TODAY) => {
   }
   for (const j of live) {
     const ref = jobRef(db, j), c = cust(j.customerId);
-    add({ type: 'job', id: ref, ref, title: `${c.name} — ${j.title}`, sub: `${cap(jobStage(db, j, today))} · ${place(j.site)}`, route: 'enquiry-detail', select: { kind: 'job', id: j.seq } },
+    add({ type: 'job', id: ref, ref, title: `${c.name} — ${j.title}`, sub: `${cap(jobStage(db, j, today))} · ${place(j.site)}`, route: `jobs/${ref}` },
       [ref, ref.replace('-', ''), String(j.seq), c.name], [ref, String(j.seq).padStart(4, '0'), c.name, j.title, place(j.site)]);
   }
   for (const q of quoteRows(db, today)) {
-    add({ type: 'quote', id: q.ref, ref: q.ref, title: `${q.customer} — ${q.title}`, sub: `${q.version} · ${q.status} · ${formatMoney(q.value)}`, route: 'enquiry-detail', select: { kind: 'job', id: q.seq } },
+    add({ type: 'quote', id: q.ref, ref: q.ref, title: `${q.customer} — ${q.title}`, sub: `${q.version} · ${q.status} · ${formatMoney(q.value)}`, route: `jobs/${q.job}/quote` },
       [q.ref, q.job, q.customer], [q.ref, q.job, q.customer, q.title]);
   }
   for (const i of db.invoices.filter((x) => x.issuedOn <= today)) {

@@ -7,7 +7,9 @@ import { readFileSync } from 'node:fs';
 import * as N from '../src/routes.js';
 
 const APP = readFileSync(new URL('../src/app.jsx', import.meta.url), 'utf8');
-const rendered = (route) => APP.includes(`case '${route}':`) || N.DYNAMIC.some((d) => route.startsWith(d.prefix) && APP.includes(`'${d.prefix}'`));
+// enquiry-detail (old job screen) is rewritten to the job page: '#jobs/MG-0124'.
+const rendered = (route) => APP.includes(`case '${route}':`) || (route === 'enquiry-detail' && APP.includes("to === 'enquiry-detail'")) ||
+  (N.recordRoute(route) && APP.includes(`rec.kind === '${N.recordRoute(route).kind}'`)) || N.DYNAMIC.some((d) => route.startsWith(d.prefix) && APP.includes(`'${d.prefix}'`));
 
 // The routes the old sidebar and old screens used (Phase 1), every one of them.
 const OLD_ROUTES = [

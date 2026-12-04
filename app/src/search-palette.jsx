@@ -34,11 +34,13 @@ const SearchPalette = ({ onNavigate }) => {
 
   const q = query.trim();
   // Only records in modules the current role may open.
-  const allowed = (it) => mgCan(MGPERM.SEARCH_MODULE[it.type]) && MGPERM.canRoute(mgRole(), it.route.split('?')[0]);
+  // Jobs open the job page, which anyone who can view Enquiries or Site jobs may open.
+  const typeOk = (t) => t === 'job' ? MGPERM.canRoute(mgRole(), 'jobs/MG-0000') : mgCan(MGPERM.SEARCH_MODULE[t]);
+  const allowed = (it) => typeOk(it.type) && MGPERM.canRoute(mgRole(), it.route.split('?')[0]);
   const ex = q ? MG.exactMatch(q) : null;
   const exact = ex && allowed(ex) ? ex : null;
   const groups = q
-    ? MG.searchAll(q).filter(g => mgCan(MGPERM.SEARCH_MODULE[g.type])).map(g => ({ key: g.type, label: g.label, icon: g.icon, total: g.total, items: g.items }))
+    ? MG.searchAll(q).filter(g => typeOk(g.type)).map(g => ({ key: g.type, label: g.label, icon: g.icon, total: g.total, items: g.items }))
     : [{ key: 'recent', label: 'Recent', icon: 'clock', items: readRecent().filter(allowed) }].filter(g => g.items.length);
   // One flat list for the keyboard; an exact number goes first.
   const flat = [];

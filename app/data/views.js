@@ -8,7 +8,7 @@
 import { TODAY, OPEN_ENQUIRY, SELLING_ROLES } from './config.js';
 import { db as DB } from './index.js';
 import { formatMoney, sum, vatOn } from './money.js';
-import { quoteNo } from './ids.js';
+import { quoteNo, jobNo } from './ids.js';
 import { addDays, daysBetween, workdayEnd } from './helpers/dates.js';
 import { period as namedPeriod, priorPeriod, inPeriod, last12Months } from './helpers/periods.js';
 import {
@@ -50,6 +50,16 @@ const enquiryOf = (db, job) => db.enquiryBySeq.get(job.seq);
 const byReceivedDesc = (db) => (a, b) => (enquiryOf(db, b).receivedAt < enquiryOf(db, a).receivedAt ? -1 : 1);
 const vatOnNet = (db, net) => vatOn(net, db.company.vatRatePct);
 const clampToToday = (p, today) => ({ ...p, to: p.to > today ? today : p.to });
+
+// ---------- record addresses ----------
+/** '#jobs/MG-0124' (and a tab: 'jobs/MG-0124/quote'). */
+export const jobRoute = (seq, tab, db = DB) => `jobs/${jobNo(db.company, seq)}${tab ? '/' + tab : ''}`;
+/** 'MG-0124' → 124 if that job exists, else null. */
+export const jobSeqOf = (ref, db = DB) => {
+  const m = /^([A-Z]+-)(\d+)$/.exec(ref || '');
+  if (!m || m[1] !== db.company.jobPrefix) return null;
+  return db.jobBySeq.has(Number(m[2])) ? Number(m[2]) : null;
+};
 
 // ---------- selection: which record a detail screen shows ----------
 // List screens call select('job', seq) before navigating; detail screens read it back.
@@ -217,33 +227,39 @@ export const pageOf = (rows, page = 1, perPage = PER_PAGE) => {
 };
 
 // ---------- enquiry detail ----------
-/** Every dated event on a job, newest first: { at: 'YYYY-MM-DDTHH:MM', who, text }. */
+/** Every dated event on a job, newest first: { at: 'YYYY-MM-DDTHH:MM', who, text, kind }.
+ *  kind: contact | note | inspection | quote | money | delivery | job — the job page hides
+ *  money events from roles that can't view invoices. */
 export const jobTimeline = (db, job, today = TODAY) => {
   const e = enquiryOf(db, job), out = [];
-  const add = (at, who, text) => { if (at && at.slice(0, 10) <= today) out.push({ at: at.length === 10 ? at + 'T00:00' : at, dateOnly: at.length === 10, who, text }); };
+  const add = (at, who, text, kind = 'job') => { if (at && at.slice(0, 10) <= today) out.push({ at: at.length === 10 ? at + 'T00:00' : at, dateOnly: at.length === 10, who, text, kind }); };
   add(e.receivedAt, 'System', 'Enquiry created');
   const KIND = { call: 'Call', visit: 'Site visit', email: 'Email' };
-  for (const ev of e.events) add(ev.at, staffName(db, ev.byId), `${KIND[ev.kind] || ev.kind}: ${ev.note}`);
+  for (const ev of e.events) {
+    if (ev.kind === 'note') add(ev.at, staffName(db, ev.byId), `Note: ${ev.note}`, 'note');
+    else add(ev.at, staffName(db, ev.byId), `${KIND[ev.kind] || ev.kind}: ${ev.note}`, 'contact');
+  }
   for (const i of db.inspectionsBySeq.get(job.seq) || []) {
-    if (i.completedOn) add(i.completedOn, staffName(db, i.inspectorId), 'Site inspection completed');
-    else add(i.scheduledOn, staffName(db, i.inspectorId), 'Site inspection booked');
+    if (i.completedOn) add(i.completedOn, staffName(db, i.inspectorId), 'Site inspection completed', 'inspection');
+    else add(i.scheduledOn, staffName(db, i.inspectorId), 'Site inspection booked', 'inspection');
   }
   const q = db.quoteBySeq.get(job.seq);
   for (const v of (q ? q.versions : [])) {
-    add(v.issuedOn, staffName(db, v.preparedById), `Quote ${quoteNo(job.seq)}${q.versions.length > 1 ? ' v' + v.v : ''} sent to customer`);
-    add(v.acceptedOn, 'System', `Quote ${quoteNo(job.seq)} accepted`);
-    add(v.declinedOn, 'System', `Quote ${quoteNo(job.seq)} declined`);
+    add(v.issuedOn, staffName(db, v.preparedById), `Quote ${quoteNo(job.seq)}${q.versions.length > 1 ? ' v' + v.v : ''} sent to customer`, 'quote');
+    add(v.acceptedOn, 'System', `Quote ${quoteNo(job.seq)} accepted`, 'quote');
+    add(v.declinedOn, 'System', `Quote ${quoteNo(job.seq)} declined`, 'quote');
   }
   const invs = db.invoicesBySeq.get(job.seq) || [];
-  for (const i of invs) add(i.issuedOn, 'System', `Invoice ${i.no} issued — ${R(invoiceTotal(db, i))}`);
+  for (const i of invs) add(i.issuedOn, 'System', `Invoice ${i.no} issued — ${R(invoiceTotal(db, i))}`, 'money');
   for (const r of db.receipts) for (const a of r.allocations) if (invs.some((i) => i.no === a.invoice)) {
     const inv = invs.find((i) => i.no === a.invoice);
-    add(r.receivedOn, 'System', `${inv.kind === 'Deposit' ? 'Deposit' : 'Payment'} received — ${R(a.amount)}`);
+    add(r.receivedOn, 'System', `${inv.kind === 'Deposit' ? 'Deposit' : 'Payment'} received — ${R(a.amount)}`, 'money');
   }
-  if (job.schedule) add(job.schedule.start, staffName(db, job.schedule.foremanId), 'Work booked to start');
-  for (const p of job.progress || []) add(p.on, staffName(db, p.byId), `Progress ${p.pct}% — ${p.note}`);
-  if (job.completion) add(job.completion.on, staffName(db, job.completion.qcById), job.completion.customerSignOff ? 'Job completed and signed off' : 'Job completed — awaiting customer sign-off');
-  if (job.exit) add(job.exit.on, 'System', `Marked ${job.exit.kind || jobStage(db, job, today)}${job.exit.reason ? ' — ' + job.exit.reason : ''}`);
+  if (job.schedule) add(job.schedule.start, staffName(db, job.schedule.foremanId), 'Work booked to start', 'delivery');
+  for (const p of job.progress || []) add(p.on, staffName(db, p.byId), `Progress ${p.pct}% — ${p.note}`, 'delivery');
+  if (job.completion) add(job.completion.on, staffName(db, job.completion.qcById), job.completion.customerSignOff && !job.completion.signedOffOn ? 'Job completed and signed off' : 'Job completed — awaiting customer sign-off', 'delivery');
+  if (job.completion && job.completion.signedOffOn) add(job.completion.signedOffOn, staffName(db, job.completion.signOffById), `Customer sign-off recorded (signed by ${job.completion.signedBy})`, 'delivery');
+  if (job.exit) add(job.exit.on, job.exit.byId ? staffName(db, job.exit.byId) : 'System', `Marked ${job.exit.kind || jobStage(db, job, today)}${job.exit.reason ? ' — ' + job.exit.reason : ''}`);
   return out.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
 };
 
@@ -333,7 +349,7 @@ export const warrantyRows = (db = DB, today = TODAY) => [...db.warranties].sort(
   // "Due" shows whichever falls first within the window: the next visit or the warranty's end.
   const dueOn = next < end ? next : end;
   const maint = { ok: 'Up to date', soon: `Due ${shortYear(dueOn)}`, overdue: 'Overdue', expired: 'Expired' }[st];
-  return { ref: w.id, cust: customerName(db, job), warranty: w.product, job: job.title, start: fmtDay(w.startOn), end: fmtDay(end), maint, maintStatus: st, expired: st === 'expired' };
+  return { seq: w.seq, ref: w.id, cust: customerName(db, job), warranty: w.product, job: job.title, start: fmtDay(w.startOn), end: fmtDay(end), maint, maintStatus: st, expired: st === 'expired' };
 });
 
 // ---------- closed enquiries ----------
@@ -890,7 +906,7 @@ export const TASK_DAYS = 7;
  */
 export const myTasks = (db = DB, today = TODAY) => {
   const soon = addDays(today, TASK_DAYS), weekAgo = addDays(today, -TASK_DAYS);
-  const jobRow = (j, sub, when) => ({ id: jobRef(db, j), ref: jobRef(db, j), title: `${customerName(db, j)} — ${j.title}`, sub, when, route: 'enquiry-detail', select: { kind: 'job', id: j.seq } });
+  const jobRow = (j, sub, when) => ({ id: jobRef(db, j), ref: jobRef(db, j), title: `${customerName(db, j)} — ${j.title}`, sub, when, route: jobRoute(j.seq, null, db) });
   const live = db.jobs.filter((j) => enquiryOf(db, j).receivedAt.slice(0, 10) <= today);
 
   // Open enquiries whose latest activity (any timeline event) is more than 7 days old.

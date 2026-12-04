@@ -5,13 +5,17 @@ function App() {
   // rewritten so a bookmark of an old page lands on the new one.
   const read = () => {
     const { route, params } = MGNAV.parseHash(window.location.hash);
-    const to = MGNAV.resolveRoute(route || (mgSession() ? 'dashboard' : 'login'));
+    let to = MGNAV.resolveRoute(route || (mgSession() ? 'dashboard' : 'login'));
+    // The old enquiry detail address opens the job page of the job picked last.
+    if (to === 'enquiry-detail') to = MG.jobRoute(MG.selected('job', MG.defaultDetailSeq()));
     if (route && to !== route) history.replaceState(null, '', '#' + to + (window.location.hash.includes('?') ? '?' + window.location.hash.split('?')[1] : ''));
     return { route: to, params };
   };
   const [{ route, params, visit = 0 }, setLoc] = useState(read);
   const navigate = (id) => {
-    const hash = '#' + MGNAV.resolveRoute(id.split('?')[0]) + (id.includes('?') ? '?' + id.split('?')[1] : '');
+    let to = MGNAV.resolveRoute(id.split('?')[0]);
+    if (to === 'enquiry-detail') to = MG.jobRoute(MG.selected('job', MG.defaultDetailSeq()));
+    const hash = '#' + to + (id.includes('?') ? '?' + id.split('?')[1] : '');
     // Opening the same address again (e.g. another job from search while a job is open)
     // fires no hashchange, so remount the page by hand.
     if (hash === window.location.hash) setLoc((l) => ({ ...read(), visit: (l.visit || 0) + 1 }));
@@ -19,7 +23,12 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
   useEffect(() => {
-    const onHash = () => setLoc(read());
+    // After a change on a record page (data/changes.js) the list screens' figures are stale
+    // (they work their rows out once, when the page loads), so leaving the record reloads.
+    const onHash = () => {
+      if (MG.changed && !MGNAV.recordRoute(MGNAV.parseHash(window.location.hash).route)) { window.location.reload(); return; }
+      setLoc(read());
+    };
     // "View as" changed: redraw everything; leave a page the new role can't open.
     const onRole = () => {
       const { route: r } = read();
@@ -32,6 +41,10 @@ function App() {
   }, []);
 
   if (route === 'login') return <Login onSignIn={() => navigate('dashboard')}/>;
+  // Remember the last list shown, for the record pages' breadcrumb and back link.
+  const meta = MGNAV.routeMeta(route);
+  if (meta && meta.nav && !meta.record) { try { sessionStorage.setItem('mg.lastList', window.location.hash.replace(/^#/, '')); } catch (e) {} }
+  const rec = MGNAV.recordRoute(route);
 
   let page;
   const nav = navigate;
@@ -44,7 +57,6 @@ function App() {
     case 'enquiries/won': page = <Enquiries tab="won" onNavigate={nav}/>; break;
     case 'enquiries/lost': page = <Enquiries tab="lost" onNavigate={nav}/>; break;
     case 'enquiries/all': page = <Enquiries tab="all" onNavigate={nav}/>; break;
-    case 'enquiry-detail': page = <EnquiryDetail onNavigate={nav}/>; break;
     case 'new-enquiry': page = <NewEnquiry onNavigate={nav}/>; break;
     case 'quotes': page = <Quotes tab="open" onNavigate={nav}/>; break;
     case 'quotes/accepted': page = <Quotes tab="accepted" onNavigate={nav}/>; break;
@@ -156,6 +168,7 @@ function App() {
     case 'logo-edit': page = <QuoteLogoForm mode="edit" onNavigate={nav}/>; break;
     case 'settings/integrations': page = <Integrations onNavigate={nav}/>; break;
     default: {
+      if (rec && rec.kind === 'job') { page = <JobPage id={rec.id} tab={rec.tab} onNavigate={nav}/>; break; }
       // Dynamic routes — report category create, master data create/edit
       if (route.startsWith('report-create-')) {
         page = <ReportCreateForm catId={route.replace('report-create-', '')} onNavigate={nav}/>;

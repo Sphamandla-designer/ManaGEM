@@ -115,7 +115,7 @@ const Factory = ({ tab = 'dashboard', onNavigate }) => {
                 </tr></thead>
                 <tbody>
                   {pageRows.map(p => (
-                    <tr key={p.ref}>
+                    <tr key={p.ref} onClick={() => openJobPage(onNavigate, p.seq)} style={{ cursor: 'pointer' }}>
                       <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{p.ref}</td>
                       <td data-label="Date" style={{color:'var(--slate-600)', fontSize:12, whiteSpace:'nowrap'}}>{p.date}</td>
                       <td data-label="Status"><StatusBadge status={p.status}/></td>
@@ -157,7 +157,7 @@ const Factory = ({ tab = 'dashboard', onNavigate }) => {
                 </tr></thead>
                 <tbody>
                   {pageRows.map(b => (
-                    <tr key={b.no} className={b.complete?'muted':''}>
+                    <tr key={b.no} className={b.complete?'muted':''} onClick={() => openJobPage(onNavigate, b.seq, 'schedule')} style={{ cursor: 'pointer' }}>
                       <td data-label="No" className="cell-mono">{b.no}</td>
                       <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{b.ref}</td>
                       <td data-label="Description" className="full" style={{fontWeight:500}}>{b.desc}</td>
@@ -199,7 +199,7 @@ const Factory = ({ tab = 'dashboard', onNavigate }) => {
                 </tr></thead>
                 <tbody>
                   {pageRows.map((j,i) => (
-                    <tr key={i}>
+                    <tr key={i} onClick={() => openJobPage(onNavigate, j.seq, 'schedule')} style={{ cursor: 'pointer' }}>
                       <td data-label="Customer" className="cell-bold">{j.customer}</td>
                       <td data-label="Contact"><div className="av-row"><Avatar name={j.contact} size={22}/><span style={{fontSize:12.5}}>{j.contact}</span></div></td>
                       <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{j.ref}</td>
@@ -243,7 +243,7 @@ const Factory = ({ tab = 'dashboard', onNavigate }) => {
                 </tr></thead>
                 <tbody>
                   {pageRows.map((j,i) => (
-                    <tr key={i}>
+                    <tr key={i} onClick={() => openJobPage(onNavigate, j.seq)} style={{ cursor: 'pointer' }}>
                       <td data-label="Invoiced" style={{textAlign:'center'}}>{tickCell(j.invoiced)}</td>
                       <td data-label="Paid" style={{textAlign:'center'}}>{tickCell(j.paid)}</td>
                       <td data-label="Complete" style={{textAlign:'center'}}>{tickCell(j.complete)}</td>

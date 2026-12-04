@@ -86,7 +86,7 @@ const Warranties = ({ onNavigate }) => {
             {pageRows.map(w=>{
               const expired = w.expired;
               return (
-                <tr key={w.ref}>
+                <tr key={w.ref} onClick={() => openJobPage(onNavigate, w.seq, 'warranty')} style={{ cursor: 'pointer' }}>
                   <td data-label="Ref No"><span className="mono cell-mono link">{w.ref}</span></td>
                   <td data-label="Customer" className="full" style={{fontWeight:600}}>{w.cust}</td>
                   <td data-label="Warranty"><Badge variant="sky">{w.warranty}</Badge></td>

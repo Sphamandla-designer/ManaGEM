@@ -45,7 +45,7 @@ const Enquiries = ({ tab = 'open', onNavigate }) => {
   if (search) closed = closed.filter(c => (c.ref + c.cust + c.subject).toLowerCase().includes(q));
 
   const [pageRows, pager] = usePaged(closedTab ? closed : filtered, tab + '|' + stage);
-  const openJob = (seq) => { MG.select('job', seq); onNavigate('enquiry-detail'); };
+  const openJob = (seq) => openJobPage(onNavigate, seq);
 
   const showPipeline = tab === 'open';
   const meta = TAB_META[tab];

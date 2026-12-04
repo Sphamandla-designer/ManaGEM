@@ -121,6 +121,38 @@ export const DYNAMIC = [
   { prefix: 'master-data-edit-', nav: 'settings/master-data', record: 'Edit value' },
 ];
 
+// Record pages (Phase 3): an address per record, e.g. '#jobs/MG-0124', with an optional tab
+// ('#jobs/MG-0124/quote'). A role may open a job if it may view any of `navs`.
+export const RECORDS = [
+  { kind: 'job', re: /^jobs\/([A-Z]+-\d{4})(?:\/([a-z-]+))?$/, navs: ['enquiries', 'site-jobs'] },
+];
+export const JOB_TABS = ['overview', 'quote', 'inspections', 'schedule', 'costs', 'invoices', 'warranty', 'documents', 'activity'];
+/** { kind, id, tab, navs } for a record address, else null. */
+export const recordRoute = (route) => {
+  for (const r of RECORDS) { const m = r.re.exec(route || ''); if (m && (!m[2] || JOB_TABS.includes(m[2]))) return { kind: r.kind, id: m[1], tab: m[2] || null, navs: r.navs }; }
+  return null;
+};
+// The lists a job can be opened from. The breadcrumb's middle part is the list the user came
+// from (if it is one of these), else a list chosen by the job's stage.
+export const JOB_LIST_NAVS = ['dashboard', 'tasks', 'enquiries', 'quotes', 'customers', 'site-jobs', 'factory-builds', 'schedule', 'inspections', 'invoices', 'debtors'];
+const DELIVERY_STAGES = ['accepted', 'scheduled', 'completed', 'invoiced', 'paid'];
+/** The list a record's breadcrumb points back to: { nav, hash } (hash without '#'). */
+export const listForRecord = (lastList, stage, canView = () => true) => {
+  if (lastList) {
+    const { route } = parseHash(lastList);
+    const m = routeMeta(resolveRoute(route));
+    if (m && m.nav && !m.record && JOB_LIST_NAVS.includes(m.nav) && canView(m.nav)) return { nav: m.nav, hash: lastList };
+  }
+  const order = DELIVERY_STAGES.includes(stage) ? ['site-jobs', 'enquiries'] : ['enquiries', 'site-jobs'];
+  const nav = order.find(canView) || order[0];
+  return { nav, hash: nav === 'enquiries' && ['lost', 'cancelled'].includes(stage) ? 'enquiries/lost' : nav === 'enquiries' && stage === 'paid' ? 'enquiries/won' : nav };
+};
+/** Group / List / Record for a record page: [{ label }, { label, hash }, { label }]. */
+export const recordCrumbs = (list, label) => {
+  const item = navItem(list.nav);
+  return [{ label: item.group }, { label: item.label, hash: list.hash }, { label }];
+};
+
 /** Old route → new route. Everything the old sidebar and old screens linked to. */
 export const REDIRECTS = {
   contacts: 'customers/contacts',
@@ -194,6 +226,8 @@ export const resolveRoute = (route) => {
 /** { nav, record } for a (resolved) route, or null if the route is unknown. */
 export const routeMeta = (route) => {
   if (ROUTES[route]) return ROUTES[route];
+  const rec = recordRoute(route);
+  if (rec) return { nav: rec.navs[0], record: rec.kind, ...rec };
   const d = DYNAMIC.find((x) => route.startsWith(x.prefix));
   return d ? { nav: d.nav, record: d.record } : null;
 };

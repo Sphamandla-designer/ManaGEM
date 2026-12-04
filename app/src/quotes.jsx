@@ -25,7 +25,7 @@ const Quotes = ({ tab = 'open', onNavigate }) => {
   const open = QUOTE_ROWS.filter(MG.QUOTE_TABS.open);
   const openValue = open.reduce((s, r) => s + r.value, 0);
   const soon = open.filter(r => r.daysLeft !== null && r.daysLeft <= MG.TASK_DAYS).length;
-  const openJob = (seq) => { MG.select('job', seq); onNavigate('enquiry-detail'); };
+  const openJob = (seq) => openJobPage(onNavigate, seq, 'quote');
 
   return (
     <>

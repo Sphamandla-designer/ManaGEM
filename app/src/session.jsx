@@ -272,7 +272,9 @@ const Topbar = ({ crumbs = [], onMenu, onNavigate }) => (
       {crumbs.map((c, i) => (
         <span key={i}>
           {i > 0 && <span className={`sep${i===1?' first':''}`}>/</span>}
-          <span className={`${i===crumbs.length-1 ? 'current' : ''} ${i===0 ? 'home' : ''}`}>{c}</span>
+          {c.hash
+            ? <a href={'#' + c.hash} className={i===0 ? 'home' : ''} style={{ color: 'inherit' }} data-crumb="list" onClick={(e) => { e.preventDefault(); onNavigate(c.hash); }}>{c.label}</a>
+            : <span className={`${i===crumbs.length-1 ? 'current' : ''} ${i===0 ? 'home' : ''}`}>{c.label}</span>}
         </span>
       ))}
     </div>
@@ -313,15 +315,23 @@ const Shell = ({ active, onNavigate, children }) => {
   const [collapsed, setCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const meta = MGNAV.routeMeta(active) || {};
-  const record = meta.record === 'job' ? MG.enquiryDetail(MG.selected('job', MG.defaultDetailSeq())).ref : null;
+  // Record pages: Group / List / Record, where List is the list the user came from.
+  const rec = MGNAV.recordRoute(active);
+  let crumbs = MGNAV.crumbsFor(active).map(label => ({ label })), navActive = meta.nav;
+  if (rec && rec.kind === 'job') {
+    const seq = MG.jobSeqOf(rec.id);
+    let last = null; try { last = sessionStorage.getItem('mg.lastList'); } catch (e) {}
+    const list = MGNAV.listForRecord(last, seq != null ? MG.jobStage(MG.db, MG.db.jobBySeq.get(seq), MG.today) : 'enquiry', (n) => mgCan(n));
+    crumbs = MGNAV.recordCrumbs(list, rec.id); navActive = list.nav;
+  }
   return (
     <div className="app">
       <div className={`sidebar-overlay${mobileOpen ? ' open' : ''}`} onClick={() => setMobileOpen(false)}/>
-      <Sidebar activeNav={meta.nav} onNavigate={onNavigate}
+      <Sidebar activeNav={navActive} onNavigate={onNavigate}
         collapsed={collapsed} setCollapsed={setCollapsed}
         mobileOpen={mobileOpen} setMobileOpen={setMobileOpen}/>
       <div className="main">
-        <Topbar crumbs={MGNAV.crumbsFor(active, record)} onMenu={() => setMobileOpen(true)} onNavigate={onNavigate}/>
+        <Topbar crumbs={crumbs} onMenu={() => setMobileOpen(true)} onNavigate={onNavigate}/>
         <main className="page"><ViewAsBanner/><TrialBanner/>{MGPERM.canRoute(mgRole(), active) ? children : <NoAccess route={active} onNavigate={onNavigate}/>}</main>
       </div>
       <SearchPalette onNavigate={onNavigate}/>
@@ -330,4 +340,6 @@ const Shell = ({ active, onNavigate, children }) => {
 };
 
 window.Shell = Shell;
-Object.assign(window, { openTask });
+// Opens a job's record page (optionally on a tab).
+const openJobPage = (onNavigate, seq, tab) => onNavigate && onNavigate(MG.jobRoute(seq, tab));
+Object.assign(window, { openTask, openJobPage });
