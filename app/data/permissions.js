@@ -20,7 +20,7 @@ export const ACTIONS = ['view', 'create', 'edit', 'approve'];
 export const ROLES = [
   { id: 'owner', label: 'Owner', blurb: 'Runs the business. Everything, including settings and users.' },
   { id: 'sales-manager', label: 'Sales manager', blurb: 'Leads sales: enquiries, quotes, customers, targets. Sees delivery and money read-only.' },
-  { id: 'sales-rep', label: 'Sales rep', blurb: 'Works their enquiries and quotes. No cost or margin, no invoices or debtors.' },
+  { id: 'sales-rep', label: 'Sales rep', blurb: 'Works enquiries, quotes and customers. No cost or margin, no invoices or debtors.' },
   { id: 'operations', label: 'Operations', blurb: 'Foremen: site jobs, the schedule, inspections and stock on site.' },
   { id: 'finance', label: 'Finance', blurb: 'Bookkeeper: invoices, debtors, the accounting sync, and prices.' },
   { id: 'factory', label: 'Factory', blurb: 'Factory lead: builds, inventory and the products they make.' },

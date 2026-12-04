@@ -87,3 +87,5 @@ Generated from `app/src/routes.js`. Opening an old address rewrites it to the ne
 | `#inventory/stores` | Stock / Inventory |
 | `#settings/company` | Settings / Company |
 | `#settings/integrations` | Settings / Integrations |
+| `#factory-builds/pending` · `/product-builds` · `/current` · `/not-invoiced` · `/completed` | Deliver / Factory builds (tabs now have addresses) |
+| `#settings/users/roles` | Settings / Users & roles (Roles & permissions tab) |

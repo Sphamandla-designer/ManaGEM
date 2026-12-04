@@ -19,10 +19,10 @@ const EnquiryDetail = ({ onNavigate }) => {
         <StatusBadge status={job.status}/>
         <TypeBadge type={job.type}/>
         <span style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button className="btn btn-secondary"><Icon name="file-text" size={14}/> Generate Quote PDF</button>
-          <button className="btn btn-primary" onClick={() => setEditing(!editing)}>
+          {mgCan('quotes') && <button className="btn btn-secondary"><Icon name="file-text" size={14}/> Generate Quote PDF</button>}
+          {mgCan('enquiries', 'edit') && <button className="btn btn-primary" onClick={() => setEditing(!editing)}>
             <Icon name="pencil" size={14}/> {editing ? 'Done editing' : 'Edit Enquiry'}
-          </button>
+          </button>}
         </span>
       </div>
 
@@ -63,7 +63,7 @@ const EnquiryDetail = ({ onNavigate }) => {
           <div className="card">
             <div className="card-hd">
               <h3>Quote Line Items</h3>
-              <button className="btn btn-secondary btn-sm"><Icon name="plus" size={12}/> Add Line Item</button>
+              {mgCan('quotes', 'edit') && <button className="btn btn-secondary btn-sm"><Icon name="plus" size={12}/> Add Line Item</button>}
             </div>
             <div className="table-scroll">
               <table className="data">
@@ -117,17 +117,20 @@ const EnquiryDetail = ({ onNavigate }) => {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {/* Each action shows only to a role that may take it (data/permissions.js). */}
+          {(mgCan('quotes', 'edit') || mgCan('invoices', 'create') || mgCan('enquiries', 'approve')) && (
           <div className="card">
             <div className="card-hd"><h3>Quick Actions</h3></div>
             <div className="card-pad" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <button className="btn btn-primary" style={{ justifyContent: 'center' }}><Icon name="send" size={14}/> Send to Customer</button>
-              <button className="btn btn-secondary" style={{ justifyContent: 'center' }}><Icon name="file-text" size={14}/> Create Invoice</button>
-              <div style={{ display: 'flex', gap: 8 }}>
+              {mgCan('quotes', 'edit') && <button className="btn btn-primary" style={{ justifyContent: 'center' }}><Icon name="send" size={14}/> Send to Customer</button>}
+              {mgCan('invoices', 'create') && <button className="btn btn-secondary" style={{ justifyContent: 'center' }}><Icon name="file-text" size={14}/> Create Invoice</button>}
+              {mgCan('enquiries', 'approve') && <div style={{ display: 'flex', gap: 8 }}>
                 <button className="btn btn-emerald" style={{ flex: 1, justifyContent: 'center' }}><Icon name="check" size={14}/> Mark Won</button>
                 <button className="btn btn-secondary" style={{ flex: 1, justifyContent: 'center', color: 'var(--red)', borderColor: '#FECACA' }}><Icon name="x" size={14}/> Mark Lost</button>
-              </div>
+              </div>}
             </div>
           </div>
+          )}
 
           <div className="card">
             <div className="card-hd"><h3>Timeline</h3></div>
