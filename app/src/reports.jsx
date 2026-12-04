@@ -97,6 +97,8 @@ const Reports = ({ onNavigate }) => {
     });
   }, [showCharts, cat, range.from, range.to]);
 
+  const [reportPage, reportPager] = usePaged(data.rows, cat + range.from + range.to);
+
   return (
     <>
       <PageHeader
@@ -118,22 +120,7 @@ const Reports = ({ onNavigate }) => {
         </>}
       />
 
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))', gap:8, marginBottom:16 }}>
-        {REPORT_CATS.map(c => (
-          <button key={c.id} onClick={() => setCat(c.id)} style={{
-            display:'flex', alignItems:'center', gap:10,
-            padding:'10px 14px',
-            borderRadius:10, border:'1px solid ' + (cat===c.id ? 'var(--sky)' : 'var(--border)'),
-            background: cat===c.id ? 'var(--sky-50)' : 'white',
-            color: cat===c.id ? '#0369A1' : 'var(--slate-700)',
-            fontWeight: cat===c.id ? 600 : 500, fontSize:12.5,
-            textAlign:'left', transition:'all 120ms'
-          }}>
-            <Icon name={c.icon} size={14}/>
-            <span style={{flex:1}}>{c.label}</span>
-          </button>
-        ))}
-      </div>
+      <ModuleTabs tabs={REPORT_CATS} active={cat} onSelect={setCat}/>
 
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="card-hd">
@@ -180,7 +167,7 @@ const Reports = ({ onNavigate }) => {
                   <tr>{data.columns.map((c,i) => <th key={i} style={{textAlign: i === data.columns.length-1 ? 'right' : 'left'}}>{c}</th>)}</tr>
                 </thead>
                 <tbody>
-                  {data.rows.map((row,ri) => (
+                  {reportPage.map((row,ri) => (
                     <tr key={ri}>
                       {row.map((cell,ci) => {
                         const lastCol = ci === row.length - 1;
@@ -198,6 +185,7 @@ const Reports = ({ onNavigate }) => {
                 </tbody>
               </table>
             </div>
+            {reportPager}
           </div>
 
           <div style={{ marginTop: 14 }}>
@@ -217,7 +205,7 @@ const Reports = ({ onNavigate }) => {
   );
 };
 
-// ===== SALES MASTER DATA (under Reports in Sales section) =====
+// Sales lookup lists, shown on Settings › Master data (settings.jsx).
 const SALES_MASTER = {
   "Enquiries": [
     { id:'eft', label:'Enquiry File Type',  items:['Quote PDF','Photograph','Spec sheet','Site sketch','Approval document','Email correspondence'] },
@@ -232,73 +220,6 @@ const SALES_MASTER = {
   ]
 };
 
-const SalesMasterData = ({ onNavigate }) => {
-  const [active, setActive] = React.useState('eti');
-
-  let activeCat = null;
-  Object.values(SALES_MASTER).forEach(arr => arr.forEach(c => { if (c.id === active) activeCat = c; }));
-
-  return (
-    <>
-      <PageHeader title="Master Data" sub="Sales & enquiry reference values used across the system"/>
-
-      <div className="md-grid" style={{ display: 'grid', gridTemplateColumns: '280px 1fr', gap: 16, alignItems: 'flex-start' }}>
-        <div className="card" style={{ padding: '8px 0' }}>
-          {Object.entries(SALES_MASTER).map(([group, cats]) => (
-            <div key={group} style={{ marginBottom: 6 }}>
-              <div style={{ padding: '10px 14px 4px', fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--slate-500)' }}>{group}</div>
-              {cats.map(c => (
-                <button key={c.id}
-                  onClick={() => setActive(c.id)}
-                  style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                    width: '100%', textAlign: 'left',
-                    padding: '9px 14px',
-                    borderLeft: active === c.id ? '3px solid var(--sky)' : '3px solid transparent',
-                    background: active === c.id ? 'var(--sky-50)' : 'transparent',
-                    fontSize: 13, fontWeight: active === c.id ? 600 : 400,
-                    color: active === c.id ? 'var(--text)' : 'var(--slate-700)'
-                  }}>
-                  <span>{c.label}</span>
-                  <span style={{ fontSize: 11, padding: '0 7px', background: 'var(--slate-100)', borderRadius: 999, color: 'var(--slate-600)' }}>{c.items.length}</span>
-                </button>
-              ))}
-            </div>
-          ))}
-        </div>
-
-        <div className="card">
-          <div className="card-hd">
-            <h3>{activeCat?.label}</h3>
-            <div style={{display:'flex', gap:8}}>
-              <button className="btn btn-ghost btn-sm"><Icon name="download" size={12}/> Export</button>
-              <button className="btn btn-primary btn-sm" onClick={() => onNavigate && onNavigate('master-data-new-' + active)}>
-                <Icon name="plus" size={12}/> Add New
-              </button>
-            </div>
-          </div>
-          <table className="data">
-            <thead><tr><th style={{width:48}}>#</th><th>Description</th><th style={{width:140, textAlign:'right'}}>Actions</th></tr></thead>
-            <tbody>
-              {activeCat?.items.map((it, i) => (
-                <tr key={i}>
-                  <td style={{color:'var(--slate-500)', fontFamily:'var(--mono)', fontSize:12}}>{String(i+1).padStart(2,'0')}</td>
-                  <td>{it}</td>
-                  <td style={{textAlign:'right'}}>
-                    <button className="row-actions-btn" style={{opacity:1}} onClick={() => onNavigate && onNavigate('master-data-edit-' + active)}><Icon name="pencil" size={13}/></button>
-                    <button className="row-actions-btn" style={{opacity:1, color:'var(--red)'}}><Icon name="trash" size={13}/></button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <style>{`@media(max-width:900px){ .md-grid{ grid-template-columns:1fr !important; } }`}</style>
-    </>
-  );
-};
-
 // ===== MASTER DATA ENTRY FORM (add / edit a lookup value) =====
 const MASTER_LABELS = {
   eft: 'Enquiry File Type',
@@ -309,7 +230,8 @@ const MASTER_LABELS = {
 };
 
 const MasterDataForm = ({ catId, mode = 'new', onNavigate }) => {
-  const label = MASTER_LABELS[catId] || 'Master Data';
+  const cat = masterCategory(catId);
+  const label = MASTER_LABELS[catId] || (cat ? cat.label.replace(/s$/, '') : 'Master Data');
   const isEdit = mode === 'edit';
 
   return (
@@ -570,4 +492,4 @@ const ReportCreateForm = ({ catId, onNavigate }) => {
   );
 };
 
-Object.assign(window, { Reports, SalesMasterData, MasterDataForm, ReportCreateForm });
+Object.assign(window, { Reports, MasterDataForm, ReportCreateForm });

@@ -28,7 +28,7 @@ const navBadge = (label) => page.$$eval('.nav-badge', (els, l) => {
 const results = [];
 
 await open('dashboard');
-const dashBadge = await navBadge('Open Enquiries');
+const dashBadge = await navBadge('Enquiries');
 const cardRefs = await page.$$eval('.proj-grid .mono', (els) => els.map((e) => e.textContent.trim()));
 await open('enquiries');
 const openTabCt = await page.$eval('.tabs .tab.active .ct', (el) => el.textContent.trim());
@@ -37,7 +37,7 @@ await open('invoices');
 const invKpis = await page.$$eval('.kpi .kpi-value', (els) => els.map((e) => e.textContent.trim()));
 await open('debtors');
 const debKpis = await page.$$eval('.kpi .kpi-value', (els) => els.map((e) => e.textContent.trim()));
-await open('projects');
+await open('site-jobs');
 const projectRefs = await page.$$eval('table.data tbody tr td:first-child', (els) => els.map((e) => e.textContent.trim()));
 
 const open1 = String(V.navBadges().enquiries);

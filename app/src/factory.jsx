@@ -31,6 +31,15 @@ const Factory = () => {
   const fmtZAR = (n) => MG.formatMoney(n * 100);
   const FD = MG.factoryDashboard();
 
+  // Paging (25 a page) over the list the current tab shows.
+  const PAGED_LISTS = {
+    'pending': () => FACTORY_PENDING,
+    'builds': () => FACTORY_BUILDS,
+    'current': () => FACTORY_CURRENT,
+    'notinv': () => FACTORY_NOT_INVOICED,
+  };
+  const [pageRows, pager] = usePaged(PAGED_LISTS[tab] ? PAGED_LISTS[tab]() : [], tab + '|' + (typeof search === 'string' ? search : ''));
+
   return (
     <>
       <PageHeader title="Factory" sub="Production & build management"
@@ -111,7 +120,7 @@ const Factory = () => {
                   <th style={{textAlign:'right'}}>Value</th><th style={{width:40}}></th>
                 </tr></thead>
                 <tbody>
-                  {FACTORY_PENDING.map(p => (
+                  {pageRows.map(p => (
                     <tr key={p.ref}>
                       <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{p.ref}</td>
                       <td data-label="Date" style={{color:'var(--slate-600)', fontSize:12, whiteSpace:'nowrap'}}>{p.date}</td>
@@ -131,7 +140,7 @@ const Factory = () => {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div>{pager}
           </div>
         </>
       )}
@@ -153,7 +162,7 @@ const Factory = () => {
                   <th style={{width:40}}></th>
                 </tr></thead>
                 <tbody>
-                  {FACTORY_BUILDS.map(b => (
+                  {pageRows.map(b => (
                     <tr key={b.no} className={b.complete?'muted':''}>
                       <td data-label="No" className="cell-mono">{b.no}</td>
                       <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{b.ref}</td>
@@ -172,7 +181,7 @@ const Factory = () => {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div>{pager}
           </div>
         </>
       )}
@@ -195,7 +204,7 @@ const Factory = () => {
                   <th style={{width:40}}></th>
                 </tr></thead>
                 <tbody>
-                  {FACTORY_CURRENT.map((j,i) => (
+                  {pageRows.map((j,i) => (
                     <tr key={i}>
                       <td data-label="Customer" className="cell-bold">{j.customer}</td>
                       <td data-label="Contact"><div className="av-row"><Avatar name={j.contact} size={22}/><span style={{fontSize:12.5}}>{j.contact}</span></div></td>
@@ -216,7 +225,7 @@ const Factory = () => {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div>{pager}
           </div>
         </>
       )}
@@ -239,7 +248,7 @@ const Factory = () => {
                   <th style={{width:40}}></th>
                 </tr></thead>
                 <tbody>
-                  {FACTORY_NOT_INVOICED.map((j,i) => (
+                  {pageRows.map((j,i) => (
                     <tr key={i}>
                       <td data-label="Invoiced" style={{textAlign:'center'}}>{tickCell(j.invoiced)}</td>
                       <td data-label="Paid" style={{textAlign:'center'}}>{tickCell(j.paid)}</td>
@@ -259,7 +268,7 @@ const Factory = () => {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div>{pager}
           </div>
         </>
       )}

@@ -6,17 +6,19 @@ const CONTACTS = MG.contactRows();
 const CustomerContacts = ({ onNavigate }) => {
   const [search, setSearch] = React.useState('');
   const filtered = CONTACTS.filter(c => !search || (c.name+c.co+c.email).toLowerCase().includes(search.toLowerCase()));
+  const [pageRows, pager] = usePaged(filtered);
   return (
     <>
       <PageHeader title="Customer Contacts" sub={`${CONTACTS.length} contacts across ${new Set(CONTACTS.map(c=>c.co)).size} customers`}
         actions={<button className="btn btn-primary"><Icon name="plus" size={14}/> Add Contact</button>}/>
+      <CustomerTabs active="contacts" onNavigate={onNavigate}/>
       <FilterToolbar search={search} setSearch={setSearch}
         chips={[{label:'Customer',value:'All'},{label:'Role',value:'All'}]} onChipRemove={()=>{}}/>
       <div className="table-wrap">
         <table className="data responsive-table">
           <thead><tr><th>Contact</th><th>Customer</th><th>Role</th><th>Email</th><th>Phone</th><th>Last Contact</th><th style={{width:40}}></th></tr></thead>
           <tbody>
-            {filtered.map((c,i)=>(
+            {pageRows.map((c,i)=>(
               <tr key={i}>
                 <td data-label="Contact" className="full">
                   <div className="av-row">
@@ -41,6 +43,7 @@ const CustomerContacts = ({ onNavigate }) => {
             ))}
           </tbody>
         </table>
+        {pager}
       </div>
     </>
   );
@@ -50,7 +53,8 @@ const CustomerContacts = ({ onNavigate }) => {
 // From the dataset; maintenance status as at today (ASSUMPTIONS.md 19).
 const WARRANTIES = MG.warrantyRows();
 
-const Warranties = () => {
+const Warranties = ({ onNavigate }) => {
+  const [pageRows, pager] = usePaged(WARRANTIES);
   const [period, setPeriod] = React.useState({ kind: 'preset', preset: 'year' });
   const stats = {
     active: WARRANTIES.filter(w => !w.expired).length,
@@ -63,6 +67,7 @@ const Warranties = () => {
     <>
       <PageHeader title="Warranties" sub="Track product warranties and maintenance schedule"
         actions={<button className="btn btn-primary"><Icon name="plus" size={14}/> Issue Warranty</button>}/>
+      <CustomerTabs active="warranties" onNavigate={onNavigate}/>
       <div className="kpi-grid" style={{gridTemplateColumns:'repeat(4,1fr)', marginBottom:16}}>
         <div className="kpi"><div className="kpi-icon" style={{background:'var(--emerald-light)',color:'var(--emerald)'}}><Icon name="shield" size={16}/></div><div className="kpi-label">Active Warranties</div><div className="kpi-value">{stats.active}</div></div>
         <div className="kpi"><div className="kpi-icon" style={{background:'var(--amber-light)',color:'var(--amber)'}}><Icon name="clock" size={16}/></div><div className="kpi-label">Maintenance Due Soon</div><div className="kpi-value">{stats.soon}</div></div>
@@ -77,7 +82,7 @@ const Warranties = () => {
         <table className="data responsive-table">
           <thead><tr><th>Ref No</th><th>Customer</th><th>Warranty</th><th>Job</th><th>Start</th><th>End</th><th>Maintenance</th><th style={{width:40}}></th></tr></thead>
           <tbody>
-            {WARRANTIES.map(w=>{
+            {pageRows.map(w=>{
               const expired = w.expired;
               return (
                 <tr key={w.ref}>
@@ -98,6 +103,7 @@ const Warranties = () => {
             })}
           </tbody>
         </table>
+        {pager}
       </div>
     </>
   );
@@ -207,81 +213,26 @@ const NewEnquiry = ({ onNavigate }) => {
   );
 };
 
-// ===== CLOSED ENQUIRIES =====
-// Won (quote accepted), lost and cancelled jobs, from the dataset.
-const CLOSED = MG.closedRows();
-
-const ClosedEnquiries = ({ onNavigate }) => {
-  const [period, setPeriod] = React.useState({ kind: 'preset', preset: 'quarter' });
-  const won = CLOSED.filter(c=>c.outcome==='Won');
-  const wonValue = won.reduce((s,c)=>s+c.value, 0);
-  const lostValue = CLOSED.filter(c=>c.outcome==='Lost').reduce((s,c)=>s+c.value, 0);
-  return (
-    <>
-      <PageHeader title="Closed Enquiries" sub="Won, lost and cancelled enquiries"
-        actions={<>
-          <button className="btn btn-secondary"><Icon name="download" size={14}/> Export</button>
-          <button className="btn btn-primary" onClick={() => onNavigate && onNavigate('new-enquiry')}><Icon name="plus" size={14}/> Create New</button>
-        </>}/>
-      <div className="kpi-grid" style={{gridTemplateColumns:'repeat(4,1fr)', marginBottom:16}}>
-        <div className="kpi"><div className="kpi-icon" style={{background:'var(--emerald-light)',color:'var(--emerald)'}}><Icon name="check" size={16}/></div><div className="kpi-label">Won</div><div className="kpi-value">{won.length}</div><div className="kpi-delta up">{MG.formatMoney(wonValue * 100)} value</div></div>
-        <div className="kpi"><div className="kpi-icon" style={{background:'var(--red-light)',color:'var(--red)'}}><Icon name="x" size={16}/></div><div className="kpi-label">Lost</div><div className="kpi-value">{CLOSED.filter(c=>c.outcome==='Lost').length}</div><div className="kpi-delta down">{MG.formatMoney(lostValue * 100)} value</div></div>
-        <div className="kpi"><div className="kpi-icon" style={{background:'var(--slate-100)',color:'var(--slate-500)'}}><Icon name="clock" size={16}/></div><div className="kpi-label">Cancelled</div><div className="kpi-value">{CLOSED.filter(c=>c.outcome==='Cancelled').length}</div></div>
-        <div className="kpi"><div className="kpi-icon" style={{background:'var(--sky-light)',color:'var(--sky)'}}><Icon name="bar-chart-2" size={16}/></div><div className="kpi-label">Win Rate</div><div className="kpi-value">{MG.closedWinRate(CLOSED)}%</div></div>
-      </div>
-      <FilterToolbar
-        chips={[{label:'Outcome',value:'All'},{label:'Rep',value:'All'},{label:'Area',value:'All'}]}
-        onChipRemove={()=>{}}
-        extra={<DateRangePicker value={period} onChange={setPeriod}/>}/>
-      <div className="table-wrap">
-        <div className="table-scroll">
-          <table className="data responsive-table">
-            <thead><tr>
-              <th>Ref</th><th>Customer</th><th>Subject</th><th>Area</th><th>Contact Person</th>
-              <th>Type</th><th style={{textAlign:'right'}}>Value</th><th>Closed</th><th>Outcome</th><th>Reason</th><th>Rep</th>
-              <th style={{width:40}}></th>
-            </tr></thead>
-            <tbody>
-              {CLOSED.map(c=>(
-                <tr key={c.ref}>
-                  <td data-label="Ref" className="cell-mono link">{c.ref}</td>
-                  <td data-label="Customer" className="full" style={{fontWeight:600}}>{c.cust}</td>
-                  <td data-label="Subject" style={{color:'var(--slate-700)', maxWidth:200, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}} title={c.subject}>{c.subject}</td>
-                  <td data-label="Area" style={{color:'var(--slate-600)', fontSize:12}}>{c.area}</td>
-                  <td data-label="Contact" style={{fontSize:12.5}}>
-                    <div className="av-row"><Avatar name={c.contact} size={22}/><span>{c.contact}</span></div>
-                  </td>
-                  <td data-label="Type"><TypeBadge type={c.type}/></td>
-                  <td data-label="Value" className="cell-num">{MG.formatMoney(c.value * 100)}</td>
-                  <td data-label="Closed" style={{color:'var(--slate-600)', fontSize:12}}>{c.closed}</td>
-                  <td data-label="Outcome">
-                    <Badge variant={c.outcome==='Won'?'emerald':c.outcome==='Lost'?'red':'slate'}>{c.outcome}</Badge>
-                  </td>
-                  <td data-label="Reason" style={{color:'var(--slate-600)', fontSize:12}}>{c.reason}</td>
-                  <td data-label="Rep" style={{fontSize:12, color:'var(--slate-700)'}}>{c.rep}</td>
-                  <td className="actions"><RowMenu items={[
-                    {icon:'eye',label:'View Details'},
-                    {icon:'pencil',label:'Edit'},
-                    {icon:'refresh',label:'Reopen Enquiry'},
-                    {divider:true},
-                    {icon:'trash',label:'Delete',danger:true}
-                  ]}/></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </>
-  );
-};
+// Closed Enquiries is now the Won and Lost tabs of Enquiries (sales-enquiries.jsx).
 
 // ===== INVOICES =====
 // Every invoice issued to date, from the dataset. Money in cents.
 const INVOICES = MG.invoiceRows();
 
-const Invoices = () => {
+const SYNC = MG.invoiceSync();
+const SYNC_BADGE = { Synced: 'emerald', Pending: 'amber', Error: 'red' };
+
+// filter 'sync-issues' = invoices whose accounting sync failed or is waiting; q = search text
+// (My tasks links here with the invoice number).
+const Invoices = ({ filter = null, q = '', onNavigate }) => {
   const [period, setPeriod] = React.useState({ kind: 'preset', preset: 'year' });
+  const [search, setSearch] = React.useState(q || '');
+  React.useEffect(() => { setSearch(q || ''); }, [q]);
+  const issues = MG.syncIssueCounts();
+  const isIssue = (i) => SYNC.get(i.ref) && SYNC.get(i.ref).status !== 'Synced';
+  const rows = INVOICES.filter(i => (filter !== 'sync-issues' || isIssue(i)) && (!search || (i.ref + i.cust + i.proj).toLowerCase().includes(search.toLowerCase())));
+  const [pageRows, pager] = usePaged(rows, String(filter));
+  const chips = [{label:'Status',value:'All'},{label:'Customer',value:'All'}].concat(filter === 'sync-issues' ? [{label:'Sync',value:'Errors and pending'}] : []);
   // Same figures as Debtors Management (data/views.js invoiceTotals).
   const T = MG.invoiceTotals();
   const total = T.billed, paid = T.paid, outstanding = T.outstanding, overdue = T.overdue;
@@ -295,12 +246,21 @@ const Invoices = () => {
         <div className="kpi"><div className="kpi-icon" style={{background:'var(--amber-light)',color:'var(--amber)'}}><Icon name="clock" size={16}/></div><div className="kpi-label">Outstanding</div><div className="kpi-value">{MG.formatMoney(outstanding, { compact: true })}</div></div>
         <div className="kpi"><div className="kpi-icon" style={{background:'var(--red-light)',color:'var(--red)'}}><Icon name="alert-triangle" size={16}/></div><div className="kpi-label">Overdue</div><div className="kpi-value">{MG.formatMoney(overdue, { compact: true })}</div></div>
       </div>
-      <FilterToolbar chips={[{label:'Status',value:'All'},{label:'Customer',value:'All'}]} onChipRemove={()=>{}} extra={<DateRangePicker value={period} onChange={setPeriod}/>}/>
+      {(issues.errors + issues.pending) > 0 && filter !== 'sync-issues' && (
+        <div role="status" style={{ display:'flex', alignItems:'center', gap:10, margin:'0 0 16px', padding:'10px 14px', background: issues.errors ? 'var(--red-light)' : 'var(--amber-light)', border:'1px solid ' + (issues.errors ? '#FECACA' : '#FDE68A'), borderRadius:10, fontSize:13, color:'var(--slate-700)' }}>
+          <Icon name="alert-triangle" size={15} style={{ color: issues.errors ? 'var(--red)' : 'var(--amber)' }}/>
+          <span style={{ flex:1 }}>
+            <b>{[issues.errors && `${issues.errors} ${issues.errors === 1 ? 'invoice' : 'invoices'} failed to sync`, issues.pending && `${issues.pending} waiting to sync`].filter(Boolean).join(' and ')}</b> with {MG.db.company.accounting}.
+          </span>
+          <a href="#invoices/sync-issues" onClick={(e)=>{ e.preventDefault(); onNavigate && onNavigate('invoices/sync-issues'); }} style={{ fontWeight:600, whiteSpace:'nowrap' }}>Show them</a>
+        </div>
+      )}
+      <FilterToolbar search={search} setSearch={setSearch} chips={chips} onChipRemove={(i)=>{ if (chips[i].label === 'Sync') onNavigate && onNavigate('invoices'); }} extra={<DateRangePicker value={period} onChange={setPeriod}/>}/>
       <div className="table-wrap">
         <table className="data responsive-table">
-          <thead><tr><th>Invoice #</th><th>Customer / Project</th><th>Issued</th><th>Due</th><th style={{textAlign:'right'}}>Total</th><th style={{textAlign:'right'}}>Paid</th><th>Status</th><th style={{width:40}}></th></tr></thead>
+          <thead><tr><th>Invoice #</th><th>Customer / Project</th><th>Issued</th><th>Due</th><th style={{textAlign:'right'}}>Total</th><th style={{textAlign:'right'}}>Paid</th><th>Status</th><th>Sync</th><th style={{width:40}}></th></tr></thead>
           <tbody>
-            {INVOICES.map(i=>(
+            {pageRows.map(i=>(
               <tr key={i.ref}>
                 <td data-label="Invoice" className="cell-mono link">{i.ref}</td>
                 <td data-label="Customer" className="full">
@@ -314,6 +274,9 @@ const Invoices = () => {
                 <td data-label="Status">
                   <Badge variant={i.status==='Paid'?'emerald':i.status==='Partial'?'amber':i.status==='Overdue'?'red':'sky'}>{i.status}</Badge>
                 </td>
+                <td data-label="Sync" title={SYNC.get(i.ref) ? (SYNC.get(i.ref).error || (SYNC.get(i.ref).ref ? SYNC.get(i.ref).ref + ' · ' + (SYNC.get(i.ref).synced || '') : '')) : 'Not sent'}>
+                  {SYNC.get(i.ref) ? <Badge variant={SYNC_BADGE[SYNC.get(i.ref).status]}>{SYNC.get(i.ref).status}</Badge> : <span style={{color:'var(--slate-300)'}}>—</span>}
+                </td>
                 <td className="actions"><RowMenu items={[
                   {icon:'eye',label:'View'},{icon:'download',label:'Download PDF'},{icon:'send',label:'Send to Customer'},
                   {divider:true},{icon:'check',label:'Record Payment'},{icon:'pencil',label:'Edit'},
@@ -323,69 +286,13 @@ const Invoices = () => {
             ))}
           </tbody>
         </table>
+        {pager}
       </div>
     </>
   );
 };
 
-// ===== SAGE INVOICES =====
-// One row per invoice issued, with its accounting-sync record. Money in cents.
-const SAGE = MG.sageRows();
+// Accounting Sync is now the Sync column and banner on Invoices; the connection is on
+// Settings › Integrations (settings.jsx).
 
-const SageInvoices = () => {
-  const [period, setPeriod] = React.useState({ kind: 'preset', preset: 'month' });
-  const [platform, setPlatform] = React.useState('sage');
-  const P = platform === 'sage' ? { name:'Sage Accounting', short:'Sage', ref:'Sage Ref' } : { name:'Xero', short:'Xero', ref:'Xero Ref' };
-  const refOf = (s) => s.sageRef === '—' ? '—' : (platform === 'sage' ? s.sageRef : 'XR-' + (10000 + Number(s.sageRef.slice(5))));
-  const synced = SAGE.filter(s=>s.status==='Synced').length;
-  // VAT (Period): VAT on the invoices issued in the picked period.
-  const range = MG.pickerRange(period);
-  const totalVAT = SAGE.filter(s=>s.issuedOn>=range.from && s.issuedOn<=range.to).reduce((s,i)=>s+i.vat,0);
-  const totalNet = SAGE.reduce((s,i)=>s+i.net,0);
-  return (
-    <>
-      <PageHeader title="Accounting Sync" sub={'Invoices synchronised with ' + P.name}
-        actions={<>
-          <span className="seg" role="group" aria-label="Accounting platform">
-            <button className={platform==='sage'?'active':''} onClick={()=>setPlatform('sage')}>Sage Accounting</button>
-            <button className={platform==='xero'?'active':''} onClick={()=>setPlatform('xero')}>Xero</button>
-          </span>
-          <span style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:12,color:'var(--slate-600)',padding:'6px 12px',background:'var(--emerald-light)',borderRadius:8}}>
-            <span style={{width:7,height:7,borderRadius:'50%',background:'var(--emerald)'}}/>{P.short} connected
-          </span>
-          <button className="btn btn-secondary"><Icon name="refresh" size={14}/> Sync now</button>
-        </>}/>
-      <div className="kpi-grid" style={{gridTemplateColumns:'repeat(4,1fr)', marginBottom:16}}>
-        <div className="kpi"><div className="kpi-icon" style={{background:'var(--emerald-light)',color:'var(--emerald)'}}><Icon name="check" size={16}/></div><div className="kpi-label">Synced</div><div className="kpi-value">{synced} / {SAGE.length}</div></div>
-        <div className="kpi"><div className="kpi-icon" style={{background:'var(--amber-light)',color:'var(--amber)'}}><Icon name="clock" size={16}/></div><div className="kpi-label">Pending</div><div className="kpi-value">{SAGE.filter(s=>s.status==='Pending').length}</div></div>
-        <div className="kpi"><div className="kpi-icon" style={{background:'var(--red-light)',color:'var(--red)'}}><Icon name="alert-triangle" size={16}/></div><div className="kpi-label">Errors</div><div className="kpi-value">{SAGE.filter(s=>s.status==='Error').length}</div></div>
-        <div className="kpi"><div className="kpi-icon" style={{background:'var(--sky-light)',color:'var(--sky)'}}><Icon name="receipt" size={16}/></div><div className="kpi-label">VAT (Period)</div><div className="kpi-value">{MG.formatMoney(totalVAT, { compact: true })}</div></div>
-      </div>
-      <FilterToolbar chips={[{label:'Status',value:'All'}]} onChipRemove={()=>{}} extra={<DateRangePicker value={period} onChange={setPeriod}/>}/>
-      <div className="table-wrap">
-        <table className="data responsive-table">
-          <thead><tr><th>{P.ref}</th><th>Linked Invoice</th><th>Customer</th><th>Date</th><th style={{textAlign:'right'}}>Net</th><th style={{textAlign:'right'}}>VAT</th><th style={{textAlign:'right'}}>Total</th><th>Last Sync</th><th>Status</th></tr></thead>
-          <tbody>
-            {SAGE.map((s,i)=>(
-              <tr key={i}>
-                <td data-label={P.ref} className="cell-mono" style={{color: s.sageRef==='—'?'var(--slate-400)':'var(--slate-700)'}}>{refOf(s)}</td>
-                <td data-label="Invoice" className="cell-mono link">{s.linked}</td>
-                <td data-label="Customer" className="full" style={{fontWeight:500}}>{s.cust}</td>
-                <td data-label="Date" style={{color:'var(--slate-600)', fontSize:12}}>{s.date}</td>
-                <td data-label="Net" className="cell-num">{MG.formatMoney(s.net, { cents: true })}</td>
-                <td data-label="VAT" className="cell-num" style={{color:'var(--slate-600)'}}>{MG.formatMoney(s.vat, { cents: true })}</td>
-                <td data-label="Total" className="cell-num" style={{fontWeight:600}}>{MG.formatMoney(s.total, { cents: true })}</td>
-                <td data-label="Sync" style={{color:'var(--slate-500)', fontSize:11.5}} title={s.error || undefined}>{s.synced}</td>
-                <td data-label="Status">
-                  <Badge variant={s.status==='Synced'?'emerald':s.status==='Pending'?'amber':'red'}>{s.status}</Badge>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>
-  );
-};
-
-Object.assign(window, { CustomerContacts, Warranties, NewEnquiry, ClosedEnquiries, Invoices, SageInvoices });
+Object.assign(window, { CustomerContacts, Warranties, NewEnquiry, Invoices });

@@ -2,15 +2,23 @@
 // From the dataset (data/views.js).
 const CUSTOMERS = MG.customerRows();
 
+// Customers, Contacts and Warranties are tabs of one page.
+const CustomerTabs = ({ active, onNavigate }) => (
+  <ModuleTabs active={active} onNavigate={onNavigate} tabs={[
+    { id: 'customers', label: 'Customers', route: 'customers', ct: MG.customerRows().length },
+    { id: 'contacts', label: 'Contacts', route: 'customers/contacts', ct: MG.contactRows().length },
+    { id: 'warranties', label: 'Warranties', route: 'customers/warranties', ct: MG.warrantyRows().length }
+  ]}/>
+);
+
 const Customers = ({ onNavigate }) => {
   const [search, setSearch] = React.useState('');
   const [chips, setChips] = React.useState([{ label: 'Type', value: 'Credit' }, { label: 'Status', value: 'Active' }]);
   const [selected, setSelected] = React.useState(new Set());
-  const [page, setPage] = React.useState(1);
   const filtered = CUSTOMERS.filter(c =>
     !search || (c.name + c.code + c.contact).toLowerCase().includes(search.toLowerCase())
   );
-  const pageRows = MG.pageOf(filtered, page);
+  const [pageRows, pager] = usePaged(filtered);
   const toggle = (code) => {
     const n = new Set(selected); n.has(code) ? n.delete(code) : n.add(code); setSelected(n);
   };
@@ -29,8 +37,9 @@ const Customers = ({ onNavigate }) => {
           <button className="btn btn-primary"><Icon name="plus" size={14}/> New Customer</button>
         </>}
       />
+      <CustomerTabs active="customers" onNavigate={onNavigate}/>
       <FilterToolbar
-        search={search} setSearch={(v) => { setSearch(v); setPage(1); }}
+        search={search} setSearch={setSearch}
         chips={chips}
         onChipRemove={(i) => setChips(chips.filter((_,idx)=>idx!==i))}
         onAddFilter={() => setChips([...chips, { label: 'Area', value: 'Gauteng' }])}
@@ -75,7 +84,7 @@ const Customers = ({ onNavigate }) => {
             </tbody>
           </table>
         </div>
-        <Pager total={filtered.length} page={page} onPage={setPage}/>
+        {pager}
       </div>
       {selected.size > 0 && (
         <div className={`bulk-bar open`}>
@@ -89,4 +98,4 @@ const Customers = ({ onNavigate }) => {
   );
 };
 
-window.Customers = Customers;
+Object.assign(window, { Customers, CustomerTabs });

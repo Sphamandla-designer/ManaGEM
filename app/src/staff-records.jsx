@@ -12,6 +12,7 @@ const STAFF_FILES = MG.staffFileRows();
 // Project pay rates (rands), from the dataset.
 const PROJECT_RATES = MG.projectRateRows();
 
+// Staff lookup lists, shown on Settings › Master data (settings.jsx).
 const STAFF_MASTER = {
   "Organisation": [
     { id:'dept',  label:'Departments',        items:['Sales','Operations','Factory','Admin','Workshop'] }
@@ -30,14 +31,13 @@ const STAFF_MASTER = {
 
 const StaffRecords = ({ tab = 'members', onNavigate }) => {
   const [search, setSearch] = React.useState('');
-  const [activeMaster, setActiveMaster] = React.useState('dept');
 
   const subTabs = [
     { id:'members',  label:'Staff Members', route:'settings/team',         ct: STAFF_MEMBERS.length },
     { id:'files',    label:'Staff Files',   route:'settings/team/files',   ct: STAFF_FILES.length },
     { id:'rates',    label:'Project Rates', route:'settings/team/rates',   ct: PROJECT_RATES.length },
-    { id:'inactive', label:'Inactive / Deleted', route:'settings/team/inactive', ct: STAFF_DELETED.length },
-    { id:'master',   label:'Master Data',   route:'settings/master-data',  ct: null }
+    { id:'inactive', label:'Inactive / Deleted', route:'settings/team/inactive', ct: STAFF_DELETED.length }
+    // Staff master data moved to Settings › Master data.
   ];
 
   const titles = {
@@ -63,8 +63,15 @@ const StaffRecords = ({ tab = 'members', onNavigate }) => {
     master:   null
   };
 
-  let activeMasterCat = null;
-  Object.values(STAFF_MASTER).forEach(arr => arr.forEach(c => { if (c.id === activeMaster) activeMasterCat = c; }));
+
+  // Paging (25 a page) over the list the current tab shows.
+  const PAGED_LISTS = {
+    'members': () => STAFF_MEMBERS.filter(s=>!search||(s.id+s.name+s.jobTitle+s.dept+s.phone).toLowerCase().includes(search.toLowerCase())),
+    'files': () => STAFF_FILES.filter(f=>!search||(f.id+f.employee+f.type+f.name).toLowerCase().includes(search.toLowerCase())),
+    'rates': () => PROJECT_RATES.filter(r=>!search||(r.id+r.role+r.type).toLowerCase().includes(search.toLowerCase())),
+    'inactive': () => STAFF_DELETED.filter(s=>!search||(s.id+s.name+s.role+s.reason).toLowerCase().includes(search.toLowerCase())),
+  };
+  const [pageRows, pager] = usePaged(PAGED_LISTS[tab] ? PAGED_LISTS[tab]() : [], tab + '|' + (typeof search === 'string' ? search : ''));
 
   return (
     <>
@@ -89,7 +96,7 @@ const StaffRecords = ({ tab = 'members', onNavigate }) => {
             <th style={{width:40}}></th>
           </tr></thead>
           <tbody>
-            {STAFF_MEMBERS.filter(s=>!search||(s.id+s.name+s.jobTitle+s.dept+s.phone).toLowerCase().includes(search.toLowerCase())).map(s=>(
+            {pageRows.map(s=>(
               <tr key={s.id} style={{cursor:'pointer'}} onClick={()=>onNavigate&&onNavigate('staff-edit')}>
                 <td data-label="ID" className="cell-mono link" style={{fontWeight:600}}>{s.id}</td>
                 <td data-label="Department"><Badge variant={s.dept==='Sales'?'sky':s.dept==='Operations'?'emerald':s.dept==='Factory'?'purple':'slate'}>{s.dept}</Badge></td>
@@ -111,7 +118,7 @@ const StaffRecords = ({ tab = 'members', onNavigate }) => {
               </tr>
             ))}
           </tbody>
-        </table></div></div>
+        </table></div>{pager}</div>
       )}
 
       {/* FILES */}
@@ -122,7 +129,7 @@ const StaffRecords = ({ tab = 'members', onNavigate }) => {
             <th style={{textAlign:'right'}}>Size</th><th>Uploaded</th><th style={{width:40}}></th>
           </tr></thead>
           <tbody>
-            {STAFF_FILES.filter(f=>!search||(f.id+f.employee+f.type+f.name).toLowerCase().includes(search.toLowerCase())).map(f=>(
+            {pageRows.map(f=>(
               <tr key={f.id}>
                 <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{f.id}</td>
                 <td data-label="Employee" className="full">
@@ -150,7 +157,7 @@ const StaffRecords = ({ tab = 'members', onNavigate }) => {
               </tr>
             ))}
           </tbody>
-        </table></div></div>
+        </table></div>{pager}</div>
       )}
 
       {/* RATES */}
@@ -165,7 +172,7 @@ const StaffRecords = ({ tab = 'members', onNavigate }) => {
             <th>Effective</th><th style={{width:40}}></th>
           </tr></thead>
           <tbody>
-            {PROJECT_RATES.filter(r=>!search||(r.id+r.role+r.type).toLowerCase().includes(search.toLowerCase())).map(r=>(
+            {pageRows.map(r=>(
               <tr key={r.id}>
                 <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{r.id}</td>
                 <td data-label="Role" className="cell-bold full">{r.role}</td>
@@ -186,7 +193,7 @@ const StaffRecords = ({ tab = 'members', onNavigate }) => {
               </tr>
             ))}
           </tbody>
-        </table></div></div>
+        </table></div>{pager}</div>
       )}
 
       {/* INACTIVE / DELETED */}
@@ -197,7 +204,7 @@ const StaffRecords = ({ tab = 'members', onNavigate }) => {
             <th>Joined</th><th>Exit Date</th><th>Reason</th><th>Status</th><th style={{width:40}}></th>
           </tr></thead>
           <tbody>
-            {STAFF_DELETED.filter(s=>!search||(s.id+s.name+s.role+s.reason).toLowerCase().includes(search.toLowerCase())).map(s=>(
+            {pageRows.map(s=>(
               <tr key={s.id} className="muted">
                 <td data-label="ID" className="cell-mono" style={{fontWeight:600}}>{s.id}</td>
                 <td data-label="Name" className="full">
@@ -220,55 +227,9 @@ const StaffRecords = ({ tab = 'members', onNavigate }) => {
               </tr>
             ))}
           </tbody>
-        </table></div></div>
+        </table></div>{pager}</div>
       )}
 
-      {/* MASTER DATA */}
-      {tab === 'master' && (
-        <div className="md-grid" style={{display:'grid', gridTemplateColumns:'280px 1fr', gap:16, alignItems:'flex-start'}}>
-          <div className="card" style={{padding:'8px 0'}}>
-            {Object.entries(STAFF_MASTER).map(([group, cats]) => (
-              <div key={group} style={{marginBottom:6}}>
-                <div style={{padding:'10px 14px 4px', fontSize:10, fontWeight:600, textTransform:'uppercase', letterSpacing:'0.06em', color:'var(--slate-500)'}}>{group}</div>
-                {cats.map(c => (
-                  <button key={c.id} onClick={()=>setActiveMaster(c.id)} style={{
-                    display:'flex', alignItems:'center', justifyContent:'space-between',
-                    width:'100%', textAlign:'left', padding:'9px 14px',
-                    borderLeft: activeMaster === c.id ? '3px solid var(--sky)' : '3px solid transparent',
-                    background: activeMaster === c.id ? 'var(--sky-50)' : 'transparent',
-                    fontSize:13, fontWeight: activeMaster === c.id ? 600 : 400,
-                    color: activeMaster === c.id ? 'var(--text)' : 'var(--slate-700)'
-                  }}>
-                    <span>{c.label}</span>
-                    <span style={{fontSize:11, padding:'0 7px', background:'var(--slate-100)', borderRadius:999, color:'var(--slate-600)'}}>{c.items.length}</span>
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
-          <div className="card">
-            <div className="card-hd">
-              <h3>{activeMasterCat?.label}</h3>
-              <button className="btn btn-primary btn-sm"><Icon name="plus" size={12}/> Add New</button>
-            </div>
-            <table className="data">
-              <thead><tr><th style={{width:48}}>#</th><th>Description</th><th style={{width:140, textAlign:'right'}}>Actions</th></tr></thead>
-              <tbody>
-                {activeMasterCat?.items.map((it,i)=>(
-                  <tr key={i}>
-                    <td style={{color:'var(--slate-500)', fontFamily:'var(--mono)', fontSize:12}}>{String(i+1).padStart(2,'0')}</td>
-                    <td>{it}</td>
-                    <td style={{textAlign:'right'}}>
-                      <button className="row-actions-btn" style={{opacity:1}}><Icon name="pencil" size={13}/></button>
-                      <button className="row-actions-btn" style={{opacity:1, color:'var(--red)'}}><Icon name="trash" size={13}/></button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
       <style>{`@media(max-width:900px){ .md-grid{ grid-template-columns: 1fr !important; } }`}</style>
     </>
   );

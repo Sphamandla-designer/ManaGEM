@@ -170,3 +170,31 @@ test('11. quarterly and annual targets are exactly the sum of their stored month
     assert.ok(months.every((m) => m.rep === r.rep && m.status !== 'Draft'), r.id);
   }
 });
+
+test('12. My tasks counts match the underlying records', () => {
+  const T = Object.fromEntries(V.myTasks().map((g) => [g.key, g.rows]));
+  const weekAgo = '2026-04-29', soon = '2026-05-13';
+  const live = db.jobs.filter((j) => db.enquiryBySeq.get(j.seq).receivedAt.slice(0, 10) <= TODAY);
+  // Enquiries: open, latest timeline event older than 7 days.
+  const followUp = live.filter((j) => ['enquiry', 'inspection', 'quote'].includes(jobStage(db, j, TODAY)) && V.jobTimeline(db, j)[0].at.slice(0, 10) < weekAgo);
+  assert.deepEqual(T['follow-up'].map((r) => r.ref).sort(), followUp.map((j) => jobRef(db, j)).sort());
+  // Quotes: sent and valid until today … today + 7.
+  const expiring = V.quoteRows().filter((q) => q.status === 'Sent' && q.expiresOn >= TODAY && q.expiresOn <= soon);
+  assert.equal(T.expiring.length, expiring.length);
+  // Inspections in draft.
+  assert.equal(T.inspections.length, db.inspections.filter((i) => i.status === 'Draft' && i.scheduledOn <= TODAY).length);
+  // Completed, not signed off.
+  assert.deepEqual(T['sign-off'].map((r) => r.ref), live.filter((j) => j.completion && j.completion.on <= TODAY && !j.completion.customerSignOff).map((j) => jobRef(db, j)));
+  // Ready to invoice = completed stage (no final invoice yet).
+  assert.deepEqual(T['to-invoice'].map((r) => r.ref).sort(), live.filter((j) => jobStage(db, j, TODAY) === 'completed').map((j) => jobRef(db, j)).sort());
+  // Overdue invoices: the same set Debtors and Invoices count as overdue.
+  const overdueNos = V.debtorRows().filter((d) => d.aging !== 'Current').map((d) => d.invoice).sort();
+  assert.deepEqual(T.overdue.map((r) => r.ref).sort(), overdueNos);
+  assert.equal(T.overdue.length, V.invoiceRows().filter((r) => r.status === 'Overdue').length);
+  // Sync errors: the same count the Invoices banner shows.
+  assert.equal(T['sync-errors'].length, V.syncIssueCounts().errors);
+  // The bell's total is the sum of the groups.
+  assert.equal(V.taskCount(), Object.values(T).reduce((s, r) => s + r.length, 0));
+  // Every row points at a route that exists.
+  for (const rows of Object.values(T)) for (const r of rows) assert.ok(r.route, r.ref);
+});

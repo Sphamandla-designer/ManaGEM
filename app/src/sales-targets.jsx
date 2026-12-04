@@ -9,11 +9,11 @@ const fmtZAR = (n) => MG.formatMoney(n * 100); // the app's one money format (da
 const SalesTargets = ({ onNavigate }) => {
   const [search, setSearch] = React.useState('');
   const [period, setPeriod] = React.useState({ kind: 'preset', preset: 'year' });
-  const [page, setPage] = React.useState(1);
 
   const filtered = TARGETS.filter(t =>
     !search || (t.id + t.rep + t.month + t.year).toLowerCase().includes(search.toLowerCase())
   );
+  const [pageRows, pager] = usePaged(filtered);
 
   // Totals count each month once (the quarterly and annual rows are sums of the same months).
   const totalSalesTarget = MONTHLY.filter(t=>t.status!=='Draft').reduce((s,t)=>s+t.salesTarget,0);
@@ -43,7 +43,7 @@ const SalesTargets = ({ onNavigate }) => {
       </div>
 
       <FilterToolbar
-        search={search} setSearch={(v) => { setSearch(v); setPage(1); }}
+        search={search} setSearch={setSearch}
         chips={[{label:'Type',value:'All'},{label:'Sales Rep',value:'All'},{label:'Status',value:'All'}]}
         onChipRemove={()=>{}}
         extra={<DateRangePicker value={period} onChange={setPeriod}/>}/>
@@ -66,7 +66,7 @@ const SalesTargets = ({ onNavigate }) => {
               </tr>
             </thead>
             <tbody>
-              {MG.pageOf(filtered, page).map(t=>{
+              {pageRows.map(t=>{
                 const progress = Math.min(100, Math.round((t.actualSales / t.salesTarget) * 100));
                 const barColor = progress >= 100 ? 'var(--emerald)' : progress >= 70 ? 'var(--sky)' : progress >= 40 ? 'var(--amber)' : 'var(--red)';
                 return (
@@ -112,7 +112,7 @@ const SalesTargets = ({ onNavigate }) => {
             </tbody>
           </table>
         </div>
-        <Pager total={filtered.length} page={page} onPage={setPage}/>
+        {pager}
       </div>
     </>
   );

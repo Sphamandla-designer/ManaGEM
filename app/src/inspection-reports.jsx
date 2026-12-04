@@ -5,10 +5,10 @@ const INSPECTIONS = MG.inspectionRows();
 const InspectionReports = ({ onNavigate }) => {
   const [search, setSearch] = React.useState('');
   const [period, setPeriod] = React.useState({ kind: 'preset', preset: 'month' });
-  const [page, setPage] = React.useState(1);
   const filtered = INSPECTIONS.filter(r =>
     !search || (r.ref + r.desc + r.inspector + r.customer).toLowerCase().includes(search.toLowerCase())
   );
+  const [pageRows, pager] = usePaged(filtered);
   const statusBadge = (s) => {
     const map = { 'Submitted':'sky', 'Draft':'amber', 'Approved':'emerald', 'Rejected':'red' };
     return <Badge variant={map[s] || 'slate'}>{s}</Badge>;
@@ -24,7 +24,7 @@ const InspectionReports = ({ onNavigate }) => {
         </>}/>
 
       <FilterToolbar
-        search={search} setSearch={(v) => { setSearch(v); setPage(1); }}
+        search={search} setSearch={setSearch}
         chips={[{label:'Status',value:'All'},{label:'Inspector',value:'All'},{label:'Customer',value:'All'}]}
         onChipRemove={()=>{}}
         extra={<DateRangePicker value={period} onChange={setPeriod}/>}/>
@@ -45,7 +45,7 @@ const InspectionReports = ({ onNavigate }) => {
               </tr>
             </thead>
             <tbody>
-              {MG.pageOf(filtered, page).map(r=>(
+              {pageRows.map(r=>(
                 <tr key={r.ref} style={{cursor:'pointer'}} onClick={() => onNavigate && onNavigate('inspection-view')}>
                   <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{r.ref}</td>
                   <td data-label="Description" className="full" style={{fontWeight:500}}>
@@ -76,7 +76,7 @@ const InspectionReports = ({ onNavigate }) => {
             </tbody>
           </table>
         </div>
-        <Pager total={filtered.length} page={page} onPage={setPage}/>
+        {pager}
       </div>
     </>
   );

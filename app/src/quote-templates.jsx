@@ -48,6 +48,17 @@ const QuoteTemplatesHost = ({ tab = 'templates', onNavigate }) => {
     ? <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('logo-new')}><Icon name="plus" size={14}/> Upload Logo</button>
     : <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('template-new')}><Icon name="plus" size={14}/> New Template</button>;
 
+  // Paging (25 a page) over the list the current tab shows.
+  const PAGED_LISTS = {
+    'templates': () => QT_TEMPLATES.filter(t => !search || (t.id+t.description+t.layout+t.logo).toLowerCase().includes(search.toLowerCase())),
+    'items': () => QT_ITEMS.filter(i => {
+                  if (!search) return true;
+                  const tplName = QT_TEMPLATES.find(t=>t.id===i.template)?.description || '';
+                  return (i.id+i.product+i.description+tplName).toLowerCase().includes(search.toLowerCase());
+                }),
+  };
+  const [pageRows, pager] = usePaged(PAGED_LISTS[tab] ? PAGED_LISTS[tab]() : [], tab + '|' + (typeof search === 'string' ? search : ''));
+
   return (
     <>
       <PageHeader title={title} sub={sub}
@@ -74,7 +85,7 @@ const QuoteTemplatesHost = ({ tab = 'templates', onNavigate }) => {
                 <th>Reference</th><th>Description</th><th>Ts &amp; Cs</th><th>Layout</th><th>Logo</th><th style={{width:40}}></th>
               </tr></thead>
               <tbody>
-                {QT_TEMPLATES.filter(t => !search || (t.id+t.description+t.layout+t.logo).toLowerCase().includes(search.toLowerCase())).map(t=>(
+                {pageRows.map(t=>(
                   <tr key={t.id} style={{cursor:'pointer'}} onClick={()=>onNavigate&&onNavigate('template-edit')}>
                     <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{t.id}</td>
                     <td data-label="Description" className="full" style={{fontWeight:500}}>{t.description}</td>
@@ -94,7 +105,7 @@ const QuoteTemplatesHost = ({ tab = 'templates', onNavigate }) => {
                 ))}
               </tbody>
             </table>
-          </div>
+          </div>{pager}
         </div>
       )}
 
@@ -111,11 +122,7 @@ const QuoteTemplatesHost = ({ tab = 'templates', onNavigate }) => {
                 <th style={{width:40}}></th>
               </tr></thead>
               <tbody>
-                {QT_ITEMS.filter(i => {
-                  if (!search) return true;
-                  const tplName = QT_TEMPLATES.find(t=>t.id===i.template)?.description || '';
-                  return (i.id+i.product+i.description+tplName).toLowerCase().includes(search.toLowerCase());
-                }).map(i=>{
+                {pageRows.map(i=>{
                   const tplName = QT_TEMPLATES.find(t=>t.id===i.template)?.description || i.template;
                   return (
                     <tr key={i.id} style={{cursor:'pointer'}} onClick={()=>onNavigate&&onNavigate('item-edit')}>
@@ -146,7 +153,7 @@ const QuoteTemplatesHost = ({ tab = 'templates', onNavigate }) => {
                 })}
               </tbody>
             </table>
-          </div>
+          </div>{pager}
         </div>
       )}
 

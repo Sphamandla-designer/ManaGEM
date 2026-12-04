@@ -40,24 +40,31 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
   const [search, setSearch] = React.useState('');
   const [period, setPeriod] = React.useState({ kind:'preset', preset:'month' });
 
+  // Tabs are views only. Recording stock (receive, transfer, dispatch, sell, returns, stock
+  // take) is in the "Adjust stock" menu; each opens the log for that action.
   const subTabs = [
-    { id:'dashboard',   label:'Dashboard',         route:'inventory',            ct: null },
-    { id:'suppliers',   label:'Suppliers',         route:'inventory/suppliers',  ct: SUPPLIERS.length },
-    { id:'pos',         label:'Purchase Orders',   route:'inventory/purchase-orders',        ct: PURCHASE_ORDERS.length },
-    { id:'warehouses',  label:'Stores / Warehouses', route:'inventory/stores', ct: WAREHOUSES.length },
-    { id:'bays',        label:'Store Bays',        route:'inventory/stores',       ct: STORE_BAYS.length },
-    { id:'movements',   label:'Stock Movements',   route:'inventory/movements',  ct: STOCK_MOVEMENTS.length },
-    { id:'receive',     label:'Receive',           route:'inventory/receive',    ct: RECEIVES.length },
-    { id:'transfer',    label:'Transfer',          route:'inventory/transfer',   ct: TRANSFERS.length },
-    { id:'dispatch',    label:'Dispatch',          route:'inventory/dispatch',   ct: STOCK_DISPATCHES.length },
-    { id:'sell',        label:'Sell',              route:'inventory/sell',       ct: SELLS.length },
-    { id:'returns',     label:'Returns',           route:'inventory/returns',    ct: RETURNS.length },
-    { id:'stocktake',   label:'Stock Take',        route:'inventory/stock-take',       ct: STOCK_TAKES.length }
+    { id:'dashboard',   label:'Overview',          route:'inventory',                  ct: null },
+    { id:'movements',   label:'Movements',         route:'inventory/movements',        ct: STOCK_MOVEMENTS.length },
+    { id:'pos',         label:'Purchase Orders',   route:'inventory/purchase-orders',  ct: PURCHASE_ORDERS.length },
+    { id:'suppliers',   label:'Suppliers',         route:'inventory/suppliers',        ct: SUPPLIERS.length },
+    { id:'stores',      label:'Stores',            route:'inventory/stores',           ct: WAREHOUSES.length }
   ];
+  const ADJUST = [
+    { id:'receive',   label:'Receive',    icon:'download',     route:'inventory/receive' },
+    { id:'transfer',  label:'Transfer',   icon:'refresh',      route:'inventory/transfer' },
+    { id:'dispatch',  label:'Dispatch',   icon:'truck',        route:'inventory/dispatch' },
+    { id:'sell',      label:'Sell',       icon:'receipt',      route:'inventory/sell' },
+    { id:'returns',   label:'Returns',    icon:'arrow-left',   route:'inventory/returns' },
+    { id:'stocktake', label:'Stock take', icon:'check-circle', route:'inventory/stock-take' }
+  ];
+  const isAction = ADJUST.some(x => x.id === tab);
+  const adjustMenu = (
+    <AdjustStockMenu items={ADJUST} onNavigate={onNavigate}/>
+  );
 
   const titles = {
-    dashboard:'Stock Control',
-    suppliers:'Suppliers', pos:'Purchase Orders', warehouses:'Stores & Warehouses',
+    dashboard:'Inventory',
+    suppliers:'Suppliers', pos:'Purchase Orders', stores:'Stores & Warehouses', warehouses:'Stores & Warehouses',
     bays:'Store Bays', movements:'Stock Movements', receive:'Stock Receive',
     transfer:'Stock Transfer', dispatch:'Stock Dispatch', sell:'Counter Sales',
     returns:'Stock Returns', stocktake:'Stock Take'
@@ -67,6 +74,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
     suppliers:'Vendor accounts and supplier balances',
     pos:'Outstanding and completed purchase orders',
     warehouses:'Physical and rolling stock locations',
+    stores:'Physical and rolling stock locations, and the bays in each',
     bays:'Bay-level layout within each store',
     movements:'Every stock change across the business',
     receive:'Goods receiving against purchase orders',
@@ -78,12 +86,13 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
   };
 
   const primary = {
-    dashboard:  null,
+    dashboard:  adjustMenu,
+    stores:     <><button className="btn btn-secondary" onClick={()=>onNavigate&&onNavigate('bay-new')}><Icon name="plus" size={14}/> New Bay</button><button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('warehouse-new')}><Icon name="plus" size={14}/> New Store</button></>,
     suppliers:  <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('supplier-new')}><Icon name="plus" size={14}/> New Supplier</button>,
     pos:        <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('po-new')}><Icon name="plus" size={14}/> New PO</button>,
     warehouses: <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('warehouse-new')}><Icon name="plus" size={14}/> New Store</button>,
     bays:       <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('bay-new')}><Icon name="plus" size={14}/> New Bay</button>,
-    movements:  null,
+    movements:  adjustMenu,
     receive:    <button className="btn btn-primary"><Icon name="download" size={14}/> Receive Goods</button>,
     transfer:   <button className="btn btn-primary"><Icon name="truck" size={14}/> New Transfer</button>,
     dispatch:   <button className="btn btn-primary"><Icon name="truck" size={14}/> Dispatch Stock</button>,
@@ -92,11 +101,31 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
     stocktake:  <button className="btn btn-primary"><Icon name="check-circle" size={14}/> Start Stock Take</button>
   };
 
+  // Paging (25 a page) over the list the current tab shows.
+  const PAGED_LISTS = {
+    'suppliers': () => SUPPLIERS,
+    'pos': () => PURCHASE_ORDERS,
+    'movements': () => STOCK_MOVEMENTS,
+    'receive': () => RECEIVES,
+    'transfer': () => TRANSFERS,
+    'dispatch': () => STOCK_DISPATCHES,
+    'sell': () => SELLS,
+    'returns': () => RETURNS,
+    'stocktake': () => STOCK_TAKES,
+    'stores': () => STORE_BAYS,
+  };
+  const [pageRows, pager] = usePaged(PAGED_LISTS[tab] ? PAGED_LISTS[tab]() : [], tab + '|' + (typeof search === 'string' ? search : ''));
+  const [storeRows, storePager] = usePaged(WAREHOUSES, tab);
+
   return (
     <>
       <PageHeader title={titles[tab]} sub={subs[tab]} actions={primary[tab]}/>
 
-      <ModuleTabs tabs={subTabs} active={tab} onNavigate={onNavigate}/>
+      {isAction ? (
+        <div style={{display:'flex', alignItems:'center', gap:14, marginBottom:16}}>
+          <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('inventory/movements')}><Icon name="arrow-left" size={14}/> Back to Inventory</button>
+        </div>
+      ) : <ModuleTabs tabs={subTabs} active={tab} onNavigate={onNavigate}/>}
 
       {/* DASHBOARD */}
       {tab === 'dashboard' && (
@@ -205,7 +234,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
             <th>Code</th><th>Name</th><th>Contact</th><th>Email</th><th>Phone</th><th>Terms</th>
             <th style={{textAlign:'right'}}>Balance</th><th>Status</th><th style={{width:40}}></th>
           </tr></thead>
-          <tbody>{SUPPLIERS.map(s=>(
+          <tbody>{pageRows.map(s=>(
             <tr key={s.code}>
               <td data-label="Code" className="cell-mono link" style={{fontWeight:600}}>{s.code}</td>
               <td data-label="Name" className="cell-bold full">{s.name}</td>
@@ -222,7 +251,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               ]}/></td>
             </tr>
           ))}</tbody>
-        </table></div></div>
+        </table></div>{pager}</div>
       )}
 
       {/* PURCHASE ORDERS */}
@@ -233,7 +262,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
             <th style={{textAlign:'right'}}>Items</th><th style={{textAlign:'right'}}>Total</th>
             <th>Status</th><th style={{width:40}}></th>
           </tr></thead>
-          <tbody>{PURCHASE_ORDERS.map(p=>(
+          <tbody>{pageRows.map(p=>(
             <tr key={p.po}>
               <td data-label="PO" className="cell-mono link" style={{fontWeight:600}}>{p.po}</td>
               <td data-label="Date" style={{color:'var(--slate-600)', fontSize:12}}>{p.date}</td>
@@ -250,17 +279,17 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               ]}/></td>
             </tr>
           ))}</tbody>
-        </table></div></div>
+        </table></div>{pager}</div>
       )}
 
       {/* WAREHOUSES */}
-      {tab === 'warehouses' && (
-        <div className="table-wrap"><div className="table-scroll"><table className="data responsive-table">
+      {tab === 'stores' && (
+        <div className="table-wrap" style={{marginBottom:16}}><div className="table-scroll"><table className="data responsive-table">
           <thead><tr>
             <th>Code</th><th>Name</th><th>Type</th><th>Address</th><th>Manager</th>
             <th style={{textAlign:'right'}}>Bays</th><th>Capacity</th><th style={{width:40}}></th>
           </tr></thead>
-          <tbody>{WAREHOUSES.map(w=>(
+          <tbody>{storeRows.map(w=>(
             <tr key={w.code}>
               <td data-label="Code" className="cell-mono link" style={{fontWeight:600}}>{w.code}</td>
               <td data-label="Name" className="cell-bold full">{w.name}</td>
@@ -283,17 +312,19 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               ]}/></td>
             </tr>
           ))}</tbody>
-        </table></div></div>
+        </table></div>{storePager}</div>
       )}
 
       {/* STORE BAYS */}
-      {tab === 'bays' && (
+      {tab === 'stores' && (
+        <>
+        <h3 style={{margin:'4px 0 10px', fontSize:14, color:'var(--slate-700)'}}>Store Bays <span style={{fontSize:11, padding:'1px 7px', marginLeft:4, background:'var(--slate-100)', borderRadius:999, color:'var(--slate-600)', fontWeight:500}}>{STORE_BAYS.length}</span></h3>
         <div className="table-wrap"><div className="table-scroll"><table className="data responsive-table">
           <thead><tr>
             <th>Bay</th><th>Store</th><th>Category</th>
             <th style={{textAlign:'right'}}>Items</th><th>Capacity</th><th style={{width:40}}></th>
           </tr></thead>
-          <tbody>{STORE_BAYS.map((b,i)=>(
+          <tbody>{pageRows.map((b,i)=>(
             <tr key={i}>
               <td data-label="Bay" className="cell-mono" style={{fontWeight:600}}>{b.bay}</td>
               <td data-label="Store" className="cell-bold full">{b.store}</td>
@@ -313,7 +344,8 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               ]}/></td>
             </tr>
           ))}</tbody>
-        </table></div></div>
+        </table></div>{pager}</div>
+        </>
       )}
 
       {/* MOVEMENTS */}
@@ -323,7 +355,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
             <th>Date</th><th>Ref</th><th>Type</th><th>Item</th>
             <th style={{textAlign:'right'}}>Qty</th><th>Store</th><th>Staff</th><th style={{width:40}}></th>
           </tr></thead>
-          <tbody>{STOCK_MOVEMENTS.map((m,i)=>(
+          <tbody>{pageRows.map((m,i)=>(
             <tr key={i}>
               <td data-label="Date" style={{color:'var(--slate-600)', fontSize:12, whiteSpace:'nowrap'}}>{m.date}</td>
               <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{m.ref}</td>
@@ -337,7 +369,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               <td className="actions"><RowMenu items={[{icon:'eye', label:'View'},{icon:'download', label:'Download'}]}/></td>
             </tr>
           ))}</tbody>
-        </table></div></div>
+        </table></div>{pager}</div>
       )}
 
       {/* RECEIVE */}
@@ -347,7 +379,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
             <th>Date</th><th>Ref</th><th>PO No</th><th>Supplier</th>
             <th style={{textAlign:'right'}}>Items</th><th>Store</th><th>Status</th><th style={{width:40}}></th>
           </tr></thead>
-          <tbody>{RECEIVES.map(r=>(
+          <tbody>{pageRows.map(r=>(
             <tr key={r.ref}>
               <td data-label="Date" style={{color:'var(--slate-600)', fontSize:12, whiteSpace:'nowrap'}}>{r.date}</td>
               <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{r.ref}</td>
@@ -359,7 +391,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               <td className="actions"><RowMenu items={[{icon:'eye',label:'View'},{icon:'download',label:'GRN PDF'}]}/></td>
             </tr>
           ))}</tbody>
-        </table></div></div>
+        </table></div>{pager}</div>
       )}
 
       {/* TRANSFER */}
@@ -369,7 +401,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
             <th>Date</th><th>Ref</th><th>From</th><th>To</th>
             <th style={{textAlign:'right'}}>Items</th><th>Staff</th><th>Status</th><th style={{width:40}}></th>
           </tr></thead>
-          <tbody>{TRANSFERS.map(t=>(
+          <tbody>{pageRows.map(t=>(
             <tr key={t.ref}>
               <td data-label="Date" style={{color:'var(--slate-600)', fontSize:12, whiteSpace:'nowrap'}}>{t.date}</td>
               <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{t.ref}</td>
@@ -381,7 +413,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               <td className="actions"><RowMenu items={[{icon:'eye',label:'View'},{icon:'check',label:'Mark Complete'}]}/></td>
             </tr>
           ))}</tbody>
-        </table></div></div>
+        </table></div>{pager}</div>
       )}
 
       {/* DISPATCH */}
@@ -390,7 +422,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
           <thead><tr>
             <th>Date</th><th>Ref</th><th>Description</th><th>Store</th><th>Project</th><th>Staff</th><th style={{width:40}}></th>
           </tr></thead>
-          <tbody>{STOCK_DISPATCHES.map(d=>(
+          <tbody>{pageRows.map(d=>(
             <tr key={d.ref}>
               <td data-label="Date" style={{color:'var(--slate-600)', fontSize:12, whiteSpace:'nowrap'}}>{d.date}</td>
               <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{d.ref}</td>
@@ -401,7 +433,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               <td className="actions"><RowMenu items={[{icon:'eye',label:'PDF receipt'},{icon:'download',label:'Download'},{icon:'refresh',label:'Return Stock'}]}/></td>
             </tr>
           ))}</tbody>
-        </table></div></div>
+        </table></div>{pager}</div>
       )}
 
       {/* SELL */}
@@ -412,7 +444,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
             <th style={{textAlign:'right'}}>Items</th><th style={{textAlign:'right'}}>Total</th>
             <th>Store</th><th>Staff</th><th style={{width:40}}></th>
           </tr></thead>
-          <tbody>{SELLS.map(s=>(
+          <tbody>{pageRows.map(s=>(
             <tr key={s.ref}>
               <td data-label="Date" style={{color:'var(--slate-600)', fontSize:12, whiteSpace:'nowrap'}}>{s.date}</td>
               <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{s.ref}</td>
@@ -424,7 +456,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               <td className="actions"><RowMenu items={[{icon:'eye',label:'View'},{icon:'download',label:'Receipt PDF'},{icon:'refresh',label:'Refund'}]}/></td>
             </tr>
           ))}</tbody>
-        </table></div></div>
+        </table></div>{pager}</div>
       )}
 
       {/* RETURNS */}
@@ -433,7 +465,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
           <thead><tr>
             <th>Date</th><th>Ref</th><th>Source</th><th>Item</th><th>Reason</th><th>Store</th><th>Staff</th><th style={{width:40}}></th>
           </tr></thead>
-          <tbody>{RETURNS.map(r=>(
+          <tbody>{pageRows.map(r=>(
             <tr key={r.ref}>
               <td data-label="Date" style={{color:'var(--slate-600)', fontSize:12, whiteSpace:'nowrap'}}>{r.date}</td>
               <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{r.ref}</td>
@@ -445,7 +477,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               <td className="actions"><RowMenu items={[{icon:'eye',label:'View'},{icon:'pencil',label:'Edit'}]}/></td>
             </tr>
           ))}</tbody>
-        </table></div></div>
+        </table></div>{pager}</div>
       )}
 
       {/* STOCK TAKE */}
@@ -456,7 +488,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
             <th style={{textAlign:'right'}}>Items</th><th style={{textAlign:'right'}}>Variance</th>
             <th>Status</th><th>Staff</th><th style={{width:40}}></th>
           </tr></thead>
-          <tbody>{STOCK_TAKES.map(st=>(
+          <tbody>{pageRows.map(st=>(
             <tr key={st.ref}>
               <td data-label="Date" style={{color:'var(--slate-600)', fontSize:12, whiteSpace:'nowrap'}}>{st.date}</td>
               <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{st.ref}</td>
@@ -470,13 +502,34 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               <td className="actions"><RowMenu items={[{icon:'eye',label:'View'},{icon:'pencil',label:'Edit'},{icon:'download',label:'PDF'}]}/></td>
             </tr>
           ))}</tbody>
-        </table></div></div>
+        </table></div>{pager}</div>
       )}
     </>
   );
 };
 
 // ===== FORMS =====
+// "Adjust stock": the actions that change stock, in one button menu.
+const AdjustStockMenu = ({ items, onNavigate }) => {
+  const [open, setOpen] = React.useState(false);
+  const ref = React.useRef();
+  React.useEffect(() => {
+    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, []);
+  return (
+    <span ref={ref} style={{ position:'relative', display:'inline-flex' }}>
+      <button className="btn btn-primary" aria-expanded={open} onClick={()=>setOpen(!open)}><Icon name="boxes" size={14}/> Adjust stock <Icon name="chevron-down" size={12}/></button>
+      {open && (
+        <div className="menu-pop" style={{ right:0, top:'calc(100% + 6px)' }}>
+          {items.map(it => <button key={it.id} className="menu-item" onClick={()=>{ setOpen(false); onNavigate && onNavigate(it.route); }}><Icon name={it.icon} size={14}/> {it.label}</button>)}
+        </div>
+      )}
+    </span>
+  );
+};
+
 const SupplierForm = ({ mode='new', onNavigate }) => {
   const isEdit = mode==='edit';
   return (

@@ -47,6 +47,14 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
     : a === '61-90 days' ? 'red'
     : 'red';
 
+  // Paging (25 a page) over the list the current tab shows.
+  const PAGED_LISTS = {
+    'debtors': () => DEBTORS.filter(d => !search || (d.enquiry+d.invoice+d.customer+d.rep).toLowerCase().includes(search.toLowerCase())),
+    'receipts': () => RECEIPTS.filter(r => !search || (r.customer+r.bank+r.doc+r.ref).toLowerCase().includes(search.toLowerCase())),
+    'statements': () => STATEMENTS.filter(s => !search || (s.customer+s.period).toLowerCase().includes(search.toLowerCase())),
+  };
+  const [pageRows, pager] = usePaged(PAGED_LISTS[tab] ? PAGED_LISTS[tab]() : [], tab + '|' + (typeof search === 'string' ? search : ''));
+
   return (
     <>
       <PageHeader title={title} sub={sub}
@@ -87,7 +95,7 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
                 <th style={{width:40}}></th>
               </tr></thead>
               <tbody>
-                {DEBTORS.filter(d => !search || (d.enquiry+d.invoice+d.customer+d.rep).toLowerCase().includes(search.toLowerCase())).map((d,i) => (
+                {pageRows.map((d,i) => (
                   <tr key={i}>
                     <td data-label="Enquiry" className="cell-mono link">{d.enquiry}</td>
                     <td data-label="Invoice" className="cell-mono link" style={{fontWeight:600}}>{d.invoice}</td>
@@ -121,7 +129,7 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
                 ))}
               </tbody>
             </table>
-          </div>
+          </div>{pager}
         </div>
       )}
 
@@ -136,7 +144,7 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
                 <th style={{width:40}}></th>
               </tr></thead>
               <tbody>
-                {RECEIPTS.filter(r => !search || (r.customer+r.bank+r.doc+r.ref).toLowerCase().includes(search.toLowerCase())).map((r,i) => (
+                {pageRows.map((r,i) => (
                   <tr key={i}>
                     <td data-label="Customer" className="full" style={{fontWeight:600}}>{r.customer}</td>
                     <td data-label="Bank" style={{color:'var(--slate-700)', fontSize:12.5}}>{r.bank}</td>
@@ -160,7 +168,7 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
                 ))}
               </tbody>
             </table>
-          </div>
+          </div>{pager}
         </div>
       )}
 
@@ -179,7 +187,7 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
                 <th style={{width:40}}></th>
               </tr></thead>
               <tbody>
-                {STATEMENTS.filter(s => !search || (s.customer+s.period).toLowerCase().includes(search.toLowerCase())).map((s,i) => (
+                {pageRows.map((s,i) => (
                   <tr key={i}>
                     <td data-label="Customer" className="full" style={{fontWeight:600}}>{s.customer}</td>
                     <td data-label="Period"><Badge variant="sky">{s.period}</Badge></td>
@@ -209,7 +217,7 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
                 ))}
               </tbody>
             </table>
-          </div>
+          </div>{pager}
         </div>
       )}
     </>

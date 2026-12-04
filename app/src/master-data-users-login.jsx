@@ -25,63 +25,7 @@ const MASTER_CATEGORIES = {
   ]
 };
 
-const MasterData = () => {
-  const [active, setActive] = React.useState('cust');
-  let activeCat = null;
-  Object.values(MASTER_CATEGORIES).forEach(arr => arr.forEach(c => { if (c.id === active) activeCat = c; }));
-
-  return (
-    <>
-      <PageHeader title="Master Data" sub="System reference tables and lookup values"/>
-      <div className="md-grid" style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: 16, alignItems: 'flex-start' }}>
-        <div className="card" style={{ padding: '8px 0' }}>
-          {Object.entries(MASTER_CATEGORIES).map(([group, cats]) => (
-            <div key={group} style={{ marginBottom: 6 }}>
-              <div style={{ padding: '8px 14px 4px', fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--slate-500)' }}>{group}</div>
-              {cats.map(c => (
-                <button key={c.id}
-                  onClick={() => setActive(c.id)}
-                  style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                    width: '100%', textAlign: 'left',
-                    padding: '8px 14px',
-                    borderLeft: active === c.id ? '3px solid var(--sky)' : '3px solid transparent',
-                    background: active === c.id ? 'var(--sky-50)' : 'transparent',
-                    fontSize: 13, fontWeight: active === c.id ? 600 : 400,
-                    color: active === c.id ? 'var(--text)' : 'var(--slate-700)'
-                  }}>
-                  <span>{c.label}</span>
-                  <span style={{ fontSize: 11, padding: '0 6px', background: 'var(--slate-100)', borderRadius: 999, color: 'var(--slate-600)' }}>{c.items.length}</span>
-                </button>
-              ))}
-            </div>
-          ))}
-        </div>
-        <div className="card">
-          <div className="card-hd">
-            <h3>{activeCat?.label}</h3>
-            <button className="btn btn-primary btn-sm"><Icon name="plus" size={12}/> Add New</button>
-          </div>
-          <table className="data">
-            <thead><tr><th>Description</th><th style={{width:120, textAlign:'right'}}>Actions</th></tr></thead>
-            <tbody>
-              {activeCat?.items.map((it, i) => (
-                <tr key={i}>
-                  <td>{it.d}</td>
-                  <td style={{textAlign:'right'}}>
-                    <button className="row-actions-btn" style={{opacity:1}}><Icon name="pencil" size={13}/></button>
-                    <button className="row-actions-btn" style={{opacity:1, color:'var(--red)'}}><Icon name="trash" size={13}/></button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <style>{`@media(max-width:900px){ .md-grid{ grid-template-columns:1fr !important; } }`}</style>
-    </>
-  );
-};
+// The Master Data page itself is in settings.jsx (one page for every lookup list).
 
 // ===== USERS =====
 // User accounts, from the dataset (data/views.js).
@@ -89,6 +33,7 @@ const USERS = MG.userRows();
 
 const Users = () => {
   const [drawer, setDrawer] = React.useState(null);
+  const [pageRows, pager] = usePaged(USERS);
   const roleVar = { Admin:'purple', Manager:'sky', 'Sales Rep':'emerald', Viewer:'slate' };
   return (
     <>
@@ -104,7 +49,7 @@ const Users = () => {
               <th>User</th><th>Email</th><th>Role</th><th>Last Login</th><th>Status</th><th style={{width:40}}></th>
             </tr></thead>
             <tbody>
-              {USERS.map(u => (
+              {pageRows.map(u => (
                 <tr key={u.username} className={!u.active?'muted':''}>
                   <td data-label="User" className="full">
                     <div className="av-row">
@@ -137,6 +82,7 @@ const Users = () => {
               ))}
             </tbody>
           </table>
+          {pager}
         </div>
       </div>
       <Drawer open={!!drawer} onClose={() => setDrawer(null)}
@@ -329,4 +275,4 @@ const Placeholder = ({ title, sub }) => (
   </>
 );
 
-Object.assign(window, { MasterData, Users, Login, Placeholder });
+Object.assign(window, { Users, Login, Placeholder });

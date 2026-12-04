@@ -82,6 +82,17 @@ const Products = ({ tab = 'list', onNavigate }) => {
         <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('product-new')}><Icon name="plus" size={14}/> New Product</button>
       </>;
 
+  // Paging (25 a page) over the list the current tab shows.
+  const PAGED_LISTS = {
+    'price-changes': () => PRICE_UPDATE.filter(p => !search || (p.code+p.desc+p.supplier).toLowerCase().includes(search.toLowerCase())),
+    'list': () => PRODUCTS.filter(p => !search || (p.code+p.desc+p.cat+p.supplier).toLowerCase().includes(search.toLowerCase())),
+    'variations': () => PRODUCT_VARIATIONS.filter(v => !search || (v.product+v.variant).toLowerCase().includes(search.toLowerCase())),
+    'components': () => PRODUCT_COMPONENTS.filter(c => !search || (c.code+c.parent+c.compName).toLowerCase().includes(search.toLowerCase())),
+    'kits': () => PRODUCT_KITS.filter(k => !search || (k.kit+k.product).toLowerCase().includes(search.toLowerCase())),
+    'sync': () => SAGE_SYNC.filter(s => !search || (s.code+s.desc+s.sageLink).toLowerCase().includes(search.toLowerCase())),
+  };
+  const [pageRows, pager] = usePaged(PAGED_LISTS[tab] ? PAGED_LISTS[tab]() : [], tab + '|' + (typeof search === 'string' ? search : ''));
+
   return (
     <>
       <PageHeader title={titles[tab]} sub={subs[tab]} actions={primaryAction}/>
@@ -117,7 +128,7 @@ const Products = ({ tab = 'list', onNavigate }) => {
                 <th style={{width:40}}></th>
               </tr></thead>
               <tbody>
-                {PRODUCTS.filter(p => !search || (p.code+p.desc+p.cat+p.supplier).toLowerCase().includes(search.toLowerCase())).map(p => (
+                {pageRows.map(p => (
                   <tr key={p.code}>
                     <td><Badge variant={p.type==='Service'?'purple':'slate'}>{p.type}</Badge></td>
                     <td className="cell-mono">{p.code}</td>
@@ -147,7 +158,7 @@ const Products = ({ tab = 'list', onNavigate }) => {
                 ))}
               </tbody>
             </table>
-          </div>
+          </div>{pager}
         </div>
       )}
 
@@ -159,7 +170,7 @@ const Products = ({ tab = 'list', onNavigate }) => {
               <th>Ref</th><th>Product</th><th>Variant</th><th style={{width:40}}></th>
             </tr></thead>
             <tbody>
-              {PRODUCT_VARIATIONS.filter(v => !search || (v.product+v.variant).toLowerCase().includes(search.toLowerCase())).map(v=>(
+              {pageRows.map(v=>(
                 <tr key={v.id}>
                   <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{v.id}</td>
                   <td data-label="Product" className="full" style={{fontWeight:500}}>{v.product}</td>
@@ -172,7 +183,7 @@ const Products = ({ tab = 'list', onNavigate }) => {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table>{pager}
         </div>
       )}
 
@@ -189,7 +200,7 @@ const Products = ({ tab = 'list', onNavigate }) => {
                 <th style={{width:40}}></th>
               </tr></thead>
               <tbody>
-                {PRODUCT_COMPONENTS.filter(c => !search || (c.code+c.parent+c.compName).toLowerCase().includes(search.toLowerCase())).map(c=>(
+                {pageRows.map(c=>(
                   <tr key={c.code}>
                     <td className="cell-mono link" style={{fontWeight:600}}>{c.code}</td>
                     <td style={{fontWeight:500, minWidth:200}}>{c.parent}</td>
@@ -209,7 +220,7 @@ const Products = ({ tab = 'list', onNavigate }) => {
                 ))}
               </tbody>
             </table>
-          </div>
+          </div>{pager}
         </div>
       )}
 
@@ -221,7 +232,7 @@ const Products = ({ tab = 'list', onNavigate }) => {
               <th>Ref</th><th>Kit</th><th>Product</th><th style={{width:40}}></th>
             </tr></thead>
             <tbody>
-              {PRODUCT_KITS.filter(k => !search || (k.kit+k.product).toLowerCase().includes(search.toLowerCase())).map(k=>(
+              {pageRows.map(k=>(
                 <tr key={k.id}>
                   <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{k.id}</td>
                   <td data-label="Kit" className="full" style={{fontWeight:600}}>{k.kit}</td>
@@ -234,7 +245,7 @@ const Products = ({ tab = 'list', onNavigate }) => {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table>{pager}
         </div>
       )}
 
@@ -258,7 +269,7 @@ const Products = ({ tab = 'list', onNavigate }) => {
                   <th style={{textAlign:'right'}}>GP%</th>
                 </tr></thead>
                 <tbody>
-                  {PRICE_UPDATE.filter(p => !search || (p.code+p.desc+p.supplier).toLowerCase().includes(search.toLowerCase())).map(p=>{
+                  {pageRows.map(p=>{
                     const v = edits[p.code] !== undefined ? edits[p.code] : p.priceEx;
                     const isEdited = edits[p.code] !== undefined;
                     return (
@@ -279,7 +290,7 @@ const Products = ({ tab = 'list', onNavigate }) => {
                     );
                   })}
                 </tbody>
-              </table>
+              </table>{pager}
             </div>
           </div>
           {Object.keys(edits).length > 0 && (
@@ -314,7 +325,7 @@ const Products = ({ tab = 'list', onNavigate }) => {
                   <th style={{width:40}}></th>
                 </tr></thead>
                 <tbody>
-                  {SAGE_SYNC.filter(s => !search || (s.code+s.desc+s.sageLink).toLowerCase().includes(search.toLowerCase())).map(s=>(
+                  {pageRows.map(s=>(
                     <tr key={s.code}>
                       <td className="cell-mono">{s.code}</td>
                       <td style={{minWidth:200, fontWeight:500}}>{s.desc}</td>
@@ -334,7 +345,7 @@ const Products = ({ tab = 'list', onNavigate }) => {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div>{pager}
           </div>
         </>
       )}
