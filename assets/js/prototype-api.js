@@ -13,7 +13,7 @@
 
   /* The demo account matches the prototype's default user. */
   var DEMO = { username: 'demo', password: 'demo1234', name: 'Liam Botha', email: 'liam@managem.co.za',
-    company: 'ManaGEM', role: 'Sales Manager', demo: true };
+    company: 'ManaGEM', role: 'Managing Director', demo: true };
 
   function read(key, fallback) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
   function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ } }

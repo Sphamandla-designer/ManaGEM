@@ -37,7 +37,7 @@ const tickC = (v) => v ? <Icon name="check" size={14} style={{color:'var(--emera
 
 const StockControl = ({ tab = 'dashboard', onNavigate }) => {
   const SD = MG.stockDashboard();
-  const [search, setSearch] = React.useState('');
+  const [search, setSearch] = useSticky('search', '');
   const [period, setPeriod] = React.useState({ kind:'preset', preset:'month' });
 
   // Tabs are views only. Recording stock (receive, transfer, dispatch, sell, returns, stock
@@ -59,7 +59,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
   ];
   const isAction = ADJUST.some(x => x.id === tab);
   const adjustMenu = (
-    <AdjustStockMenu items={ADJUST} onNavigate={onNavigate}/>
+    (mgCanAct('stock.adjust') && <AdjustStockMenu items={ADJUST} onNavigate={onNavigate}/>)
   );
 
   const titles = {
@@ -115,7 +115,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
     'stores': () => STORE_BAYS,
   };
   const [pageRows, pager] = usePaged(PAGED_LISTS[tab] ? PAGED_LISTS[tab]() : [], tab + '|' + (typeof search === 'string' ? search : ''));
-  const [storeRows, storePager] = usePaged(WAREHOUSES, tab);
+  const [storeRows, storePager] = usePaged(WAREHOUSES, tab, 'stores-pager');
 
   return (
     <>
@@ -275,7 +275,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
                 {icon:'eye', label:'View'},
                 {hidden: !mgCanRoute('po-edit'), icon:'pencil', label:'Edit', onClick:()=>onNavigate&&onNavigate('po-edit')},
                 {icon:'download', label:'Download PDF'},
-                {divider:true},{icon:'trash', label:'Cancel', danger:true}
+                {divider:true},{hidden: !mgCanAct('stock.approve'), icon:'trash', label:'Cancel', danger:true}
               ]}/></td>
             </tr>
           ))}</tbody>
@@ -410,7 +410,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               <td data-label="Items" className="cell-num">{t.items}</td>
               <td data-label="Staff" style={{fontSize:12.5}}><div className="av-row"><Avatar name={t.staff} size={22}/><span>{t.staff}</span></div></td>
               <td data-label="Status"><Badge variant={t.status==='Completed'?'emerald':'amber'}>{t.status}</Badge></td>
-              <td className="actions"><RowMenu items={[{icon:'eye',label:'View'},{icon:'check',label:'Mark Complete'}]}/></td>
+              <td className="actions"><RowMenu items={[{icon:'eye',label:'View'},{hidden: !mgCanAct('stock.approve'), icon:'check',label:'Mark Complete'}]}/></td>
             </tr>
           ))}</tbody>
         </table></div>{pager}</div>
@@ -430,7 +430,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               <td data-label="Store"><Badge variant="slate">{d.store}</Badge></td>
               <td data-label="Project" className="cell-mono link" style={{fontSize:12}}>{d.project}</td>
               <td data-label="Staff" style={{fontSize:12.5}}><div className="av-row"><Avatar name={d.staff} size={22}/><span>{d.staff}</span></div></td>
-              <td className="actions"><RowMenu items={[{icon:'eye',label:'PDF receipt'},{icon:'download',label:'Download'},{icon:'refresh',label:'Return Stock'}]}/></td>
+              <td className="actions"><RowMenu items={[{icon:'eye',label:'PDF receipt'},{icon:'download',label:'Download'},{hidden: !mgCanAct('stock.adjust'), icon:'refresh',label:'Return Stock'}]}/></td>
             </tr>
           ))}</tbody>
         </table></div>{pager}</div>
@@ -453,7 +453,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               <td data-label="Total" className="cell-num" style={{fontWeight:600}}>{fmtR(s.total)}</td>
               <td data-label="Store" style={{color:'var(--slate-700)'}}>{s.store}</td>
               <td data-label="Staff" style={{fontSize:12.5}}><div className="av-row"><Avatar name={s.staff} size={22}/><span>{s.staff}</span></div></td>
-              <td className="actions"><RowMenu items={[{icon:'eye',label:'View'},{icon:'download',label:'Receipt PDF'},{icon:'refresh',label:'Refund'}]}/></td>
+              <td className="actions"><RowMenu items={[{icon:'eye',label:'View'},{icon:'download',label:'Receipt PDF'},{hidden: !mgCanAct('stock.approve'), icon:'refresh',label:'Refund'}]}/></td>
             </tr>
           ))}</tbody>
         </table></div>{pager}</div>

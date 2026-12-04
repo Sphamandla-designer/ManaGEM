@@ -1,10 +1,14 @@
 // ===== QUOTES (Sell › Quotes) =====
 // One row per quote, from the dataset (data/views.js quoteRows). Each row shows the version
 // that counts; clicking it opens the job's enquiry detail, where the quote lives.
-const QUOTE_ROWS = MG.quoteRows();
+let ALL_QUOTE_ROWS = MG.quoteRows();
 
 const Quotes = ({ tab = 'open', onNavigate }) => {
-  const [search, setSearch] = React.useState('');
+  const [search, setSearch] = useSticky('search', '');
+  // Sales reps start on their own quotes ("Mine"); they can switch to All.
+  const [mine, setMine] = useMine();
+  const MINE = mine && mgSells() ? mgMineSeqs() : null;
+  const QUOTE_ROWS = MINE ? ALL_QUOTE_ROWS.filter(r => MINE.has(r.seq)) : ALL_QUOTE_ROWS;
   const tabs = [
     { id: 'open', label: 'Open', route: 'quotes' },
     { id: 'accepted', label: 'Accepted', route: 'quotes/accepted' },
@@ -36,7 +40,8 @@ const Quotes = ({ tab = 'open', onNavigate }) => {
         </div>
       )}
       <FilterToolbar search={search} setSearch={setSearch}
-        chips={[{ label: 'Sales Rep', value: 'All' }, { label: 'Customer', value: 'All' }]} onChipRemove={() => {}}/>
+        chips={[{ label: 'Sales Rep', value: MINE ? `${mgMe().name} (mine)` : 'All' }, { label: 'Customer', value: 'All' }]}
+        onChipRemove={(i) => { if (i === 0) setMine(false); }} extra={<MineToggle mine={!!MINE} setMine={setMine}/>}/>
       <div className="table-wrap">
         <div className="table-scroll">
           <table className="data responsive-table">
@@ -64,7 +69,7 @@ const Quotes = ({ tab = 'open', onNavigate }) => {
                     <RowMenu items={[
                       { icon: 'eye', label: 'Open Job', onClick: () => openJob(r.seq) },
                       { icon: 'file-text', label: 'Generate Quote PDF' },
-                      { icon: 'send', label: 'Send to Customer' }
+                      { hidden: !mgCanAct('quote.send'), icon: 'send', label: 'Send to Customer' }
                     ]}/>
                   </td>
                 </tr>

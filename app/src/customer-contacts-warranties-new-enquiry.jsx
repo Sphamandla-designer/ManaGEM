@@ -4,7 +4,8 @@
 const CONTACTS = MG.contactRows();
 
 const CustomerContacts = ({ q, onNavigate }) => {
-  const [search, setSearch] = React.useState(q || '');
+  const [search, setSearch] = useSticky('search', '');  // ?q= (from a link) wins below
+  React.useEffect(() => { if (q) setSearch(q); }, [q]);
   const filtered = CONTACTS.filter(c => !search || (c.name+c.co+c.email).toLowerCase().includes(search.toLowerCase()));
   const [pageRows, pager] = usePaged(filtered);
   return (
@@ -36,7 +37,7 @@ const CustomerContacts = ({ q, onNavigate }) => {
                 <td data-label="Phone" className="cell-mono" style={{fontSize:12, color:'var(--slate-700)'}}>{c.phone}</td>
                 <td data-label="Last" style={{color:'var(--slate-500)', fontSize:12}}>{c.last}</td>
                 <td className="actions"><RowMenu items={[
-                  {icon:'mail', label:'Send Email'}, {icon:'phone', label:'Log Call'},
+                  {hidden: !mgCanAct('customer.contact'), icon:'mail', label:'Send Email'}, {hidden: !mgCanAct('customer.contact'), icon:'phone', label:'Log Call'},
                   {icon:'pencil', label:'Edit'}, {divider:true}, {icon:'trash', label:'Delete', danger:true}
                 ]}/></td>
               </tr>
@@ -95,7 +96,7 @@ const Warranties = ({ onNavigate }) => {
                   <td data-label="Maintenance"><Badge variant={maintColor[w.maintStatus]}>{w.maint}</Badge></td>
                   <td className="actions"><RowMenu items={[
                     {icon:'eye',label:'View Certificate'},{icon:'download',label:'Download PDF'},
-                    {icon:'calendar',label:'Schedule Maintenance'},{icon:'alert-triangle',label:'Log Claim'},
+                    {hidden: !mgCanAct('warranty.maintenance'), icon:'calendar',label:'Schedule Maintenance'},{hidden: !mgCanAct('warranty.claim'), icon:'alert-triangle',label:'Log Claim'},
                     {divider:true},{icon:'pencil',label:'Edit'},{icon:'trash',label:'Delete',danger:true}
                   ]}/></td>
                 </tr>
@@ -226,7 +227,8 @@ const SYNC_BADGE = { Synced: 'emerald', Pending: 'amber', Error: 'red' };
 // (My tasks links here with the invoice number).
 const Invoices = ({ filter = null, q = '', onNavigate }) => {
   const [period, setPeriod] = React.useState({ kind: 'preset', preset: 'year' });
-  const [search, setSearch] = React.useState(q || '');
+  const [search, setSearch] = useSticky('search', '');  // ?q= (from a link) wins below
+  React.useEffect(() => { if (q) setSearch(q); }, [q]);
   React.useEffect(() => { setSearch(q || ''); }, [q]);
   const issues = MG.syncIssueCounts();
   const isIssue = (i) => SYNC.get(i.ref) && SYNC.get(i.ref).status !== 'Synced';
@@ -278,9 +280,9 @@ const Invoices = ({ filter = null, q = '', onNavigate }) => {
                   {SYNC.get(i.ref) ? <Badge variant={SYNC_BADGE[SYNC.get(i.ref).status]}>{SYNC.get(i.ref).status}</Badge> : <span style={{color:'var(--slate-300)'}}>—</span>}
                 </td>
                 <td className="actions"><RowMenu items={[
-                  {icon:'eye',label:'View'},{icon:'download',label:'Download PDF'},{icon:'send',label:'Send to Customer'},
-                  {divider:true},{icon:'check',label:'Record Payment'},{icon:'pencil',label:'Edit'},
-                  {divider:true},{icon:'trash',label:'Void',danger:true}
+                  {icon:'eye',label:'View'},{icon:'download',label:'Download PDF'},{hidden: !mgCanAct('invoice.send'), icon:'send',label:'Send to Customer'},
+                  {divider:true},{hidden: !mgCanAct('receipt.record'), icon:'check',label:'Record Payment'},{icon:'pencil',label:'Edit'},
+                  {divider:true},{hidden: !mgCanAct('invoice.void'), icon:'trash',label:'Void',danger:true}
                 ]}/></td>
               </tr>
             ))}

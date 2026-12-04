@@ -11,7 +11,7 @@ const RECEIPTS = MG.receiptRows();
 const DEBT_FORMAT = (cents) => MG.formatMoney(cents);
 
 const Debtors = ({ tab = 'debtors', onNavigate }) => {
-  const [search, setSearch] = React.useState('');
+  const [search, setSearch] = useSticky('search', '');
   const [period, setPeriod] = React.useState({ kind: 'preset', preset: 'month' });
 
   // Same outstanding and overdue figures as the Invoices screen.
@@ -119,10 +119,10 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
                       <RowMenu items={[
                         { icon:'eye',    label:'View Account' },
                         { hidden: !mgCanRoute('debtor-new'), icon:'mail',   label:'Log Interaction', onClick: () => onNavigate && onNavigate('debtor-new') },
-                        { icon:'file-text', label:'Send Statement' },
-                        { icon:'send',   label:'Send Reminder' },
+                        { hidden: !mgCanAct('debt.remind'), icon:'file-text', label:'Send Statement' },
+                        { hidden: !mgCanAct('debt.remind'), icon:'send',   label:'Send Reminder' },
                         { divider:true },
-                        { icon:'trash',  label:'Write Off', danger:true }
+                        { hidden: !mgCanAct('debt.writeOff'), icon:'trash',  label:'Write Off', danger:true }
                       ]}/>
                     </td>
                   </tr>
@@ -158,7 +158,7 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
                       <RowMenu items={[
                         { icon:'eye',    label:'View Receipt' },
                         { hidden: !mgCanRoute('receipt-edit'), icon:'pencil', label:'Edit', onClick: () => onNavigate && onNavigate('receipt-edit') },
-                        { icon:'check',  label:'Allocate to Invoice' },
+                        { hidden: !mgCanAct('receipt.record'), icon:'check',  label:'Allocate to Invoice' },
                         { icon:'download', label:'Download PDF' },
                         { divider:true },
                         { icon:'trash',  label:'Delete', danger:true }
@@ -208,7 +208,7 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
                       <RowMenu items={[
                         { icon:'eye',    label:'Preview Statement' },
                         { icon:'download', label:'Download PDF' },
-                        { icon:'send',   label:'Re-send' },
+                        { hidden: !mgCanAct('debt.remind'), icon:'send',   label:'Re-send' },
                         { divider:true },
                         { hidden: !mgCanRoute('statement-edit'), icon:'pencil', label:'Edit Settings', onClick: () => onNavigate && onNavigate('statement-edit') }
                       ]}/>

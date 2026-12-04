@@ -46,7 +46,7 @@ const M = {
   'factory-builds':      [ALL,  'v',      '',       'v',       'v',    'vcea'],
   schedule:              [ALL,  'v',      'v',      'vcea',    '',     'v'],
   inspections:           [ALL,  'v',      'v',      'vcea',    '',     ''],
-  products:              [ALL,  'v',      'v',      'v',       've',   'vce'],
+  products:              [ALL,  'v',      'v',      'v',       'v',    'vce'],
   inventory:             [ALL,  '',       '',       'vce',     'v',    'vcea'],
   invoices:              [ALL,  'v',      '',       '',        'vcea', ''],
   debtors:               [ALL,  'v',      '',       '',        'vcea', ''],
@@ -66,6 +66,46 @@ export const MATRIX = Object.fromEntries(ROLE_IDS.map((role, ri) => [role, Objec
   const s = (M[m.id] || [])[ri] || '';
   return [m.id, Object.fromEntries(ACTIONS.map((a) => [a, s.includes(LETTER[a])]))];
 }))]));
+
+// Named actions: the buttons that change something, each tied to one cell of the matrix.
+// Buttons and menu items check these (mgCanAct in the screens), so the matrix is the one source.
+export const ACTION_RULES = {
+  'enquiry.markWon':      ['enquiries', 'approve'],   // only managers win an enquiry
+  'enquiry.markLost':     ['enquiries', 'edit'],      // reps may mark one lost (reason required)
+  'enquiry.note':         ['enquiries', 'edit'],
+  'enquiry.inspection':   ['inspections', 'create'],
+  'quote.create':         ['quotes', 'create'],
+  'quote.send':           ['quotes', 'edit'],
+  'quote.newVersion':     ['quotes', 'edit'],
+  'quote.markAccepted':   ['quotes', 'approve'],
+  'inspection.submit':    ['inspections', 'edit'],
+  'inspection.approve':   ['inspections', 'approve'],
+  'job.book':             ['schedule', 'create'],
+  'job.progress':         ['site-jobs', 'edit'],
+  'job.dispatch':         ['inventory', 'edit'],
+  'job.complete':         ['site-jobs', 'edit'],
+  'job.signOff':          ['site-jobs', 'approve'],
+  'build.approve':        ['factory-builds', 'approve'],
+  'build.edit':           ['factory-builds', 'edit'],
+  'invoice.create':       ['invoices', 'create'],
+  'invoice.send':         ['invoices', 'edit'],
+  'invoice.void':         ['invoices', 'approve'],
+  'receipt.record':       ['debtors', 'create'],
+  'debt.remind':          ['debtors', 'edit'],
+  'debt.writeOff':        ['debtors', 'approve'],
+  'warranty.issue':       ['site-jobs', 'approve'],
+  'warranty.claim':       ['enquiries', 'create'],
+  'warranty.maintenance': ['schedule', 'create'],
+  'customer.contact':     ['customers', 'edit'],
+  'sync.accounting':      ['settings/integrations', 'edit'],  // Sync now, re-sync, import from Sage
+  'sync.products':        ['products', 'edit'],
+  'price.change':         ['products', 'edit'],                // Price Changes inputs and Adjust Prices
+  'stock.adjust':         ['inventory', 'edit'],
+  'stock.approve':        ['inventory', 'approve'],            // complete a stock take, refund a sale
+  'target.approve':       ['targets', 'approve'],
+  'job.reassign':         ['schedule', 'edit'],
+};
+export const canAct = (role, name) => { const r = ACTION_RULES[name]; if (!r) throw new Error('unknown action ' + name); return can(role, ...r); };
 
 /** Field-level: who sees unit cost, labour cost, GP% and margin. */
 export const SEES_COST = { owner: true, 'sales-manager': true, 'sales-rep': false, operations: true, finance: true, factory: true };
@@ -94,11 +134,10 @@ export const settingsFor = (role) => SETTINGS.items.filter((i) => can(role, i.id
 export const homeFor = (role) => (can(role, 'dashboard') ? 'dashboard' : sidebarFor(role)[0].items[0].id);
 
 // ---------- users → roles ----------
-// By job title (Sales Manager, Sales Rep, Foreman, Bookkeeper, Factory Lead); the account
-// holder (the user with Admin access) is the Owner.
-const BY_TITLE = { 'Sales Manager': 'sales-manager', 'Sales Rep': 'sales-rep', Foreman: 'operations', Bookkeeper: 'finance', 'Factory Lead': 'factory' };
+// By job title: the Managing Director is the Owner; Sales Manager, Sales Rep, Foreman,
+// Bookkeeper and Factory Lead map to their roles.
+const BY_TITLE = { 'Managing Director': 'owner', 'Sales Manager': 'sales-manager', 'Sales Rep': 'sales-rep', Foreman: 'operations', Bookkeeper: 'finance', 'Factory Lead': 'factory' };
 export const roleOfUser = (db, user) => {
-  if (user.access === 'Admin') return 'owner';
   const staff = db.staffById.get(user.staffId);
   return BY_TITLE[staff && staff.jobTitle] || null;
 };

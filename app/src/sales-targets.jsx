@@ -7,7 +7,7 @@ const MONTHLY = TARGETS.filter(t => !t.derived);
 const fmtZAR = (n) => MG.formatMoney(n * 100); // the app's one money format (data/money.js)
 
 const SalesTargets = ({ onNavigate }) => {
-  const [search, setSearch] = React.useState('');
+  const [search, setSearch] = useSticky('search', '');
   const [period, setPeriod] = React.useState({ kind: 'preset', preset: 'year' });
 
   const filtered = TARGETS.filter(t =>

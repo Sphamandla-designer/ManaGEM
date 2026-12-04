@@ -45,7 +45,7 @@ export const contacts = [
 ];
 
 export const staff = [
-  {"id":"EMP-001","companyId":"CO-01","name":"Liam Botha","role":"sales-manager","jobTitle":"Sales Manager","dept":"Sales","employment":"Permanent","joinedOn":"2020-01-12","leftOn":null,"exitReason":null,"phone":"+27 82 555 0017","email":"liam@managem.co.za"},
+  {"id":"EMP-001","companyId":"CO-01","name":"Liam Botha","role":"director","jobTitle":"Managing Director","dept":"Admin","employment":"Permanent","joinedOn":"2020-01-12","leftOn":null,"exitReason":null,"phone":"+27 82 555 0017","email":"liam@managem.co.za"},
   {"id":"EMP-002","companyId":"CO-01","name":"Kagiso Dube","role":"sales-manager","jobTitle":"Sales Manager","dept":"Sales","employment":"Permanent","joinedOn":"2021-04-04","leftOn":null,"exitReason":null,"phone":"+27 83 555 0023","email":"kagiso@managem.co.za"},
   {"id":"EMP-003","companyId":"CO-01","name":"Zanele Ndlovu","role":"sales-rep","jobTitle":"Sales Rep","dept":"Sales","employment":"Permanent","joinedOn":"2022-09-18","leftOn":null,"exitReason":null,"phone":"+27 71 555 0015","email":"zanele@managem.co.za"},
   {"id":"EMP-004","companyId":"CO-01","name":"Johan Venter","role":"sales-rep","jobTitle":"Sales Rep","dept":"Sales","employment":"Fixed-term","joinedOn":"2023-02-02","leftOn":null,"exitReason":null,"phone":"+27 84 555 0025","email":"johan@managem.co.za"},
@@ -79,16 +79,16 @@ export const projectRates = [
 ];
 
 export const users = [
-  {"id":"U-01","staffId":"EMP-001","username":"lbotha","access":"Admin","permissions":{"inspect":true},"lastLoginAt":"2026-05-06T09:14","active":true},
-  {"id":"U-02","staffId":"EMP-002","username":"kdube","access":"Manager","permissions":{"inspect":true},"lastLoginAt":"2026-05-06T08:45","active":true},
-  {"id":"U-03","staffId":"EMP-003","username":"zndlovu","access":"Sales Rep","permissions":{"inspect":false},"lastLoginAt":"2026-05-06T07:12","active":true},
-  {"id":"U-04","staffId":"EMP-004","username":"jventer","access":"Sales Rep","permissions":{"inspect":false},"lastLoginAt":"2026-05-05T16:22","active":true},
-  {"id":"U-05","staffId":"EMP-005","username":"smthembu","access":"Viewer","permissions":{"inspect":true},"lastLoginAt":"2026-05-03T06:50","active":true},
-  {"id":"U-06","staffId":"EMP-006","username":"bzulu","access":"Viewer","permissions":{"inspect":true},"lastLoginAt":"2026-05-06T07:30","active":true},
-  {"id":"U-07","staffId":"EMP-007","username":"rcoetzee","access":"Viewer","permissions":{"inspect":true},"lastLoginAt":"2026-05-05T17:05","active":true},
-  {"id":"U-08","staffId":"EMP-008","username":"pgovender","access":"Finance","permissions":{"inspect":false},"lastLoginAt":"2026-05-06T08:02","active":true},
-  {"id":"U-09","staffId":"EMP-009","username":"gfourie","access":"Viewer","permissions":{"inspect":false},"lastLoginAt":"2026-04-15T10:40","active":true},
-  {"id":"U-10","staffId":"EMP-012","username":"cviljoen","access":"Sales Rep","permissions":{"inspect":false},"lastLoginAt":"2026-02-27T15:31","active":false}
+  {"id":"U-01","staffId":"EMP-001","username":"lbotha","permissions":{"inspect":true},"lastLoginAt":"2026-05-06T09:14","active":true},
+  {"id":"U-02","staffId":"EMP-002","username":"kdube","permissions":{"inspect":true},"lastLoginAt":"2026-05-06T08:45","active":true},
+  {"id":"U-03","staffId":"EMP-003","username":"zndlovu","permissions":{"inspect":false},"lastLoginAt":"2026-05-06T07:12","active":true},
+  {"id":"U-04","staffId":"EMP-004","username":"jventer","permissions":{"inspect":false},"lastLoginAt":"2026-05-05T16:22","active":true},
+  {"id":"U-05","staffId":"EMP-005","username":"smthembu","permissions":{"inspect":true},"lastLoginAt":"2026-05-03T06:50","active":true},
+  {"id":"U-06","staffId":"EMP-006","username":"bzulu","permissions":{"inspect":true},"lastLoginAt":"2026-05-06T07:30","active":true},
+  {"id":"U-07","staffId":"EMP-007","username":"rcoetzee","permissions":{"inspect":true},"lastLoginAt":"2026-05-05T17:05","active":true},
+  {"id":"U-08","staffId":"EMP-008","username":"pgovender","permissions":{"inspect":false},"lastLoginAt":"2026-05-06T08:02","active":true},
+  {"id":"U-09","staffId":"EMP-009","username":"gfourie","permissions":{"inspect":false},"lastLoginAt":"2026-04-15T10:40","active":true},
+  {"id":"U-10","staffId":"EMP-012","username":"cviljoen","permissions":{"inspect":false},"lastLoginAt":"2026-02-27T15:31","active":false}
 ];
 
 export const jobs = [

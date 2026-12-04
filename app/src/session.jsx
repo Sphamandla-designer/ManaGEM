@@ -1,14 +1,14 @@
 // ===== SESSION =====
 // Set by the site's log-in and sign-up pages (assets/js/prototype-api.js). Without a
 // session the prototype shows its default demo user, as before.
-const MG_DEFAULT_USER = { name: 'Liam Botha', role: 'Sales Manager', company: 'ManaGEM' };
+const MG_DEFAULT_USER = { name: 'Liam Botha', role: 'Managing Director', company: 'ManaGEM' };
 const mgSession = () => { try { return JSON.parse(localStorage.getItem('managem.session') || 'null'); } catch (e) { return null; } };
 const mgUser = () => Object.assign({}, MG_DEFAULT_USER, mgSession() || {});
 const mgInitials = (n) => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(s => s[0]).join('').toUpperCase() || 'MG';
 const mgGreeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
 // Inside the website, signing out returns to the site's log-in page; opened on its own, to the product's.
 const mgSignOut = () => {
-  try { localStorage.removeItem('managem.session'); } catch (e) {}
+  try { localStorage.removeItem('managem.session'); localStorage.removeItem('mg.viewAs'); } catch (e) {}  // View as ends with the session
   if (/\/reference\/product\/[^/]+$/.test(window.location.pathname)) window.location.href = '../../login.html';
   else { window.location.hash = 'login'; }
 };
@@ -34,9 +34,29 @@ const mgSetViewAs = (role) => {
 const mgCan = (module, action = 'view') => MGPERM.can(mgRole(), module, action);
 const mgSeesCost = () => MGPERM.seesCost(mgRole());
 const mgCanRoute = (route) => MGPERM.canRoute(mgRole(), route);
+const mgCanAct = (name) => MGPERM.canAct(mgRole(), name);
+// The person the screens act as: the signed-in user, or under View as the first active user
+// with that role (so "Mine" filters have someone to mean).
+const mgMe = () => {
+  const as = mgViewAs();
+  const users = MG.db.users.filter(u => u.active).map(u => ({ u, s: MG.db.staffById.get(u.staffId) }));
+  const hit = as ? users.find(x => MGPERM.roleOfUser(MG.db, x.u) === as) : users.find(x => x.s.name === mgUser().name);
+  return hit ? { staffId: hit.s.id, name: hit.s.name, jobTitle: hit.s.jobTitle } : { staffId: null, name: mgUser().name, jobTitle: mgUser().role };
+};
 // My tasks for the current role: only the groups whose work this role does.
 const mgTasks = () => MGPERM.taskGroupsFor(mgRole(), MG.myTasks());
-Object.assign(window, { mgRole, mgRealRole, mgViewAs, mgSetViewAs, mgCan, mgCanRoute, mgSeesCost, mgTasks });
+// "Mine": the jobs where the current person is the sales rep. Sales reps start with it on.
+const mgMineSeqs = () => { const me = mgMe(); return new Set(MG.db.jobs.filter(j => j.repId === me.staffId).map(j => j.seq)); };
+const mgSells = () => MG.db.jobs.some(j => j.repId === mgMe().staffId);
+const useMine = () => useSticky('mine', () => mgRole() === 'sales-rep');
+const MineToggle = ({ mine, setMine }) => !mgSells() ? null : (
+  <span className="seg" role="group" aria-label="Whose records">
+    <button className={mine ? 'active' : ''} onClick={() => setMine(true)}>Mine</button>
+    <button className={!mine ? 'active' : ''} onClick={() => setMine(false)}>All</button>
+  </span>
+);
+Object.assign(window, { mgMineSeqs, mgSells, useMine, MineToggle });
+Object.assign(window, { mgRole, mgRealRole, mgViewAs, mgSetViewAs, mgCan, mgCanRoute, mgCanAct, mgMe, mgSeesCost, mgTasks });
 
 // ===== NAVIGATION =====
 // The groups, settings menu, breadcrumbs and redirects live in src/routes.js (window.MGNAV),
@@ -225,7 +245,7 @@ const ViewAsBanner = () => {
   return (
     <div role="status" className="viewas-banner">
       <Icon name="eye" size={15}/>
-      <span style={{ flex: 1 }}><b>Viewing as {MGPERM.roleLabel(as)}</b> (demo only): the app shows what this role can see and do.</span>
+      <span style={{ flex: 1 }}><b>Viewing as {MGPERM.roleLabel(as)}</b> ({mgMe().name}, demo only): the app shows what this role can see and do.</span>
       <button className="btn btn-secondary btn-sm" onClick={() => mgSetViewAs(null)}>Back to {MGPERM.roleLabel(mgRealRole())}</button>
     </div>
   );

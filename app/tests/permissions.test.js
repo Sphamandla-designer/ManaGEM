@@ -74,12 +74,23 @@ test('sales reps cannot see cost or margin; everyone else can', () => {
 test('users get their role from their job title', () => {
   const roles = Object.fromEntries(P.userRoles(db).map((u) => [u.name, u]));
   for (const u of Object.values(roles)) {
-    if (u.role === 'owner') continue;
-    assert.equal(u.role, { 'Sales Manager': 'sales-manager', 'Sales Rep': 'sales-rep', Foreman: 'operations', Bookkeeper: 'finance', 'Factory Lead': 'factory' }[u.jobTitle], u.name);
+    assert.equal(u.role, { 'Managing Director': 'owner', 'Sales Manager': 'sales-manager', 'Sales Rep': 'sales-rep', Foreman: 'operations', Bookkeeper: 'finance', 'Factory Lead': 'factory' }[u.jobTitle], u.name);
   }
   assert.ok(P.userRoles(db).filter((u) => u.jobTitle === 'Foreman').every((u) => u.role === 'operations'));
   assert.ok(P.userRoles(db).filter((u) => u.jobTitle === 'Bookkeeper').every((u) => u.role === 'finance'));
-  assert.equal(P.userRoles(db).filter((u) => u.role === 'owner').length, 1, 'one owner: the account holder');
+  const owners = P.userRoles(db).filter((u) => u.role === 'owner');
+  assert.deepEqual(owners.map((u) => [u.name, u.jobTitle]), [['Liam Botha', 'Managing Director']]);
+  assert.ok(db.users.every((u) => !('access' in u)), 'the old access field is gone');
+});
+
+test('named actions: reps may mark an enquiry lost but not won; finance sees prices but cannot change them', () => {
+  assert.equal(P.canAct('sales-rep', 'enquiry.markLost'), true);
+  assert.equal(P.canAct('sales-rep', 'enquiry.markWon'), false);
+  assert.equal(P.canAct('sales-manager', 'enquiry.markWon'), true);
+  assert.equal(P.can('finance', 'products'), true);
+  assert.equal(P.canAct('finance', 'price.change'), false);
+  for (const name of Object.keys(P.ACTION_RULES)) assert.equal(P.canAct('owner', name), true, name);
+  assert.throws(() => P.canAct('owner', 'nope'));
   assert.ok(P.userRoles(db).every((u) => P.ROLE_IDS.includes(u.role)));
 });
 

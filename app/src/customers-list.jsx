@@ -12,7 +12,8 @@ const CustomerTabs = ({ active, onNavigate }) => (
 );
 
 const Customers = ({ q, onNavigate }) => {
-  const [search, setSearch] = React.useState(q || '');
+  const [search, setSearch] = useSticky('search', '');  // ?q= (from a link) wins below
+  React.useEffect(() => { if (q) setSearch(q); }, [q]);
   const [chips, setChips] = React.useState([{ label: 'Type', value: 'Credit' }, { label: 'Status', value: 'Active' }]);
   const [selected, setSelected] = React.useState(new Set());
   const filtered = CUSTOMERS.filter(c =>

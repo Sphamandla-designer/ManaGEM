@@ -3,7 +3,7 @@
 const INSPECTIONS = MG.inspectionRows();
 
 const InspectionReports = ({ onNavigate }) => {
-  const [search, setSearch] = React.useState('');
+  const [search, setSearch] = useSticky('search', '');
   const [period, setPeriod] = React.useState({ kind: 'preset', preset: 'month' });
   const filtered = INSPECTIONS.filter(r =>
     !search || (r.ref + r.desc + r.inspector + r.customer).toLowerCase().includes(search.toLowerCase())

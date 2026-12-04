@@ -134,7 +134,7 @@ const Integrations = ({ onNavigate }) => {
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--slate-600)', padding: '6px 12px', background: 'var(--emerald-light)', borderRadius: 8 }}>
             <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--emerald)' }}/>{P.short} connected
           </span>
-          <button className="btn btn-secondary"><Icon name="refresh" size={14}/> Sync now</button>
+          {mgCanAct('sync.accounting') && <button className="btn btn-secondary"><Icon name="refresh" size={14}/> Sync now</button>}
         </>}/>
       <div className="kpi-grid" style={{ gridTemplateColumns: 'repeat(3,1fr)', marginBottom: 16 }}>
         <div className="kpi"><div className="kpi-icon" style={{ background: 'var(--emerald-light)', color: 'var(--emerald)' }}><Icon name="check" size={16}/></div><div className="kpi-label">Invoices Synced</div><div className="kpi-value">{S.synced} / {S.total}</div></div>

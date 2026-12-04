@@ -30,7 +30,7 @@ const STAFF_MASTER = {
 };
 
 const StaffRecords = ({ tab = 'members', onNavigate }) => {
-  const [search, setSearch] = React.useState('');
+  const [search, setSearch] = useSticky('search', '');
 
   const subTabs = [
     { id:'members',  label:'Staff Members', route:'settings/team',         ct: STAFF_MEMBERS.length },

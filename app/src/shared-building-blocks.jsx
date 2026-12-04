@@ -140,12 +140,30 @@ const Pager = ({ total = 243, page = 1, perPage = 25, onPage, onPerPage }) => {
 
 // Paging for a list: the rows on the current page and the shared Pager under the table.
 // 25 rows a page by default; the page resets to 1 whenever the result set changes.
-const usePaged = (rows, resetKey = '') => {
-  const [page, setPage] = React.useState(1);
-  const [perPage, setPerPage] = React.useState(MG.PER_PAGE);
+// List state that survives leaving the page: a list's search, filters and page are kept per
+// address for the browser session, so going back from a record finds the list as it was.
+const listKey = (name) => 'mg.list:' + String(window.location.hash).split('?')[0] + ':' + name;
+const readSticky = (name, init) => {
+  try { const v = sessionStorage.getItem(listKey(name)); if (v !== null) return JSON.parse(v); } catch (e) {}
+  return typeof init === 'function' ? init() : init;
+};
+const useSticky = (name, init) => {
+  const [v, setV] = React.useState(() => readSticky(name, init));
+  const k = React.useRef(listKey(name));
+  const set = React.useCallback((x) => setV(prev => {
+    const nv = typeof x === 'function' ? x(prev) : x;
+    try { sessionStorage.setItem(k.current, JSON.stringify(nv)); } catch (e) {}
+    return nv;
+  }), []);
+  return [v, set];
+};
+
+const usePaged = (rows, resetKey = '', name = 'pager') => {
   const key = rows.length + '|' + resetKey;
-  const last = React.useRef(key);
-  if (last.current !== key) { last.current = key; if (page !== 1) setPage(1); }
+  const [saved, setSaved] = useSticky(name, { key, page: 1, perPage: MG.PER_PAGE });
+  const page = saved.key === key ? saved.page : 1, perPage = saved.perPage || MG.PER_PAGE;
+  const setPage = (n) => setSaved(s => ({ ...s, key, page: typeof n === 'function' ? n(page) : n }));
+  const setPerPage = (n) => setSaved(s => ({ ...s, key, perPage: n, page: 1 }));
   const shown = MG.pageOf(rows, page, perPage);
   const pager = <Pager total={rows.length} page={page} perPage={perPage} onPage={setPage} onPerPage={(n)=>{ setPerPage(n); setPage(1); }}/>;
   return [shown, pager, setPage];
@@ -211,4 +229,4 @@ const Toggle = ({ on, onChange }) => (
   <span className={`toggle${on ? ' on' : ''}`} onClick={()=>onChange&&onChange(!on)}/>
 );
 
-Object.assign(window, { Badge, Avatar, StatusBadge, TypeBadge, Checkbox, RowMenu, PageHeader, FilterToolbar, Pager, usePaged, ModuleTabs, EmptyState, Drawer, Toggle });
+Object.assign(window, { useSticky, Badge, Avatar, StatusBadge, TypeBadge, Checkbox, RowMenu, PageHeader, FilterToolbar, Pager, usePaged, ModuleTabs, EmptyState, Drawer, Toggle });

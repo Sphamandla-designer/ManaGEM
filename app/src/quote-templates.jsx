@@ -28,7 +28,7 @@ const QT_LOGOS = [
 ];
 
 const QuoteTemplatesHost = ({ tab = 'templates', onNavigate }) => {
-  const [search, setSearch] = React.useState('');
+  const [search, setSearch] = useSticky('search', '');
   const subTabs = [
     { id:'templates', label:'Quote Templates', route:'settings/quote-templates',       ct:QT_TEMPLATES.length },
     { id:'items',     label:'Quote Items',     route:'settings/quote-templates/items',  ct:QT_ITEMS.length },

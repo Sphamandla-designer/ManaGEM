@@ -6,7 +6,7 @@
 // seeding rules from the brief and refuses to write the file if any fails.
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { TODAY } from '../config.js';
+import { TODAY, SELLING_ROLES } from '../config.js';
 import { makeDb } from '../helpers/db.js';
 import { addDays, addMonths, workdayEnd, isWeekend } from '../helpers/dates.js';
 import { invoiceNo, warrantyNo } from '../ids.js';
@@ -25,7 +25,7 @@ const companies = [{ id: CO, name: 'ManaGEM', jobPrefix: 'MG-', accounting: 'Sag
 
 // ---------------------------------------------------------------- staff
 const staff = [
-  ['EMP-001', 'Liam Botha', 'sales-manager', 'Sales Manager', 'Sales', 'Permanent', '2020-01-12', '+27 82 555 0017', 'liam@managem.co.za'],
+  ['EMP-001', 'Liam Botha', 'director', 'Managing Director', 'Admin', 'Permanent', '2020-01-12', '+27 82 555 0017', 'liam@managem.co.za'],
   ['EMP-002', 'Kagiso Dube', 'sales-manager', 'Sales Manager', 'Sales', 'Permanent', '2021-04-04', '+27 83 555 0023', 'kagiso@managem.co.za'],
   ['EMP-003', 'Zanele Ndlovu', 'sales-rep', 'Sales Rep', 'Sales', 'Permanent', '2022-09-18', '+27 71 555 0015', 'zanele@managem.co.za'],
   ['EMP-004', 'Johan Venter', 'sales-rep', 'Sales Rep', 'Sales', 'Fixed-term', '2023-02-02', '+27 84 555 0025', 'johan@managem.co.za'],
@@ -60,21 +60,22 @@ const projectRates = [
 ].map(([id, role, basis, base, ot, perDiem, mileage]) =>
   ({ id, role, basis, baseRate: R(base), otRate: R(ot), perDiem: R(perDiem), mileage: R(mileage), effectiveOn: '2026-01-01' }));
 
-// Users: access must suit the role; foremen and sales managers may inspect.
+// Users. Their app role comes from the staff job title (data/permissions.js); foremen,
+// sales managers and the director may submit inspections.
 const users = [
-  ['U-01', 'EMP-001', 'lbotha', 'Admin', '2026-05-06T09:14', true],
-  ['U-02', 'EMP-002', 'kdube', 'Manager', '2026-05-06T08:45', true],
-  ['U-03', 'EMP-003', 'zndlovu', 'Sales Rep', '2026-05-06T07:12', true],
-  ['U-04', 'EMP-004', 'jventer', 'Sales Rep', '2026-05-05T16:22', true],
-  ['U-05', 'EMP-005', 'smthembu', 'Viewer', '2026-05-03T06:50', true],
-  ['U-06', 'EMP-006', 'bzulu', 'Viewer', '2026-05-06T07:30', true],
-  ['U-07', 'EMP-007', 'rcoetzee', 'Viewer', '2026-05-05T17:05', true],
-  ['U-08', 'EMP-008', 'pgovender', 'Finance', '2026-05-06T08:02', true],
-  ['U-09', 'EMP-009', 'gfourie', 'Viewer', '2026-04-15T10:40', true],
-  ['U-10', 'EMP-012', 'cviljoen', 'Sales Rep', '2026-02-27T15:31', false],
-].map(([id, staffId, username, access, lastLoginAt, active]) => {
+  ['U-01', 'EMP-001', 'lbotha', '2026-05-06T09:14', true],
+  ['U-02', 'EMP-002', 'kdube', '2026-05-06T08:45', true],
+  ['U-03', 'EMP-003', 'zndlovu', '2026-05-06T07:12', true],
+  ['U-04', 'EMP-004', 'jventer', '2026-05-05T16:22', true],
+  ['U-05', 'EMP-005', 'smthembu', '2026-05-03T06:50', true],
+  ['U-06', 'EMP-006', 'bzulu', '2026-05-06T07:30', true],
+  ['U-07', 'EMP-007', 'rcoetzee', '2026-05-05T17:05', true],
+  ['U-08', 'EMP-008', 'pgovender', '2026-05-06T08:02', true],
+  ['U-09', 'EMP-009', 'gfourie', '2026-04-15T10:40', true],
+  ['U-10', 'EMP-012', 'cviljoen', '2026-02-27T15:31', false],
+].map(([id, staffId, username, lastLoginAt, active]) => {
   const role = staff.find((s) => s.id === staffId).role;
-  return { id, staffId, username, access, permissions: { inspect: role === 'foreman' || role === 'sales-manager' }, lastLoginAt, active };
+  return { id, staffId, username, permissions: { inspect: ['foreman', 'sales-manager', 'director'].includes(role) }, lastLoginAt, active };
 });
 
 // ---------------------------------------------------------------- customers & contacts
@@ -567,7 +568,7 @@ function validate(db) {
   for (const i of db.inspections) { const u = db.userByStaff.get(i.inspectorId); if (!u || !u.permissions.inspect) e.push(`IR ${i.seq} inspector without permission`); }
   for (const j of db.jobs) {
     if (j.schedule && !['foreman'].includes(db.staffById.get(j.schedule.foremanId).role)) e.push(`job ${j.seq} foreman is not a foreman`);
-    if (!['sales-manager', 'sales-rep'].includes(db.staffById.get(j.repId).role)) e.push(`job ${j.seq} rep is not in sales`);
+    if (!SELLING_ROLES.includes(db.staffById.get(j.repId).role)) e.push(`job ${j.seq} rep is not in sales`);
     if (j.exit && !j.exit.reason) e.push(`job ${j.seq} exit without reason`);
     if (db.contactById.get(j.contactId).customerId !== j.customerId) e.push(`job ${j.seq} contact of another customer`);
     const enq = db.enquiryBySeq.get(j.seq);
@@ -580,7 +581,6 @@ function validate(db) {
     if (!['Dispatch', 'Return'].includes(m.kind) && m.seq) e.push(`${m.id} ${m.kind} should not name a job`);
   }
   for (const p of db.products.filter((x) => x.type === 'Physical')) if (stockOnHand(db, p.code, TODAY) < 0) e.push(`${p.code} negative stock`);
-  for (const u of db.users) { const s = db.staffById.get(u.staffId); if (s.role === 'bookkeeper' && u.access !== 'Finance') e.push('bookkeeper is not Finance'); }
   for (const b of db.builds) { const acc = acceptedVersion(db.quoteBySeq.get(b.seq)); if (!acc) e.push(`build on job ${b.seq} without accepted quote`); }
   return e;
 }

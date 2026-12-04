@@ -15,3 +15,5 @@ export const OPEN_ENQUIRY = ['enquiry', 'inspection', 'quote'];
 
 /** Days of warning before a warranty maintenance visit is "due soon". */
 export const WARRANTY_DUE_SOON_DAYS = 60;
+// Staff roles that sell (may be the sales rep on a job). The director sells too.
+export const SELLING_ROLES = ['director', 'sales-manager', 'sales-rep'];

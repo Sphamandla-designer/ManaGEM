@@ -127,7 +127,7 @@ const Factory = ({ tab = 'dashboard', onNavigate }) => {
                       <td data-label="Value" className="cell-num" style={{fontWeight:600}}>{p.value > 0 ? fmtZAR(p.value) : '—'}</td>
                       <td className="actions"><RowMenu items={[
                         { icon:'eye', label:'View Enquiry' },
-                        { icon:'factory', label:'Allocate to Build' },
+                        { hidden: !mgCanAct('build.edit'), icon:'factory', label:'Allocate to Build' },
                         { icon:'pencil', label:'Edit' }
                       ]}/></td>
                     </tr>
@@ -169,7 +169,7 @@ const Factory = ({ tab = 'dashboard', onNavigate }) => {
                       <td data-label="Complete" style={{textAlign:'center'}}>{tickCell(b.complete)}</td>
                       <td className="actions"><RowMenu items={[
                         { icon:'eye', label:'Open' },
-                        { icon:'pencil', label:'Edit Stage' }
+                        { hidden: !mgCanAct('build.approve'), icon:'pencil', label:'Edit Stage' }
                       ]}/></td>
                     </tr>
                   ))}
@@ -212,8 +212,8 @@ const Factory = ({ tab = 'dashboard', onNavigate }) => {
                       <td data-label="Complete" style={{textAlign:'center'}}>{tickCell(j.complete)}</td>
                       <td className="actions"><RowMenu items={[
                         { icon:'eye', label:'Open' },
-                        { icon:'pencil', label:'Edit Stage' },
-                        { icon:'file-text', label:'Create Invoice' }
+                        { hidden: !mgCanAct('build.approve'), icon:'pencil', label:'Edit Stage' },
+                        { hidden: !mgCanAct('invoice.create'), icon:'file-text', label:'Create Invoice' }
                       ]}/></td>
                     </tr>
                   ))}
@@ -255,7 +255,7 @@ const Factory = ({ tab = 'dashboard', onNavigate }) => {
                       <td data-label="Department" style={{color:'var(--slate-600)', fontSize:12}}>{j.dept}</td>
                       <td data-label="End" style={{color:'var(--slate-600)', fontSize:12, whiteSpace:'nowrap'}}>{j.end}</td>
                       <td className="actions"><RowMenu items={[
-                        { icon:'file-text', label:'Create Invoice' },
+                        { hidden: !mgCanAct('invoice.create'), icon:'file-text', label:'Create Invoice' },
                         { icon:'eye', label:'Open' }
                       ]}/></td>
                     </tr>

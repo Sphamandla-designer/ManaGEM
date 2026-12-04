@@ -6,7 +6,7 @@ const JOBS = MG.projectRows();
 const PROJECT_BOOKINGS = MG.bookingRows();
 
 const ProjectsModule = ({ tab = 'current', onNavigate }) => {
-  const [search, setSearch] = React.useState('');
+  const [search, setSearch] = useSticky('search', '');
   const [period, setPeriod] = React.useState({ kind:'preset', preset:'month' });
 
   // group 1 — Jobs
@@ -52,7 +52,7 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
   const primary = tab === 'bookings'
     ? (mgCanRoute('booking-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('booking-new')}><Icon name="plus" size={14}/> New Booking</button>)
     : tab === 'sage-imports'
-    ? <button className="btn btn-primary"><Icon name="refresh" size={14}/> Import from Sage</button>
+    ? (mgCanAct('sync.accounting') && <button className="btn btn-primary"><Icon name="refresh" size={14}/> Import from Sage</button>)
     : tab === 'calendar' || tab === 'reports' || tab === 'booking-reports'
     ? null
     : (mgCanRoute('job-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('job-new')}><Icon name="plus" size={14}/> New Job</button>);
@@ -97,7 +97,7 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
                       <td className="actions"><RowMenu items={[
                         { icon:'eye', label:'View' },
                         { hidden: !mgCanRoute('job-edit'), icon:'pencil', label:'Edit', onClick:()=>onNavigate&&onNavigate('job-edit') },
-                        { icon:'user', label:'Reassign Foreman' },
+                        { hidden: !mgCanAct('job.reassign'), icon:'user', label:'Reassign Foreman' },
                         { divider:true },
                         { icon:'trash', label: j.status==='Deleted' ? 'Restore' : 'Delete', danger:j.status!=='Deleted' }
                       ]}/></td>
@@ -246,7 +246,7 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
                     <td data-label="Status"><StatusBadge status={b.status==='Awaiting Foreman'?'Pending':b.status}/></td>
                     <td data-label="Sage"><Badge variant={b.sage==='Imported'?'emerald':b.sage==='Pending'?'amber':'slate'}>{b.sage}</Badge></td>
                     <td className="actions"><RowMenu items={[
-                      { icon:'refresh', label:'Re-import' },
+                      { hidden: !mgCanAct('sync.accounting'), icon:'refresh', label:'Re-import' },
                       { icon:'eye', label:'View Sage Record' }
                     ]}/></td>
                   </tr>

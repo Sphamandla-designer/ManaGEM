@@ -1,10 +1,10 @@
 // ===== SALES ENQUIRIES =====
 // Every job, newest enquiry first, from the dataset (data/views.js).
-const ENQUIRIES = MG.enquiryRows();
+let ALL_ENQUIRIES = MG.enquiryRows();
 
 // Closed Enquiries is now the Won and Lost tabs: won = quote accepted; lost = lost or
 // cancelled (data/views.js closedRows).
-const CLOSED_ROWS = MG.closedRows();
+let ALL_CLOSED = MG.closedRows();
 
 // Tab membership comes from the job's derived stage (ASSUMPTIONS.md 6): open = enquiry,
 // inspection or quote.
@@ -16,9 +16,14 @@ const TAB_META = {
 };
 
 const Enquiries = ({ tab = 'open', onNavigate }) => {
-  const [stage, setStage] = React.useState(null);
-  const [search, setSearch] = React.useState('');
+  const [stage, setStage] = useSticky('stage', null);
+  const [search, setSearch] = useSticky('search', '');
   const [period, setPeriod] = React.useState({ kind: 'preset', preset: 'month' });
+  // Sales reps start on their own enquiries ("Mine"); they can switch to All.
+  const [mine, setMine] = useMine();
+  const MINE = mine && mgSells() ? mgMineSeqs() : null;
+  const ENQUIRIES = MINE ? ALL_ENQUIRIES.filter(e => MINE.has(e.seq)) : ALL_ENQUIRIES;
+  const CLOSED_ROWS = MINE ? ALL_CLOSED.filter(e => MINE.has(e.seq)) : ALL_CLOSED;
 
   // The pipeline strip counts every live job by its pipeline column.
   const stages = MG.PIPELINE_STAGES.map(id => ({ id, label: id, ct: ENQUIRIES.filter(e => e.stage === id).length }));
@@ -70,12 +75,12 @@ const Enquiries = ({ tab = 'open', onNavigate }) => {
       <FilterToolbar
         search={search} setSearch={setSearch}
         chips={[
-          { label: 'Sales Rep', value: 'All' },
+          { label: 'Sales Rep', value: MINE ? `${mgMe().name} (mine)` : 'All' },
           { label: 'Area', value: 'All' },
           { label: 'Type', value: 'All' }
         ]}
-        onChipRemove={() => {}}
-        extra={<DateRangePicker value={period} onChange={setPeriod}/>}
+        onChipRemove={(i) => { if (i === 0) setMine(false); }}
+        extra={<><MineToggle mine={!!MINE} setMine={setMine}/><DateRangePicker value={period} onChange={setPeriod}/></>}
       />
 
       {closedTab && (

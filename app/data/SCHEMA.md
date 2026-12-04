@@ -1,7 +1,7 @@
 # ManaGEM prototype data schema
 
 Approved with changes on review: Company entity, progress events, completion record,
-money in integer cents, dispatches tied to a job, Finance access, inspection permission.
+money in integer cents, dispatches tied to a job, app roles from job titles, inspection permission.
 
 One dataset (`app/data/dataset.js`) holds every record. Screens never store numbers of
 their own: counts, totals, balances, statuses, stages and aging are worked out by plain
@@ -105,8 +105,8 @@ them plus `enquiry.events`.
 | `id` | `'EMP-001'` | |
 | `companyId` | → Company | |
 | `name` | string | Short form "Bongani Z." is derived, never stored |
-| `role` | `'sales-manager' \| 'sales-rep' \| 'foreman' \| 'bookkeeper' \| 'factory-lead'` | Drives what they may do (see capabilities) |
-| `jobTitle` | string | Display title, for example "Sales Manager" |
+| `role` | `'director' \| 'sales-manager' \| 'sales-rep' \| 'foreman' \| 'bookkeeper' \| 'factory-lead'` | Drives what they may do (see capabilities) |
+| `jobTitle` | string | Display title, for example "Sales Manager". It also sets the user's app role (data/permissions.js): Managing Director → Owner, Sales Manager → Sales manager, Sales Rep → Sales rep, Foreman → Operations, Bookkeeper → Finance, Factory Lead → Factory |
 | `dept` | `'Sales' \| 'Operations' \| 'Admin' \| 'Factory'` | |
 | `employment` | `'Permanent' \| 'Fixed-term' \| 'Contractor'` | |
 | `joinedOn`, `leftOn` | date | `leftOn` set = inactive (the Deleted tab) |
@@ -122,7 +122,6 @@ Supporting staff records the Staff screen already shows: `StaffFile { id, staffI
 | `id` | `'U-01'` | |
 | `staffId` | → Staff | Name and email come from the staff record |
 | `username` | string | |
-| `access` | `'Admin' \| 'Manager' \| 'Sales Rep' \| 'Finance' \| 'Viewer'` | Must suit the staff role. The bookkeeper gets Finance, shown with the existing neutral badge |
 | `permissions` | `{ inspect: boolean }` | Defaults from the staff role: foremen and sales managers may submit inspections |
 | `lastLoginAt` | datetime | |
 | `active` | boolean | |

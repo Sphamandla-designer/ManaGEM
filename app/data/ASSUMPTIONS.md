@@ -21,7 +21,7 @@ later is a small edit.
 6. **Open enquiry** = a job in enquiry, inspection or quote that hasn't been lost or cancelled.
 7. **Sales** (dashboard and targets) = value of quotes accepted in the period, ex VAT.
    Screen labels stay as they are.
-8. **Finance** is a user access level for the bookkeeper, shown with the existing neutral badge.
+8. **Roles** come from job titles (Phase 2): the bookkeeper is Finance, foremen are Operations, the Managing Director (Liam Botha) is the Owner. The old per-user access level (Admin / Manager / Sales Rep / Finance / Viewer) was removed. The director sells too (staff role `director`).
 9. **Inspecting is a permission** on the user. By default foremen and sales managers have it.
 
 10a. **Financial year — NEEDS CLIENT CONFIRMATION.** "This year" and quarters follow the

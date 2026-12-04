@@ -5,7 +5,7 @@
 //
 // Money: the screens format rands, so views hand them whole rands (cents / 100, rounded)
 // unless a field says otherwise.
-import { TODAY, OPEN_ENQUIRY } from './config.js';
+import { TODAY, OPEN_ENQUIRY, SELLING_ROLES } from './config.js';
 import { db as DB } from './index.js';
 import { formatMoney, sum, vatOn } from './money.js';
 import { quoteNo } from './ids.js';
@@ -390,7 +390,7 @@ export const sageRows = (db = DB, today = TODAY) => db.invoices.filter((i) => i.
 // ---------- pick lists ----------
 /** Current sales staff (managers and reps who haven't left), for "Sales Rep" pickers. */
 export const salesReps = (db = DB, today = TODAY) => db.staff
-  .filter((s) => ['sales-manager', 'sales-rep'].includes(s.role) && (!s.leftOn || s.leftOn > today)).map((s) => s.name);
+  .filter((s) => SELLING_ROLES.includes(s.role) && (!s.leftOn || s.leftOn > today)).map((s) => s.name);
 
 // ---------- debtors ----------
 const monthLabel = (iso) => `${MON[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}`;
@@ -848,7 +848,7 @@ const loginLabel = (at, today) => {
 /** User accounts. Access "Finance" uses the existing neutral badge (ASSUMPTIONS.md 8). */
 export const userRows = (db = DB, today = TODAY) => db.users.map((u) => {
   const s = db.staffById.get(u.staffId), [fn, ...ln] = s.name.split(' ');
-  return { fn, ln: ln.join(' '), username: u.username, email: s.email, role: u.access, appRole: roleOfUser(db, u), jobTitle: s.jobTitle, login: loginLabel(u.lastLoginAt, today), active: !!u.active, inspect: !!(u.permissions && u.permissions.inspect) };
+  return { fn, ln: ln.join(' '), username: u.username, email: s.email, appRole: roleOfUser(db, u), jobTitle: s.jobTitle, login: loginLabel(u.lastLoginAt, today), active: !!u.active, inspect: !!(u.permissions && u.permissions.inspect) };
 });
 
 // ---------- quotes (Sell › Quotes) ----------

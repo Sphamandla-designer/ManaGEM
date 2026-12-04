@@ -29,7 +29,8 @@ const SAGE_SYNC = MG.productSyncRows();
 const fmtZ = (n) => (n == null ? '—' : MG.formatMoney(Math.round(n * 100), { cents: true })); // the app's one money format
 
 const Products = ({ tab = 'list', q, onNavigate }) => {
-  const [search, setSearch] = React.useState(q || '');
+  const [search, setSearch] = useSticky('search', '');  // ?q= (from a link) wins below
+  React.useEffect(() => { if (q) setSearch(q); }, [q]);
   const SC = mgSeesCost();  // sales reps don't see cost, labour cost or GP% (data/permissions.js)
   const [edits, setEdits] = React.useState({});
 
@@ -76,10 +77,10 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
         <span style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:12,color:'var(--slate-600)',padding:'6px 12px',background:'var(--emerald-light)',borderRadius:8}}>
           <span style={{width:7,height:7,borderRadius:'50%',background:'var(--emerald)'}}/>Sage connected
         </span>
-        <button className="btn btn-primary"><Icon name="refresh" size={14}/> Sync Now</button>
+        {mgCanAct('sync.products') && <button className="btn btn-primary"><Icon name="refresh" size={14}/> Sync Now</button>}
       </>
     : <>
-        <button className="btn btn-secondary"><Icon name="refresh" size={14}/> Sync with Sage</button>
+        {mgCanAct('sync.products') && <button className="btn btn-secondary"><Icon name="refresh" size={14}/> Sync with Sage</button>}
         {mgCanRoute('product-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('product-new')}><Icon name="plus" size={14}/> New Product</button>}
       </>;
 
@@ -280,8 +281,11 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
                         <td className="cell-mono">{p.code}</td>
                         <td style={{minWidth:200, fontWeight:500}}>{p.desc}</td>
                         <td style={{textAlign:'right', padding:'4px 14px'}}>
-                          <input type="number" value={v} onChange={(e)=>setEdits(s=>({...s, [p.code]:e.target.value}))}
-                            style={{width:110, padding:'4px 8px', border:'1px solid '+(isEdited?'var(--sky)':'var(--border)'), borderRadius:5, textAlign:'right', fontFamily:'var(--mono)', background: isEdited ? 'var(--sky-50)' : 'white'}}/>
+                          {/* Price inputs only for roles that may change prices (price.change); others see the price. */}
+                          {mgCanAct('price.change')
+                            ? <input type="number" value={v} onChange={(e)=>setEdits(s=>({...s, [p.code]:e.target.value}))}
+                                style={{width:110, padding:'4px 8px', border:'1px solid '+(isEdited?'var(--sky)':'var(--border)'), borderRadius:5, textAlign:'right', fontFamily:'var(--mono)', background: isEdited ? 'var(--sky-50)' : 'white'}}/>
+                            : <span className="mono">{fmtZ(p.priceEx)}</span>}
                         </td>
                         <td style={{color:'var(--slate-500)', fontSize:12}}>{p.unit}</td>
                         {SC && <><td className="cell-num">{fmtZ(p.cost)}</td>
@@ -338,7 +342,7 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
                       <td><Badge variant={s.status==='Synced'?'emerald':s.status==='Pending'?'amber':'red'}>{s.status}</Badge></td>
                       <td><RowMenu items={[
                         { hidden: !mgCanRoute('sync-edit'), icon:'pencil', label:'Edit Mapping', onClick: () => onNavigate && onNavigate('sync-edit') },
-                        { icon:'refresh', label:'Re-sync' },
+                        { hidden: !mgCanAct('sync.products'), icon:'refresh', label:'Re-sync' },
                         { divider:true },
                         { icon:'eye', label:'View Sage Record' }
                       ]}/></td>
