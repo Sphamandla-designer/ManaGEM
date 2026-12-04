@@ -24,7 +24,8 @@ const StatusBadge = ({ status }) => {
     "In Progress": "sky", "Completed": "emerald", "Delayed": "amber",
     "In Build": "sky", "QC": "purple", "Ready": "emerald",
     "Inactive": "slate", "Won": "emerald", "Lost": "red", "Open": "sky",
-    "Quoted": "sky", "New Lead": "purple"
+    "Quoted": "sky", "New Lead": "purple",
+    "Sent": "sky", "Accepted": "emerald", "Declined": "red", "Expired": "amber", "Superseded": "slate", "Draft": "slate"
   };
   return <Badge variant={map[status] || "slate"}>{status}</Badge>;
 };
@@ -107,7 +108,7 @@ const FilterToolbar = ({ search, setSearch, chips = [], onAddFilter, onChipRemov
   </div>
 );
 
-const Pager = ({ total = 243, page = 1, perPage = 10, onPage }) => {
+const Pager = ({ total = 243, page = 1, perPage = 25, onPage, onPerPage }) => {
   const pages = Math.max(1, Math.ceil(total/perPage));
   const view = [];
   const cur = Math.min(page, pages);
@@ -122,7 +123,7 @@ const Pager = ({ total = 243, page = 1, perPage = 10, onPage }) => {
     <div className="pager">
       <span>Showing {start}–{end} of {total} results</span>
       <div className="pager-pages">
-        <select defaultValue={perPage}><option>10</option><option>25</option><option>50</option></select>
+        <select value={perPage} onChange={(e)=>onPerPage&&onPerPage(Number(e.target.value))}><option>10</option><option>25</option><option>50</option></select>
         <button onClick={()=>onPage&&cur>1&&onPage(cur-1)}><Icon name="chevron-left" size={14}/></button>
         {view.map((p,i) => p === '…'
           ? <span key={i} style={{padding:'0 4px'}}>…</span>
@@ -132,6 +133,31 @@ const Pager = ({ total = 243, page = 1, perPage = 10, onPage }) => {
     </div>
   );
 };
+
+// Paging for a list: the rows on the current page and the shared Pager under the table.
+// 25 rows a page by default; the page resets to 1 whenever the result set changes.
+const usePaged = (rows, resetKey = '') => {
+  const [page, setPage] = React.useState(1);
+  const [perPage, setPerPage] = React.useState(MG.PER_PAGE);
+  const key = rows.length + '|' + resetKey;
+  const last = React.useRef(key);
+  if (last.current !== key) { last.current = key; if (page !== 1) setPage(1); }
+  const shown = MG.pageOf(rows, page, perPage);
+  const pager = <Pager total={rows.length} page={page} perPage={perPage} onPage={setPage} onPerPage={(n)=>{ setPerPage(n); setPage(1); }}/>;
+  return [shown, pager, setPage];
+};
+
+// The one tab style (the underline tabs from Enquiries). Each tab is a route, so tabs can
+// be linked to and the browser's back button works.
+const ModuleTabs = ({ tabs, active, onNavigate, onSelect }) => (
+  <div className="tabs">
+    {tabs.map(t => (
+      <button key={t.id} className={`tab${active===t.id?' active':''}`} onClick={() => onSelect ? onSelect(t.id) : onNavigate && onNavigate(t.route)}>
+        {t.icon && <Icon name={t.icon} size={13}/>}{t.label}{t.ct !== null && t.ct !== undefined && <span className="ct">{t.ct}</span>}
+      </button>
+    ))}
+  </div>
+);
 
 const EmptyState = ({ icon = "inbox", title, sub, action }) => (
   <div className="empty">
@@ -160,4 +186,4 @@ const Toggle = ({ on, onChange }) => (
   <span className={`toggle${on ? ' on' : ''}`} onClick={()=>onChange&&onChange(!on)}/>
 );
 
-Object.assign(window, { Badge, Avatar, StatusBadge, TypeBadge, Checkbox, RowMenu, PageHeader, FilterToolbar, Pager, EmptyState, Drawer, Toggle });
+Object.assign(window, { Badge, Avatar, StatusBadge, TypeBadge, Checkbox, RowMenu, PageHeader, FilterToolbar, Pager, usePaged, ModuleTabs, EmptyState, Drawer, Toggle });

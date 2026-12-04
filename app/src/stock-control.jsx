@@ -41,18 +41,18 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
   const [period, setPeriod] = React.useState({ kind:'preset', preset:'month' });
 
   const subTabs = [
-    { id:'dashboard',   label:'Dashboard',         route:'stock',            ct: null },
-    { id:'suppliers',   label:'Suppliers',         route:'stock-suppliers',  ct: SUPPLIERS.length },
-    { id:'pos',         label:'Purchase Orders',   route:'stock-pos',        ct: PURCHASE_ORDERS.length },
-    { id:'warehouses',  label:'Stores / Warehouses', route:'stock-warehouses', ct: WAREHOUSES.length },
-    { id:'bays',        label:'Store Bays',        route:'stock-bays',       ct: STORE_BAYS.length },
-    { id:'movements',   label:'Stock Movements',   route:'stock-movements',  ct: STOCK_MOVEMENTS.length },
-    { id:'receive',     label:'Receive',           route:'stock-receive',    ct: RECEIVES.length },
-    { id:'transfer',    label:'Transfer',          route:'stock-transfer',   ct: TRANSFERS.length },
-    { id:'dispatch',    label:'Dispatch',          route:'stock-dispatch',   ct: STOCK_DISPATCHES.length },
-    { id:'sell',        label:'Sell',              route:'stock-sell',       ct: SELLS.length },
-    { id:'returns',     label:'Returns',           route:'stock-returns',    ct: RETURNS.length },
-    { id:'stocktake',   label:'Stock Take',        route:'stock-take',       ct: STOCK_TAKES.length }
+    { id:'dashboard',   label:'Dashboard',         route:'inventory',            ct: null },
+    { id:'suppliers',   label:'Suppliers',         route:'inventory/suppliers',  ct: SUPPLIERS.length },
+    { id:'pos',         label:'Purchase Orders',   route:'inventory/purchase-orders',        ct: PURCHASE_ORDERS.length },
+    { id:'warehouses',  label:'Stores / Warehouses', route:'inventory/stores', ct: WAREHOUSES.length },
+    { id:'bays',        label:'Store Bays',        route:'inventory/stores',       ct: STORE_BAYS.length },
+    { id:'movements',   label:'Stock Movements',   route:'inventory/movements',  ct: STOCK_MOVEMENTS.length },
+    { id:'receive',     label:'Receive',           route:'inventory/receive',    ct: RECEIVES.length },
+    { id:'transfer',    label:'Transfer',          route:'inventory/transfer',   ct: TRANSFERS.length },
+    { id:'dispatch',    label:'Dispatch',          route:'inventory/dispatch',   ct: STOCK_DISPATCHES.length },
+    { id:'sell',        label:'Sell',              route:'inventory/sell',       ct: SELLS.length },
+    { id:'returns',     label:'Returns',           route:'inventory/returns',    ct: RETURNS.length },
+    { id:'stocktake',   label:'Stock Take',        route:'inventory/stock-take',       ct: STOCK_TAKES.length }
   ];
 
   const titles = {
@@ -96,13 +96,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
     <>
       <PageHeader title={titles[tab]} sub={subs[tab]} actions={primary[tab]}/>
 
-      <div className="subtabs" style={{marginBottom:14, overflowX:'auto', flexWrap:'nowrap'}}>
-        {subTabs.map(t => (
-          <button key={t.id} className={`subtab${tab===t.id?' active':''}`} onClick={()=>onNavigate&&onNavigate(t.route)}>
-            {t.label}{t.ct !== null && <span className="ct">{t.ct}</span>}
-          </button>
-        ))}
-      </div>
+      <ModuleTabs tabs={subTabs} active={tab} onNavigate={onNavigate}/>
 
       {/* DASHBOARD */}
       {tab === 'dashboard' && (
@@ -116,7 +110,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
 
           <div style={{display:'grid', gridTemplateColumns:'minmax(0,1.5fr) minmax(0,1fr)', gap:16, marginBottom:16}} className="stock-row">
             <div className="card">
-              <div className="card-hd"><h3>Recent Stock Movements</h3><a href="#" onClick={(e)=>{e.preventDefault();onNavigate&&onNavigate('stock-movements');}}>View all →</a></div>
+              <div className="card-hd"><h3>Recent Stock Movements</h3><a href="#" onClick={(e)=>{e.preventDefault();onNavigate&&onNavigate('inventory/movements');}}>View all →</a></div>
               <div>
                 {STOCK_MOVEMENTS.slice(0,6).map((m,i)=>(
                   <div key={i} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 18px',borderBottom: i<Math.min(6, STOCK_MOVEMENTS.length)-1?'1px solid var(--border)':'none', fontSize:12.5}}>
@@ -130,7 +124,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               </div>
             </div>
             <div className="card">
-              <div className="card-hd"><h3>Warehouse Capacity</h3><a href="#" onClick={(e)=>{e.preventDefault();onNavigate&&onNavigate('stock-warehouses');}}>View all →</a></div>
+              <div className="card-hd"><h3>Warehouse Capacity</h3><a href="#" onClick={(e)=>{e.preventDefault();onNavigate&&onNavigate('inventory/stores');}}>View all →</a></div>
               <div style={{padding:'14px 18px'}}>
                 {WAREHOUSES.map((w,i)=>{
                   const pct = parseInt(w.capacity);
@@ -153,7 +147,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
 
           <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:16, marginBottom:16}} className="stock-row">
             <div className="card">
-              <div className="card-hd"><h3>Open Purchase Orders</h3><a href="#" onClick={(e)=>{e.preventDefault();onNavigate&&onNavigate('stock-pos');}}>View all →</a></div>
+              <div className="card-hd"><h3>Open Purchase Orders</h3><a href="#" onClick={(e)=>{e.preventDefault();onNavigate&&onNavigate('inventory/purchase-orders');}}>View all →</a></div>
               <div>
                 {PURCHASE_ORDERS.filter(p=>p.status==='Open'||p.status==='Partial').map((p,i,arr)=>(
                   <div key={i} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 18px',borderBottom: i<arr.length-1?'1px solid var(--border)':'none', fontSize:12.5}}>
@@ -166,7 +160,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               </div>
             </div>
             <div className="card">
-              <div className="card-hd"><h3>Low Stock Alerts</h3><a href="#" onClick={(e)=>{e.preventDefault();onNavigate&&onNavigate('stock-pos');}}>Reorder →</a></div>
+              <div className="card-hd"><h3>Low Stock Alerts</h3><a href="#" onClick={(e)=>{e.preventDefault();onNavigate&&onNavigate('inventory/purchase-orders');}}>Reorder →</a></div>
               <div>
                 {SD.low.map((s,i,arr)=>(
                   <div key={i} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 18px',borderBottom: i<arr.length-1?'1px solid var(--border)':'none', fontSize:12.5}}>
@@ -182,10 +176,10 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
 
           <div className="qa-grid">
             {[
-              { i:'download', t:'Receive Goods',  s:'Log new stock arrivals',     go:'stock-receive' },
-              { i:'truck',    t:'Dispatch Stock', s:'Send material to job',       go:'stock-dispatch' },
-              { i:'refresh',  t:'Transfer Stock', s:'Move between stores',        go:'stock-transfer' },
-              { i:'check-circle', t:'Stock Take', s:'Run a stock count',          go:'stock-take' }
+              { i:'download', t:'Receive Goods',  s:'Log new stock arrivals',     go:'inventory/receive' },
+              { i:'truck',    t:'Dispatch Stock', s:'Send material to job',       go:'inventory/dispatch' },
+              { i:'refresh',  t:'Transfer Stock', s:'Move between stores',        go:'inventory/transfer' },
+              { i:'check-circle', t:'Stock Take', s:'Run a stock count',          go:'inventory/stock-take' }
             ].map((q,i)=>(
               <div className="qa-card" key={i} onClick={()=>onNavigate&&onNavigate(q.go)}>
                 <div className="qa-icon"><Icon name={q.i} size={18}/></div>
@@ -488,7 +482,7 @@ const SupplierForm = ({ mode='new', onNavigate }) => {
   return (
     <>
       <div style={{display:'flex',alignItems:'center',gap:14,marginBottom:16,flexWrap:'wrap'}}>
-        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('stock-suppliers')}><Icon name="arrow-left" size={14}/> Back to Suppliers</button>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('inventory/suppliers')}><Icon name="arrow-left" size={14}/> Back to Suppliers</button>
         {isEdit && <span className="mono" style={{fontSize:14,fontWeight:600}}>SUP-001</span>}
       </div>
       <PageHeader title={isEdit?'Edit Supplier':'New Supplier'} sub={isEdit?'Update supplier details.':'Add a new supplier vendor.'}/>
@@ -510,8 +504,8 @@ const SupplierForm = ({ mode='new', onNavigate }) => {
           <label style={{margin:0,fontWeight:500}}>Active</label><Toggle on={true}/>
         </div>
         <div style={{display:'flex',justifyContent:'space-between',gap:8,marginTop:24,paddingTop:18,borderTop:'1px solid var(--border)'}}>
-          <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('stock-suppliers')}>Cancel</button>
-          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('stock-suppliers')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save Supplier'}</button>
+          <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('inventory/suppliers')}>Cancel</button>
+          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('inventory/suppliers')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save Supplier'}</button>
         </div>
       </div>
     </>
@@ -523,7 +517,7 @@ const POForm = ({ mode='new', onNavigate }) => {
   return (
     <>
       <div style={{display:'flex',alignItems:'center',gap:14,marginBottom:16,flexWrap:'wrap'}}>
-        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('stock-pos')}><Icon name="arrow-left" size={14}/> Back to Purchase Orders</button>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('inventory/purchase-orders')}><Icon name="arrow-left" size={14}/> Back to Purchase Orders</button>
         {isEdit && <span className="mono" style={{fontSize:14,fontWeight:600}}>PO-2026-184</span>}
       </div>
       <PageHeader title={isEdit?'Edit Purchase Order':'New Purchase Order'} sub={isEdit?'Update items and quantities.':'Place a new order with a supplier.'}/>
@@ -538,8 +532,8 @@ const POForm = ({ mode='new', onNavigate }) => {
         </div>
         <div className="field"><label>Notes</label><textarea rows={3}/></div>
         <div style={{display:'flex',justifyContent:'space-between',gap:8,marginTop:24,paddingTop:18,borderTop:'1px solid var(--border)'}}>
-          <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('stock-pos')}>Cancel</button>
-          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('stock-pos')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save PO'}</button>
+          <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('inventory/purchase-orders')}>Cancel</button>
+          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('inventory/purchase-orders')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save PO'}</button>
         </div>
       </div>
     </>
@@ -551,7 +545,7 @@ const WarehouseForm = ({ mode='new', onNavigate }) => {
   return (
     <>
       <div style={{display:'flex',alignItems:'center',gap:14,marginBottom:16,flexWrap:'wrap'}}>
-        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('stock-warehouses')}><Icon name="arrow-left" size={14}/> Back to Warehouses</button>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('inventory/stores')}><Icon name="arrow-left" size={14}/> Back to Warehouses</button>
       </div>
       <PageHeader title={isEdit?'Edit Store / Warehouse':'New Store / Warehouse'} sub="Physical or rolling stock location."/>
       <div className="card" style={{padding:24}}>
@@ -563,8 +557,8 @@ const WarehouseForm = ({ mode='new', onNavigate }) => {
         <div className="field"><label>Address</label><textarea rows={2}/></div>
         <div className="field"><label>Manager</label><select>{['Sizwe Mthembu','Bongani Zulu','Johan Venter'].map(s=><option key={s}>{s}</option>)}</select></div>
         <div style={{display:'flex',justifyContent:'space-between',gap:8,marginTop:24,paddingTop:18,borderTop:'1px solid var(--border)'}}>
-          <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('stock-warehouses')}>Cancel</button>
-          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('stock-warehouses')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save Store'}</button>
+          <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('inventory/stores')}>Cancel</button>
+          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('inventory/stores')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save Store'}</button>
         </div>
       </div>
     </>
@@ -576,7 +570,7 @@ const BayForm = ({ mode='new', onNavigate }) => {
   return (
     <>
       <div style={{display:'flex',alignItems:'center',gap:14,marginBottom:16,flexWrap:'wrap'}}>
-        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('stock-bays')}><Icon name="arrow-left" size={14}/> Back to Bays</button>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('inventory/stores')}><Icon name="arrow-left" size={14}/> Back to Bays</button>
       </div>
       <PageHeader title={isEdit?'Edit Bay':'New Bay'} sub="Assign a bay within a store."/>
       <div className="card" style={{padding:24}}>
@@ -589,8 +583,8 @@ const BayForm = ({ mode='new', onNavigate }) => {
           <div className="field"><label>Capacity (units)</label><input type="number" defaultValue={isEdit?20:10}/></div>
         </div>
         <div style={{display:'flex',justifyContent:'space-between',gap:8,marginTop:24,paddingTop:18,borderTop:'1px solid var(--border)'}}>
-          <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('stock-bays')}>Cancel</button>
-          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('stock-bays')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save Bay'}</button>
+          <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('inventory/stores')}>Cancel</button>
+          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('inventory/stores')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save Bay'}</button>
         </div>
       </div>
     </>

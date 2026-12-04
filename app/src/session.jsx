@@ -15,60 +15,50 @@ const mgSignOut = () => {
 const mgTrialDays = (s) => s && s.trialStart ? Math.max(0, 14 - Math.floor((Date.now() - s.trialStart) / 86400000)) : null;
 Object.assign(window, { mgSession, mgUser, mgInitials, mgGreeting, mgSignOut });
 
-// Sidebar nav structure
-const NAV = [
-  { group: "Core", items: [
-    { id: "dashboard", label: "Dashboard", icon: "layout-dashboard" }
-  ]},
-  { group: "Customers", items: [
-    { id: "customers", label: "Customers", icon: "users" },
-    { id: "contacts", label: "Customer Contacts", icon: "contact" },
-    { id: "warranties", label: "Warranties", icon: "shield" }
-  ]},
-  { group: "Sales", items: [
-    { id: "new-enquiry", label: "New Enquiry", icon: "plus-circle" },
-    { id: "enquiries", label: "Open Enquiries", icon: "folder-open", badge: MG.navBadges().enquiries },
-    { id: "closed", label: "Closed Enquiries", icon: "folder-check" },
-    { id: "invoices", label: "Invoices", icon: "file-text" },
-    { id: "sage", label: "Accounting Sync", icon: "receipt" },
-    { id: "inspections", label: "Inspection Reports", icon: "clipboard-list" },
-    { id: "targets", label: "Sales Targets", icon: "target" },
-    { id: "templates", label: "Quote Templates", icon: "file-code" },
-    { id: "reports", label: "Reports", icon: "bar-chart-2" },
-    { id: "sales-master-data", label: "Master Data", icon: "database" }
-  ]},
-  { group: "Operations", items: [
-    { id: "debtors", label: "Debtors Management", icon: "credit-card" },
-    { id: "products", label: "Products & Pricing", icon: "package" },
-    { id: "projects", label: "Projects Module", icon: "briefcase" },
-    { id: "factory", label: "Factory", icon: "factory", badge: MG.navBadges().factory, alert: true },
-    { id: "stock", label: "Stock Control", icon: "boxes" }
-  ]},
-  { group: "Admin", items: [
-    { id: "staff", label: "Staff Records", icon: "users2" },
-    { id: "companies", label: "My Companies", icon: "building2" },
-    { id: "users", label: "Manage Users", icon: "user-cog" },
-    { id: "master-data", label: "Master Data", icon: "database" },
-    { id: "settings", label: "Settings", icon: "settings" }
-  ]}
-];
+// ===== NAVIGATION =====
+// The groups, settings menu, breadcrumbs and redirects live in src/routes.js (window.MGNAV),
+// so the sidebar, the header and the tests read one table.
+const NAV_BADGES = () => ({ ...MG.navBadges(), tasks: MG.taskCount() });
 
-const PAGE_META = {
-  "dashboard": { crumb: ["Home", "Dashboard"] },
-  "customers": { crumb: ["Home", "Customers", "Customer List"] },
-  "enquiries": { crumb: ["Home", "Sales", "Open Enquiries"] },
-  "enquiry-detail": { get crumb() { return ["Home", "Sales", "Enquiries", MG.enquiryDetail(MG.selected('job', MG.defaultDetailSeq())).ref]; } },
-  "products": { crumb: ["Home", "Operations", "Products & Pricing"] },
-  "stock": { crumb: ["Home", "Operations", "Stock Dispatch"] },
-  "projects": { crumb: ["Home", "Operations", "Project Bookings"] },
-  "factory": { crumb: ["Home", "Operations", "Factory"] },
-  "reports": { crumb: ["Home", "Sales", "Reports"] },
-  "sales-master-data": { crumb: ["Home", "Sales", "Master Data"] },
-  "master-data": { crumb: ["Home", "Admin", "Master Data"] },
-  "users": { crumb: ["Home", "Admin", "Manage Users"] }
+// Closes a popover when the user clicks outside it or presses Escape.
+const usePopover = () => {
+  const [open, setOpen] = React.useState(false);
+  const ref = React.useRef();
+  React.useEffect(() => {
+    if (!open) return;
+    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', close); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  return [open, setOpen, ref];
 };
 
-const Sidebar = ({ active, onNavigate, collapsed, setCollapsed, mobileOpen, setMobileOpen }) => (
+const SettingsMenu = ({ activeNav, onNavigate, collapsed, onPicked }) => {
+  const [open, setOpen, ref] = usePopover();
+  const inSettings = MGNAV.SETTINGS.items.some(i => i.id === activeNav);
+  return (
+    <span ref={ref} style={{ position: 'relative', display: 'inline-flex' }}>
+      <button className={`icon-btn${inSettings ? ' on' : ''}`} title="Settings" aria-label="Settings" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon name="settings" size={14}/>
+      </button>
+      {open && (
+        <div className="menu-pop settings-pop" style={collapsed ? { left: 'calc(100% + 10px)', bottom: -6 } : { right: -36, bottom: 'calc(100% + 10px)' }}>
+          <div className="menu-hd">Settings</div>
+          {MGNAV.SETTINGS.items.map(it => (
+            <button key={it.id} className={`menu-item${activeNav === it.id ? ' on' : ''}`} onClick={() => { setOpen(false); onPicked && onPicked(); onNavigate(it.id); }}>
+              <Icon name={it.icon} size={14}/> {it.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </span>
+  );
+};
+
+const Sidebar = ({ activeNav, onNavigate, collapsed, setCollapsed, mobileOpen, setMobileOpen }) => {
+  const badges = NAV_BADGES();
+  return (
   <aside className={`sidebar${collapsed ? ' collapsed' : ''}${mobileOpen ? ' mobile-open' : ''}`}>
     <div className="brand">
       <img className="brand-logo" src="assets/managem-logo-reversed.png" alt="ManaGEM"/>
@@ -80,19 +70,19 @@ const Sidebar = ({ active, onNavigate, collapsed, setCollapsed, mobileOpen, setM
       <Icon name="chevron-down" size={12} className="switch-arrow"/>
     </div>
     <nav className="nav">
-      {NAV.map(section => (
-        <div className="nav-section" key={section.group}>
-          <div className="nav-section-label">{section.group}</div>
+      {MGNAV.GROUPS.map(section => (
+        <div className="nav-section" key={section.id}>
+          <div className="nav-section-label">{section.label}</div>
           {section.items.map(item => (
             <div
               key={item.id}
-              className={`nav-item${active === item.id ? ' active' : ''}`}
+              className={`nav-item${activeNav === item.id ? ' active' : ''}`}
               onClick={() => { onNavigate(item.id); setMobileOpen(false); }}
               title={collapsed ? item.label : undefined}
             >
               <Icon name={item.icon} size={16} className="nav-icon"/>
               <span className="nav-label">{item.label}</span>
-              {item.badge && <span className={`nav-badge${item.alert ? ' alert' : ''}`}>{item.badge}</span>}
+              {item.badge && badges[item.badge] > 0 && <span className={`nav-badge${item.alert ? ' alert' : ''}`}>{badges[item.badge]}</span>}
             </div>
           ))}
         </div>
@@ -104,6 +94,7 @@ const Sidebar = ({ active, onNavigate, collapsed, setCollapsed, mobileOpen, setM
         <div className="nm">{mgUser().name}</div>
         <div className="rl">{mgUser().role}</div>
       </div>
+      <SettingsMenu activeNav={activeNav} onNavigate={onNavigate} collapsed={collapsed} onPicked={() => setMobileOpen(false)}/>
       <button className="icon-btn" title="Sign out" aria-label="Sign out" onClick={mgSignOut}><Icon name="log-out" size={14}/></button>
     </div>
     <button className="collapse-btn" onClick={() => setCollapsed(!collapsed)}>
@@ -111,9 +102,65 @@ const Sidebar = ({ active, onNavigate, collapsed, setCollapsed, mobileOpen, setM
       {!collapsed && <span>Collapse</span>}
     </button>
   </aside>
-);
+  );
+};
 
-const Topbar = ({ crumbs = [], onMenu }) => (
+// "+ New": only records that already have a create form (missing ones are in the report).
+const NEW_ITEMS = [
+  { label: 'Enquiry', icon: 'folder-open', route: 'new-enquiry' },
+  { label: 'Job', icon: 'briefcase', route: 'job-new' },
+];
+const NewMenu = ({ onNavigate }) => {
+  const [open, setOpen, ref] = usePopover();
+  return (
+    <span ref={ref} style={{ position: 'relative', display: 'inline-flex' }}>
+      <button className="btn btn-primary btn-sm" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="plus" size={13}/> New</button>
+      {open && (
+        <div className="menu-pop" style={{ right: 0, top: 'calc(100% + 6px)' }}>
+          {NEW_ITEMS.map(it => (
+            <button key={it.route} className="menu-item" onClick={() => { setOpen(false); onNavigate(it.route); }}><Icon name={it.icon} size={14}/> {it.label}</button>
+          ))}
+        </div>
+      )}
+    </span>
+  );
+};
+
+// Opens a task row's record.
+const openTask = (row, onNavigate) => { if (row.select) MG.select(row.select.kind, row.select.id); onNavigate(row.route); };
+
+const TaskBell = ({ onNavigate }) => {
+  const [open, setOpen, ref] = usePopover();
+  const groups = MG.myTasks();
+  const total = groups.reduce((s, g) => s + g.rows.length, 0);
+  return (
+    <span ref={ref} style={{ position: 'relative', display: 'inline-flex' }}>
+      <button className="bell" aria-label={`${total} tasks`} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon name="bell" size={16}/>{total > 0 && <span className="count">{total}</span>}
+      </button>
+      {open && (
+        <div className="menu-pop bell-pop" style={{ right: 0, top: 'calc(100% + 6px)' }}>
+          <div className="menu-hd">My tasks · {total}</div>
+          {groups.filter(g => g.rows.length).map(g => (
+            <div key={g.key} className="bell-group">
+              <div className="bell-group-hd"><Icon name={g.icon} size={12}/> {g.label} <span className="ct">{g.rows.length}</span></div>
+              {g.rows.slice(0, 2).map(r => (
+                <button key={r.id} className="menu-item" onClick={() => { setOpen(false); openTask(r, onNavigate); }}>
+                  <span className="mono" style={{ fontSize: 11.5, color: 'var(--sky)', minWidth: 84 }}>{r.ref}</span>
+                  <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.sub}</span>
+                </button>
+              ))}
+            </div>
+          ))}
+          <div className="menu-divider"/>
+          <button className="menu-item" style={{ justifyContent: 'center', color: 'var(--sky)', fontWeight: 600 }} onClick={() => { setOpen(false); onNavigate('tasks'); }}>View all tasks</button>
+        </div>
+      )}
+    </span>
+  );
+};
+
+const Topbar = ({ crumbs = [], onMenu, onNavigate }) => (
   <header className="topbar">
     <button className="menu-toggle" onClick={onMenu}><Icon name="menu" size={18}/></button>
     <div className="crumb">
@@ -130,7 +177,8 @@ const Topbar = ({ crumbs = [], onMenu }) => (
       <span className="kbd">⌘K</span>
     </div>
     <div className="topbar-right">
-      <button className="bell"><Icon name="bell" size={16}/><span className="dot"/></button>
+      <NewMenu onNavigate={onNavigate}/>
+      <TaskBell onNavigate={onNavigate}/>
       <span className="avatar" title={mgUser().name} style={{ background: 'linear-gradient(135deg,#0EA5E9,#6366F1)' }}>{mgInitials(mgUser().name)}</span>
     </div>
   </header>
@@ -158,15 +206,16 @@ const TrialBanner = () => {
 const Shell = ({ active, onNavigate, children }) => {
   const [collapsed, setCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
-  const meta = PAGE_META[active] || { crumb: ["Home"] };
+  const meta = MGNAV.routeMeta(active) || {};
+  const record = meta.record === 'job' ? MG.enquiryDetail(MG.selected('job', MG.defaultDetailSeq())).ref : null;
   return (
     <div className="app">
       <div className={`sidebar-overlay${mobileOpen ? ' open' : ''}`} onClick={() => setMobileOpen(false)}/>
-      <Sidebar active={active} onNavigate={onNavigate}
+      <Sidebar activeNav={meta.nav} onNavigate={onNavigate}
         collapsed={collapsed} setCollapsed={setCollapsed}
         mobileOpen={mobileOpen} setMobileOpen={setMobileOpen}/>
       <div className="main">
-        <Topbar crumbs={meta.crumb} onMenu={() => setMobileOpen(true)}/>
+        <Topbar crumbs={MGNAV.crumbsFor(active, record)} onMenu={() => setMobileOpen(true)} onNavigate={onNavigate}/>
         <main className="page"><TrialBanner/>{children}</main>
       </div>
     </div>
@@ -174,4 +223,4 @@ const Shell = ({ active, onNavigate, children }) => {
 };
 
 window.Shell = Shell;
-window.NAV = NAV;
+Object.assign(window, { openTask });

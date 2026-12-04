@@ -34,11 +34,11 @@ const Products = ({ tab = 'list', onNavigate }) => {
 
   const subTabs = [
     { id:'list',          label:'Product List',     route:'products',                ct: PRODUCTS.length },
-    { id:'variations',    label:'Variations',       route:'product-variations',      ct: PRODUCT_VARIATIONS.length },
-    { id:'components',    label:'Components',       route:'product-components',      ct: PRODUCT_COMPONENTS.length },
-    { id:'kits',          label:'Kits',             route:'product-kits',            ct: PRODUCT_KITS.length },
-    { id:'price-changes', label:'Price Changes',    route:'product-price-changes',   ct: PRICE_UPDATE.length },
-    { id:'sync',          label:'Sync with Sage',   route:'product-sync',            ct: SAGE_SYNC.length }
+    { id:'variations',    label:'Variations',       route:'products/variations',      ct: PRODUCT_VARIATIONS.length },
+    { id:'components',    label:'Components',       route:'products/components',      ct: PRODUCT_COMPONENTS.length },
+    { id:'kits',          label:'Kits',             route:'products/kits',            ct: PRODUCT_KITS.length },
+    { id:'price-changes', label:'Price Changes',    route:'products/price-changes',   ct: PRICE_UPDATE.length },
+    { id:'sync',          label:'Sync with Sage',   route:'products/sync',            ct: SAGE_SYNC.length }
   ];
 
   const titles = {
@@ -86,13 +86,7 @@ const Products = ({ tab = 'list', onNavigate }) => {
     <>
       <PageHeader title={titles[tab]} sub={subs[tab]} actions={primaryAction}/>
 
-      <div className="subtabs" style={{marginBottom:14}}>
-        {subTabs.map(t => (
-          <button key={t.id} className={`subtab${tab===t.id?' active':''}`} onClick={()=>onNavigate&&onNavigate(t.route)}>
-            {t.label} <span className="ct">{t.ct}</span>
-          </button>
-        ))}
-      </div>
+      <ModuleTabs tabs={subTabs} active={tab} onNavigate={onNavigate}/>
 
       <FilterToolbar
         search={search} setSearch={setSearch}

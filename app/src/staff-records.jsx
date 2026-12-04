@@ -33,11 +33,11 @@ const StaffRecords = ({ tab = 'members', onNavigate }) => {
   const [activeMaster, setActiveMaster] = React.useState('dept');
 
   const subTabs = [
-    { id:'members',  label:'Staff Members', route:'staff',         ct: STAFF_MEMBERS.length },
-    { id:'files',    label:'Staff Files',   route:'staff-files',   ct: STAFF_FILES.length },
-    { id:'rates',    label:'Project Rates', route:'staff-rates',   ct: PROJECT_RATES.length },
-    { id:'inactive', label:'Inactive / Deleted', route:'staff-inactive', ct: STAFF_DELETED.length },
-    { id:'master',   label:'Master Data',   route:'staff-master',  ct: null }
+    { id:'members',  label:'Staff Members', route:'settings/team',         ct: STAFF_MEMBERS.length },
+    { id:'files',    label:'Staff Files',   route:'settings/team/files',   ct: STAFF_FILES.length },
+    { id:'rates',    label:'Project Rates', route:'settings/team/rates',   ct: PROJECT_RATES.length },
+    { id:'inactive', label:'Inactive / Deleted', route:'settings/team/inactive', ct: STAFF_DELETED.length },
+    { id:'master',   label:'Master Data',   route:'settings/master-data',  ct: null }
   ];
 
   const titles = {
@@ -70,13 +70,7 @@ const StaffRecords = ({ tab = 'members', onNavigate }) => {
     <>
       <PageHeader title={titles[tab]} sub={subs[tab]} actions={primary[tab]}/>
 
-      <div className="subtabs" style={{marginBottom:14, overflowX:'auto', flexWrap:'nowrap'}}>
-        {subTabs.map(t => (
-          <button key={t.id} className={`subtab${tab===t.id?' active':''}`} onClick={()=>onNavigate&&onNavigate(t.route)}>
-            {t.label}{t.ct !== null && <span className="ct">{t.ct}</span>}
-          </button>
-        ))}
-      </div>
+      <ModuleTabs tabs={subTabs} active={tab} onNavigate={onNavigate}/>
 
       {tab !== 'master' && (
         <FilterToolbar search={search} setSearch={setSearch}
@@ -286,7 +280,7 @@ const StaffMemberForm = ({ mode='new', onNavigate }) => {
   return (
     <>
       <div style={{display:'flex', alignItems:'center', gap:14, marginBottom:16, flexWrap:'wrap'}}>
-        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('staff')}><Icon name="arrow-left" size={14}/> Back to Staff</button>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('settings/team')}><Icon name="arrow-left" size={14}/> Back to Staff</button>
         {isEdit && <span className="mono" style={{fontSize:14, fontWeight:600}}>EMP-001</span>}
       </div>
       <PageHeader title={isEdit?'Edit Staff Member':'New Staff Member'} sub={isEdit?'Update employment details.':'Add a new employee or contractor.'}/>
@@ -330,10 +324,10 @@ const StaffMemberForm = ({ mode='new', onNavigate }) => {
         </div>
         <div style={{display:'flex', justifyContent:'space-between', gap:8, marginTop:24, paddingTop:18, borderTop:'1px solid var(--border)'}}>
           <div style={{display:'flex', gap:8}}>
-            <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('staff')}>Cancel</button>
+            <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('settings/team')}>Cancel</button>
             {isEdit && <button className="btn btn-secondary" style={{color:'var(--red)', borderColor:'#FECACA'}}><Icon name="trash" size={14}/> Deactivate</button>}
           </div>
-          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('staff')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save Staff Member'}</button>
+          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('settings/team')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save Staff Member'}</button>
         </div>
       </div>
     </>
@@ -345,7 +339,7 @@ const StaffFileForm = ({ onNavigate }) => {
   return (
     <>
       <div style={{display:'flex', alignItems:'center', gap:14, marginBottom:16, flexWrap:'wrap'}}>
-        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('staff-files')}><Icon name="arrow-left" size={14}/> Back to Staff Files</button>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('settings/team/files')}><Icon name="arrow-left" size={14}/> Back to Staff Files</button>
       </div>
       <PageHeader title="Upload Staff File" sub="Attach a document to an employee's record."/>
       <div className="card" style={{padding:24}}>
@@ -367,8 +361,8 @@ const StaffFileForm = ({ onNavigate }) => {
         </div>
         <div className="field" style={{margin:0}}><label>Notes</label><textarea rows={3} placeholder="Any context about this document..."/></div>
         <div style={{display:'flex', justifyContent:'space-between', gap:8, marginTop:24, paddingTop:18, borderTop:'1px solid var(--border)'}}>
-          <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('staff-files')}>Cancel</button>
-          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('staff-files')}><Icon name="upload" size={14}/> Upload File</button>
+          <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('settings/team/files')}>Cancel</button>
+          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('settings/team/files')}><Icon name="upload" size={14}/> Upload File</button>
         </div>
       </div>
     </>
@@ -380,7 +374,7 @@ const StaffRateForm = ({ mode='new', onNavigate }) => {
   return (
     <>
       <div style={{display:'flex', alignItems:'center', gap:14, marginBottom:16, flexWrap:'wrap'}}>
-        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('staff-rates')}><Icon name="arrow-left" size={14}/> Back to Project Rates</button>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('settings/team/rates')}><Icon name="arrow-left" size={14}/> Back to Project Rates</button>
         {isEdit && <span className="mono" style={{fontSize:14, fontWeight:600}}>PR-001</span>}
       </div>
       <PageHeader title={isEdit?'Edit Project Rate':'New Project Rate'} sub={isEdit?'Update rates for this role.':'Set a new role rate and travel allowance.'}/>
@@ -411,10 +405,10 @@ const StaffRateForm = ({ mode='new', onNavigate }) => {
         <div className="field"><label>Notes</label><textarea rows={3}/></div>
         <div style={{display:'flex', justifyContent:'space-between', gap:8, marginTop:24, paddingTop:18, borderTop:'1px solid var(--border)'}}>
           <div style={{display:'flex', gap:8}}>
-            <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('staff-rates')}>Cancel</button>
+            <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('settings/team/rates')}>Cancel</button>
             {isEdit && <button className="btn btn-secondary" style={{color:'var(--red)', borderColor:'#FECACA'}}><Icon name="trash" size={14}/> Delete</button>}
           </div>
-          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('staff-rates')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save Rate'}</button>
+          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('settings/team/rates')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save Rate'}</button>
         </div>
       </div>
     </>

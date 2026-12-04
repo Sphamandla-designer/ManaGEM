@@ -30,9 +30,9 @@ const QT_LOGOS = [
 const QuoteTemplatesHost = ({ tab = 'templates', onNavigate }) => {
   const [search, setSearch] = React.useState('');
   const subTabs = [
-    { id:'templates', label:'Quote Templates', route:'templates',       ct:QT_TEMPLATES.length },
-    { id:'items',     label:'Quote Items',     route:'template-items',  ct:QT_ITEMS.length },
-    { id:'logos',     label:'Quote Logos',     route:'template-logos',  ct:QT_LOGOS.length }
+    { id:'templates', label:'Quote Templates', route:'settings/quote-templates',       ct:QT_TEMPLATES.length },
+    { id:'items',     label:'Quote Items',     route:'settings/quote-templates/items',  ct:QT_ITEMS.length },
+    { id:'logos',     label:'Quote Logos',     route:'settings/quote-templates/logos',  ct:QT_LOGOS.length }
   ];
 
   const title = tab === 'items' ? 'Quote Template Items'
@@ -56,13 +56,7 @@ const QuoteTemplatesHost = ({ tab = 'templates', onNavigate }) => {
           {primaryAction}
         </>}/>
 
-      <div className="subtabs" style={{marginBottom:16}}>
-        {subTabs.map(t => (
-          <button key={t.id} className={`subtab${tab===t.id?' active':''}`} onClick={() => onNavigate && onNavigate(t.route)}>
-            {t.label} <span className="ct">{t.ct}</span>
-          </button>
-        ))}
-      </div>
+      <ModuleTabs tabs={subTabs} active={tab} onNavigate={onNavigate}/>
 
       <FilterToolbar
         search={search} setSearch={setSearch}
@@ -199,7 +193,7 @@ const QuoteTemplateForm = ({ mode = 'new', onNavigate }) => {
   return (
     <>
       <div style={{display:'flex', alignItems:'center', gap:14, marginBottom:16, flexWrap:'wrap'}}>
-        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('templates')}>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('settings/quote-templates')}>
           <Icon name="arrow-left" size={14}/> Back to Quote Templates
         </button>
         {isEdit && <span className="mono" style={{fontSize:14, fontWeight:600}}>{seed.id}</span>}
@@ -263,14 +257,14 @@ const QuoteTemplateForm = ({ mode = 'new', onNavigate }) => {
 
         <div style={{display:'flex', justifyContent:'space-between', gap:8, marginTop:24, paddingTop:18, borderTop:'1px solid var(--border)'}}>
           <div style={{display:'flex', gap:8}}>
-            <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('templates')}>Cancel</button>
+            <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('settings/quote-templates')}>Cancel</button>
             {isEdit && <button className="btn btn-secondary" style={{color:'var(--red)', borderColor:'#FECACA'}}>
               <Icon name="trash" size={14}/> Delete Template
             </button>}
           </div>
           <div style={{display:'flex', gap:8}}>
             <button className="btn btn-secondary"><Icon name="eye" size={14}/> Preview</button>
-            <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('templates')}>
+            <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('settings/quote-templates')}>
               <Icon name="check" size={14}/> {isEdit ? 'Save Changes' : 'Save Template'}
             </button>
           </div>
@@ -292,7 +286,7 @@ const QuoteItemForm = ({ mode = 'new', onNavigate }) => {
   return (
     <>
       <div style={{display:'flex', alignItems:'center', gap:14, marginBottom:16, flexWrap:'wrap'}}>
-        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('template-items')}>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('settings/quote-templates/items')}>
           <Icon name="arrow-left" size={14}/> Back to Quote Items
         </button>
         {isEdit && <span className="mono" style={{fontSize:14, fontWeight:600}}>{seed.id}</span>}
@@ -350,12 +344,12 @@ const QuoteItemForm = ({ mode = 'new', onNavigate }) => {
 
         <div style={{display:'flex', justifyContent:'space-between', gap:8, marginTop:24, paddingTop:18, borderTop:'1px solid var(--border)'}}>
           <div style={{display:'flex', gap:8}}>
-            <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('template-items')}>Cancel</button>
+            <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('settings/quote-templates/items')}>Cancel</button>
             {isEdit && <button className="btn btn-secondary" style={{color:'var(--red)', borderColor:'#FECACA'}}>
               <Icon name="trash" size={14}/> Delete Item
             </button>}
           </div>
-          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('template-items')}>
+          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('settings/quote-templates/items')}>
             <Icon name="check" size={14}/> {isEdit ? 'Save Changes' : 'Save Item'}
           </button>
         </div>
@@ -375,7 +369,7 @@ const QuoteLogoForm = ({ mode = 'new', onNavigate }) => {
   return (
     <>
       <div style={{display:'flex', alignItems:'center', gap:14, marginBottom:16, flexWrap:'wrap'}}>
-        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('template-logos')}>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('settings/quote-templates/logos')}>
           <Icon name="arrow-left" size={14}/> Back to Quote Logos
         </button>
         {isEdit && <span className="mono" style={{fontSize:14, fontWeight:600}}>{seed.id}</span>}
@@ -425,12 +419,12 @@ const QuoteLogoForm = ({ mode = 'new', onNavigate }) => {
 
         <div style={{display:'flex', justifyContent:'space-between', gap:8, marginTop:24, paddingTop:18, borderTop:'1px solid var(--border)'}}>
           <div style={{display:'flex', gap:8}}>
-            <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('template-logos')}>Cancel</button>
+            <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('settings/quote-templates/logos')}>Cancel</button>
             {isEdit && <button className="btn btn-secondary" style={{color:'var(--red)', borderColor:'#FECACA'}}>
               <Icon name="trash" size={14}/> Delete Logo
             </button>}
           </div>
-          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('template-logos')}>
+          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('settings/quote-templates/logos')}>
             <Icon name="check" size={14}/> {isEdit ? 'Save Changes' : 'Save Logo'}
           </button>
         </div>

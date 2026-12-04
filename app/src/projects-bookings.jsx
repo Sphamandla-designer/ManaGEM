@@ -18,11 +18,11 @@ const Projects = () => {
         </>}
       />
 
-      <div className="subtabs">
-        <button className="subtab">Active Projects</button>
-        <button className="subtab active">Bookings</button>
-        <button className="subtab">Bookings Report</button>
-        <button className="subtab">Calendar</button>
+      <div className="tabs">
+        <button className="tab">Active Projects</button>
+        <button className="tab active">Bookings</button>
+        <button className="tab">Bookings Report</button>
+        <button className="tab">Calendar</button>
       </div>
 
       <div className="mini-stats">

@@ -278,11 +278,11 @@ const Dashboard = ({ onNavigate }) => {
         <div className="card">
           <div className="card-hd">
             <h3>Current Projects</h3>
-            <a href="#" onClick={(e) => {e.preventDefault();onNavigate('projects');}}>View all projects →</a>
+            <a href="#" onClick={(e) => {e.preventDefault();onNavigate('site-jobs');}}>View all projects →</a>
           </div>
           <div style={{ padding: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }} className="proj-grid">
             {MG.projectCards().map((p, i) => (
-              <div key={i} onClick={() => { MG.select('job', p.seq); onNavigate('projects'); }} style={{
+              <div key={i} onClick={() => { MG.select('job', p.seq); onNavigate('site-jobs'); }} style={{
                 border: '1px solid var(--border)',
                 borderRadius: 10,
                 padding: 14,
@@ -347,7 +347,7 @@ const Dashboard = ({ onNavigate }) => {
           <div className="card">
             <div className="card-hd">
               <h3>Open Bookings This Week</h3>
-              <a href="#" onClick={(e) => {e.preventDefault();onNavigate('projects');}}>View calendar →</a>
+              <a href="#" onClick={(e) => {e.preventDefault();onNavigate('site-jobs');}}>View calendar →</a>
             </div>
             <div>
               {MG.bookingsThisWeek().
@@ -374,7 +374,7 @@ const Dashboard = ({ onNavigate }) => {
         <div className="qa-grid">
           {[
           { i: 'plus-circle', t: 'New Enquiry', s: 'Capture a sales lead', go: 'enquiries' },
-          { i: 'truck', t: 'Dispatch Stock', s: 'Send material to job', go: 'stock' },
+          { i: 'truck', t: 'Dispatch Stock', s: 'Send material to job', go: 'inventory' },
           { i: 'file-text', t: 'Create Invoice', s: 'Bill a completed job', go: 'enquiries' },
           { i: 'bar-chart-2', t: 'View Reports', s: 'Sales & operations', go: 'reports' }].
           map((q, i) =>

@@ -207,7 +207,7 @@ export const enquiryRows = (db = DB, today = TODAY) => db.jobs
 export const PIPELINE_STAGES = ['New Lead', 'Quoted', 'Deposit Paid', 'In Progress', 'Invoiced'];
 
 // ---------- paging ----------
-export const PER_PAGE = 10;
+export const PER_PAGE = 25;
 /** The rows on page `page` (1-based) of a result set; the Pager shows the same range. */
 export const pageOf = (rows, page = 1, perPage = PER_PAGE) => {
   const pages = Math.max(1, Math.ceil(rows.length / perPage));
@@ -849,3 +849,100 @@ export const userRows = (db = DB, today = TODAY) => db.users.map((u) => {
   const s = db.staffById.get(u.staffId), [fn, ...ln] = s.name.split(' ');
   return { fn, ln: ln.join(' '), username: u.username, email: s.email, role: u.access, login: loginLabel(u.lastLoginAt, today), active: !!u.active, inspect: !!(u.permissions && u.permissions.inspect) };
 });
+
+// ---------- quotes (Sell › Quotes) ----------
+/**
+ * One row per quote, newest first. The row shows the version that counts (the accepted one,
+ * else the latest issued, else the draft). Status is that version's status; a quote on a
+ * job that was lost or cancelled is Declined in the data. Value in cents, ex VAT.
+ */
+export const quoteRows = (db = DB, today = TODAY) => db.quotes
+  .filter((q) => enquiryOf(db, db.jobBySeq.get(q.seq)).receivedAt.slice(0, 10) <= today)
+  .map((q) => {
+    const j = db.jobBySeq.get(q.seq);
+    const v = countingVersion(q, today) || q.versions.slice(-1)[0];
+    const status = versionStatus(q, v, today);
+    const issued = q.versions.filter((x) => x.issuedOn && x.issuedOn <= today);
+    return {
+      seq: q.seq, ref: quoteNo(q.seq), version: `v${v.v}`, versions: Math.max(issued.length, 1),
+      job: jobRef(db, j), title: j.title, customer: customerName(db, j), rep: staffName(db, j.repId),
+      value: versionValue(db, v), status, issuedOn: v.issuedOn, issued: fmtDay(v.issuedOn),
+      expiresOn: v.validUntil, expires: fmtDay(v.validUntil),
+      daysLeft: status === 'Sent' ? daysBetween(today, v.validUntil) : null,
+    };
+  })
+  .sort((a, b) => ((b.issuedOn || '9') < (a.issuedOn || '9') ? -1 : (b.issuedOn || '9') > (a.issuedOn || '9') ? 1 : b.seq - a.seq));
+export const QUOTE_TABS = {
+  open: (r) => r.status === 'Sent' || r.status === 'Draft',
+  accepted: (r) => r.status === 'Accepted',
+  declined: (r) => r.status === 'Declined',
+  expired: (r) => r.status === 'Expired',
+  all: () => true,
+};
+
+// ---------- my tasks (Home › My tasks, and the header bell) ----------
+export const TASK_DAYS = 7;
+/**
+ * Everything that needs someone to act, grouped by type, each row pointing at its record.
+ * { key, label, icon, rows: [{ id, ref, title, sub, when, route, select? }] }
+ * route is where the row opens; select = { kind, id } for screens that show a picked record.
+ */
+export const myTasks = (db = DB, today = TODAY) => {
+  const soon = addDays(today, TASK_DAYS), weekAgo = addDays(today, -TASK_DAYS);
+  const jobRow = (j, sub, when) => ({ id: jobRef(db, j), ref: jobRef(db, j), title: `${customerName(db, j)} — ${j.title}`, sub, when, route: 'enquiry-detail', select: { kind: 'job', id: j.seq } });
+  const live = db.jobs.filter((j) => enquiryOf(db, j).receivedAt.slice(0, 10) <= today);
+
+  // Open enquiries whose latest activity (any timeline event) is more than 7 days old.
+  const followUp = live.filter((j) => isOpenEnquiry(db, j, today)).map((j) => ({ j, last: jobTimeline(db, j, today)[0].at.slice(0, 10) }))
+    .filter((x) => x.last < weekAgo).sort((a, b) => (a.last < b.last ? -1 : 1))
+    .map(({ j, last }) => jobRow(j, `No activity for ${daysBetween(last, today)} days`, `Last activity ${fmtDay(last)}`));
+  // Quotes out with the customer that expire in the next 7 days (today included).
+  const expiring = quoteRows(db, today).filter((r) => r.status === 'Sent' && r.expiresOn >= today && r.expiresOn <= soon)
+    .sort((a, b) => (a.expiresOn < b.expiresOn ? -1 : 1))
+    .map((r) => ({ ...jobRow(db.jobBySeq.get(r.seq), `${r.ref} ${r.version} · ${formatMoney(r.value)}`, r.daysLeft === 0 ? 'Expires today' : `Expires ${fmtDay(r.expiresOn)}`), id: r.ref, ref: r.ref }));
+  // Inspection reports still in draft.
+  const drafts = db.inspections.filter((i) => i.status === 'Draft' && i.scheduledOn <= today).sort((a, b) => (a.scheduledOn < b.scheduledOn ? -1 : 1)).map((i) => {
+    const j = db.jobBySeq.get(i.seq), ref = `IR-${String(i.seq).padStart(4, '0')}-${i.n}`;
+    return { id: ref, ref, title: `${customerName(db, j)} — ${j.title}`, sub: `Inspector ${staffName(db, i.inspectorId)}`, when: `Inspection ${fmtDay(i.scheduledOn)}`, route: 'inspection-view', select: { kind: 'inspection', id: ref } };
+  });
+  // Completed without the customer's sign-off (ASSUMPTIONS 10c).
+  const signOff = live.filter((j) => awaitingSignOff(j, today) && !['lost', 'cancelled'].includes(jobStage(db, j, today)))
+    .map((j) => jobRow(j, `QC by ${staffName(db, j.completion.qcById)}`, `Completed ${fmtDay(j.completion.on)}`));
+  // Completed work with no final invoice yet.
+  const toInvoice = live.filter((j) => jobStage(db, j, today) === 'completed')
+    .map((j) => jobRow(j, `Quote value ${formatMoney(jobValue(db, j, today))}`, `Completed ${fmtDay(j.completion.on)}`));
+  const invRow = (i, sub, when) => { const j = db.jobBySeq.get(i.seq); return { id: i.no, ref: i.no, title: `${customerName(db, j)} — ${j.title}`, sub, when, route: `invoices?q=${i.no}` }; };
+  // Overdue invoices, most overdue first.
+  const overdueRows = overdueInvoices(db, today).sort((a, b) => (a.dueOn < b.dueOn ? -1 : 1))
+    .map((i) => invRow(i, `${formatMoney(invoiceBalance(db, i, today))} due`, `${daysBetween(i.dueOn, today)} days overdue`));
+  // Invoices the accounting system rejected.
+  const syncErrors = db.invoices.filter((i) => i.issuedOn <= today && i.sage && i.sage.status === 'Error')
+    .map((i) => invRow(i, i.sage.error || 'Sync failed', `Issued ${fmtDay(i.issuedOn)}`));
+
+  return [
+    { key: 'follow-up', label: 'Enquiries with no follow-up in 7 days', icon: 'phone', rows: followUp },
+    { key: 'expiring', label: 'Quotes expiring within 7 days', icon: 'clock', rows: expiring },
+    { key: 'inspections', label: 'Inspections in draft', icon: 'clipboard-list', rows: drafts },
+    { key: 'sign-off', label: 'Completed jobs awaiting sign-off', icon: 'check-circle', rows: signOff },
+    { key: 'to-invoice', label: 'Jobs ready to invoice', icon: 'file-text', rows: toInvoice },
+    { key: 'overdue', label: 'Overdue invoices', icon: 'alert-triangle', rows: overdueRows },
+    { key: 'sync-errors', label: 'Accounting sync errors', icon: 'refresh', rows: syncErrors },
+  ];
+};
+export const taskCount = (db = DB, today = TODAY) => myTasks(db, today).reduce((s, g) => s + g.rows.length, 0);
+
+// ---------- invoices: accounting sync status ----------
+/** Sync state per invoice number: Synced | Pending | Error | null (never sent). */
+export const invoiceSync = (db = DB, today = TODAY) => new Map(db.invoices.filter((i) => i.issuedOn <= today)
+  .map((i) => [i.no, i.sage ? { status: i.sage.status, ref: i.sage.ref || null, error: i.sage.error || null, synced: i.sage.status === 'Synced' ? syncedLabel(i.sage.syncedAt, today) : null } : null]));
+export const syncIssueCounts = (db = DB, today = TODAY) => {
+  const s = [...invoiceSync(db, today).values()].filter(Boolean);
+  return { errors: s.filter((x) => x.status === 'Error').length, pending: s.filter((x) => x.status === 'Pending').length, synced: s.filter((x) => x.status === 'Synced').length, total: s.length };
+};
+
+// ---------- settings › company ----------
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const companyRows = (db = DB) => db.companies.map((c) => ({
+  id: c.id, name: c.name, prefix: c.jobPrefix, accounting: c.accounting, vat: `${c.vatRatePct}%`, deposit: `${c.depositPct}%`, fyStart: MONTH_NAMES[c.fyStartMonth - 1],
+  customers: db.customers.filter((x) => x.companyId === c.id).length, jobs: db.jobs.filter((x) => x.companyId === c.id).length,
+}));

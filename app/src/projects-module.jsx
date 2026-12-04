@@ -11,33 +11,31 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
 
   // group 1 — Jobs
   const jobsTabs = [
-    { id:'current',  label:'Current Jobs',     route:'projects-current',  ct: JOBS.filter(j=>j.status==='Current').length },
-    { id:'pending',  label:'Pending',          route:'projects-pending',  ct: JOBS.filter(j=>j.status==='Pending').length },
-    { id:'closed',   label:'Closed',           route:'projects-closed',   ct: JOBS.filter(j=>j.status==='Closed').length },
-    { id:'deleted',  label:'Deleted',          route:'projects-deleted',  ct: JOBS.filter(j=>j.status==='Deleted').length },
-    { id:'reports',  label:'Projects Reports', route:'projects-reports',  ct: null }
+    { id:'current',  label:'Current Jobs',     route:'site-jobs',  ct: JOBS.filter(j=>j.status==='Current').length },
+    { id:'pending',  label:'Pending',          route:'site-jobs/pending',  ct: JOBS.filter(j=>j.status==='Pending').length },
+    { id:'closed',   label:'Closed',           route:'site-jobs/closed',   ct: JOBS.filter(j=>j.status==='Closed').length },
+    { id:'deleted',  label:'Deleted',          route:'site-jobs/deleted',  ct: JOBS.filter(j=>j.status==='Deleted').length },
+    { id:'reports',  label:'Projects Reports', route:'site-jobs/reports',  ct: null }
   ];
   // group 2 — Bookings
   const bookingsTabs = [
-    { id:'bookings',         label:'Bookings',          route:'bookings',          ct: PROJECT_BOOKINGS.length },
-    { id:'booking-reports',  label:'Booking Reports',   route:'bookings-reports',  ct: null },
-    { id:'calendar',         label:'Calendar',          route:'bookings-calendar', ct: null },
-    { id:'sage-imports',     label:'Sage Imports',      route:'bookings-sage',     ct: PROJECT_BOOKINGS.filter(b=>b.sage==='Pending').length || null },
-    { id:'sage-settings',    label:'Sage Settings',     route:'bookings-settings', ct: null }
+    { id:'bookings',         label:'Bookings',          route:'schedule',          ct: PROJECT_BOOKINGS.length },
+    { id:'booking-reports',  label:'Booking Reports',   route:'schedule/reports',  ct: null },
+    { id:'calendar',         label:'Calendar',          route:'schedule/calendar', ct: null },
+    { id:'sage-imports',     label:'Sage Imports',      route:'schedule/sage-imports',     ct: PROJECT_BOOKINGS.filter(b=>b.sage==='Pending').length || null }
+    // Sage Settings moved to Settings › Integrations.
   ];
 
   const inJobs = jobsTabs.some(t => t.id === tab);
-  const inBookings = bookingsTabs.some(t => t.id === tab);
 
   const title = inJobs
     ? (tab==='reports' ? 'Projects Reports' : tab==='current' ? 'Current Jobs' : tab==='pending' ? 'Pending Jobs' : tab==='closed' ? 'Closed Jobs' : 'Deleted Jobs')
     : tab === 'bookings' ? 'Bookings'
     : tab === 'booking-reports' ? 'Booking Reports'
     : tab === 'calendar' ? 'Calendar'
-    : tab === 'sage-imports' ? 'Sage Imports'
-    : 'Sage Settings';
+    : 'Sage Imports';
 
-  const sub = inJobs ? 'Project work currently active or in the pipeline' : 'Scheduled bookings, calendar and Sage Accounting sync';
+  const sub = inJobs ? 'Project work currently active or in the pipeline' : 'Scheduled bookings, calendar and Sage imports';
 
   const filteredJobs = JOBS.filter(j => {
     if (tab==='current' && j.status !== 'Current') return false;
@@ -48,11 +46,14 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
     return (j.id+j.customer+j.desc+(j.foreman||'')).toLowerCase().includes(search.toLowerCase());
   });
 
+  const filteredBookings = PROJECT_BOOKINGS.filter(b => !search || (b.id+b.customer+b.address).toLowerCase().includes(search.toLowerCase()));
+  const [pageRows, pager] = usePaged(inJobs ? filteredJobs : tab === 'sage-imports' ? PROJECT_BOOKINGS : filteredBookings, tab);
+
   const primary = tab === 'bookings'
     ? <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('booking-new')}><Icon name="plus" size={14}/> New Booking</button>
     : tab === 'sage-imports'
     ? <button className="btn btn-primary"><Icon name="refresh" size={14}/> Import from Sage</button>
-    : tab === 'sage-settings' || tab === 'calendar' || tab === 'reports' || tab === 'booking-reports'
+    : tab === 'calendar' || tab === 'reports' || tab === 'booking-reports'
     ? null
     : <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('job-new')}><Icon name="plus" size={14}/> New Job</button>;
 
@@ -60,19 +61,7 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
     <>
       <PageHeader title={title} sub={sub} actions={primary}/>
 
-      {/* GROUP SELECTOR */}
-      <div style={{display:'flex', gap:0, marginBottom:14, background:'var(--slate-100)', padding:3, borderRadius:8, width:'fit-content'}}>
-        <button onClick={()=>onNavigate&&onNavigate('projects-current')} style={{padding:'7px 14px', borderRadius:6, fontSize:12.5, fontWeight:600, background: inJobs ? 'white':'transparent', color: inJobs ? 'var(--text)':'var(--slate-600)', boxShadow: inJobs ? '0 1px 2px rgba(15,23,42,0.06)':'none'}}>Jobs</button>
-        <button onClick={()=>onNavigate&&onNavigate('bookings')} style={{padding:'7px 14px', borderRadius:6, fontSize:12.5, fontWeight:600, background: inBookings ? 'white':'transparent', color: inBookings ? 'var(--text)':'var(--slate-600)', boxShadow: inBookings ? '0 1px 2px rgba(15,23,42,0.06)':'none'}}>Bookings &amp; Calendar</button>
-      </div>
-
-      <div className="subtabs" style={{marginBottom:14}}>
-        {(inJobs ? jobsTabs : bookingsTabs).map(t => (
-          <button key={t.id} className={`subtab${tab===t.id?' active':''}`} onClick={()=>onNavigate&&onNavigate(t.route)}>
-            {t.label}{t.ct !== null && t.ct !== undefined && <span className="ct">{t.ct}</span>}
-          </button>
-        ))}
-      </div>
+      <ModuleTabs tabs={(inJobs ? jobsTabs : bookingsTabs)} active={tab} onNavigate={onNavigate}/>
 
       {(tab==='current' || tab==='pending' || tab==='closed' || tab==='deleted') && (
         <>
@@ -88,7 +77,7 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
                   <th style={{width:40}}></th>
                 </tr></thead>
                 <tbody>
-                  {filteredJobs.map(j=>(
+                  {pageRows.map(j=>(
                     <tr key={j.id} className={j.status==='Deleted'?'muted':''}>
                       <td data-label="Job" className="cell-mono link" style={{fontWeight:600}}>{j.id}</td>
                       <td data-label="Customer" className="cell-bold full">{j.customer}</td>
@@ -117,6 +106,7 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
                 </tbody>
               </table>
             </div>
+            {pager}
           </div>
         </>
       )}
@@ -157,7 +147,7 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
                   <th>Sage</th><th style={{width:40}}></th>
                 </tr></thead>
                 <tbody>
-                  {PROJECT_BOOKINGS.filter(b => !search || (b.id+b.customer+b.address).toLowerCase().includes(search.toLowerCase())).map(b=>(
+                  {pageRows.map(b=>(
                     <tr key={b.id}>
                       <td data-label="Booking" className="cell-mono link" style={{fontWeight:600}}>{b.id}</td>
                       <td data-label="Customer" className="cell-bold">{b.customer}</td>
@@ -178,6 +168,7 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
                 </tbody>
               </table>
             </div>
+            {pager}
           </div>
         </>
       )}
@@ -247,7 +238,7 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
                 <th>Booking</th><th>Customer</th><th>Start</th><th>Status</th><th>Sage Status</th><th style={{width:40}}></th>
               </tr></thead>
               <tbody>
-                {PROJECT_BOOKINGS.map(b=>(
+                {pageRows.map(b=>(
                   <tr key={b.id}>
                     <td data-label="Booking" className="cell-mono link">{b.id}</td>
                     <td data-label="Customer" className="cell-bold full">{b.customer}</td>
@@ -262,11 +253,17 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
                 ))}
               </tbody>
             </table>
+            {pager}
           </div>
         </>
       )}
 
-      {tab === 'sage-settings' && (
+    </>
+  );
+};
+
+// Sage connection settings for bookings (was Projects › Sage Settings; now Settings › Integrations).
+const SageSettingsCard = () => (
         <div className="card" style={{padding:24}}>
           <h3 style={{margin:'0 0 16px', fontSize:14, color:'var(--slate-700)'}}>Sage Integration Settings</h3>
           <div style={{display:'flex', alignItems:'center', gap:10, padding:'10px 14px', background:'var(--emerald-light)', borderRadius:8, marginBottom:18, fontSize:12.5}}>
@@ -302,17 +299,14 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
             <button className="btn btn-primary"><Icon name="save" size={14}/> Save Settings</button>
           </div>
         </div>
-      )}
-    </>
-  );
-};
+);
 
 const JobForm = ({ mode='new', onNavigate }) => {
   const isEdit = mode==='edit';
   return (
     <>
       <div style={{display:'flex',alignItems:'center',gap:14,marginBottom:16,flexWrap:'wrap'}}>
-        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('projects-current')}><Icon name="arrow-left" size={14}/> Back to Jobs</button>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('site-jobs')}><Icon name="arrow-left" size={14}/> Back to Jobs</button>
         {isEdit && <span className="mono" style={{fontSize:14,fontWeight:600}}>J-2026-0042</span>}
       </div>
       <PageHeader title={isEdit?'Edit Job':'New Job'} sub={isEdit?'Update job details and assignment.':'Create a new project / job.'}/>
@@ -333,8 +327,8 @@ const JobForm = ({ mode='new', onNavigate }) => {
         </div>
         <div className="field"><label>Notes</label><textarea rows={3} placeholder="Internal notes..."/></div>
         <div style={{display:'flex',justifyContent:'space-between',gap:8,marginTop:24,paddingTop:18,borderTop:'1px solid var(--border)'}}>
-          <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('projects-current')}>Cancel</button>
-          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('projects-current')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save Job'}</button>
+          <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('site-jobs')}>Cancel</button>
+          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('site-jobs')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save Job'}</button>
         </div>
       </div>
     </>
@@ -346,7 +340,7 @@ const BookingForm = ({ mode='new', onNavigate }) => {
   return (
     <>
       <div style={{display:'flex',alignItems:'center',gap:14,marginBottom:16,flexWrap:'wrap'}}>
-        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('bookings')}><Icon name="arrow-left" size={14}/> Back to Bookings</button>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('schedule')}><Icon name="arrow-left" size={14}/> Back to Bookings</button>
         {isEdit && <span className="mono" style={{fontSize:14,fontWeight:600}}>B-2026-0084</span>}
       </div>
       <PageHeader title={isEdit?'Edit Booking':'New Booking'} sub={isEdit?'Update booking schedule and foreman.':'Schedule a new project booking.'}/>
@@ -369,12 +363,12 @@ const BookingForm = ({ mode='new', onNavigate }) => {
         </div>
         <div className="field"><label>Notes</label><textarea rows={3}/></div>
         <div style={{display:'flex',justifyContent:'space-between',gap:8,marginTop:24,paddingTop:18,borderTop:'1px solid var(--border)'}}>
-          <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('bookings')}>Cancel</button>
-          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('bookings')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save Booking'}</button>
+          <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('schedule')}>Cancel</button>
+          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('schedule')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save Booking'}</button>
         </div>
       </div>
     </>
   );
 };
 
-Object.assign(window, { ProjectsModule, JobForm, BookingForm });
+Object.assign(window, { ProjectsModule, JobForm, BookingForm, SageSettingsCard });

@@ -23,8 +23,8 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
 
   const subTabs = [
     { id:'debtors',    label:'Debtors Management',  route:'debtors',            ct: DEBTORS.filter(d=>d.balance>0).length },
-    { id:'receipts',   label:'Customer Receipts',   route:'debtors-receipts',   ct: RECEIPTS.length },
-    { id:'statements', label:'Customer Statements', route:'debtors-statements', ct: STATEMENTS.length }
+    { id:'receipts',   label:'Customer Receipts',   route:'debtors/receipts',   ct: RECEIPTS.length },
+    { id:'statements', label:'Customer Statements', route:'debtors/statements', ct: STATEMENTS.length }
   ];
 
   const title = tab === 'receipts' ? 'Customer Receipts'
@@ -63,13 +63,7 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
         <div className="kpi"><div className="kpi-icon" style={{background:'var(--emerald-light)',color:'var(--emerald)'}}><Icon name="check" size={16}/></div><div className="kpi-label">Statements Sent</div>{/* TODO(data): no record of statements being sent; this counts the statements due for the period. */}<div className="kpi-value">{STATEMENTS.length}</div></div>
       </div>
 
-      <div className="subtabs" style={{marginBottom:14}}>
-        {subTabs.map(t => (
-          <button key={t.id} className={`subtab${tab===t.id?' active':''}`} onClick={() => onNavigate && onNavigate(t.route)}>
-            {t.label} <span className="ct">{t.ct}</span>
-          </button>
-        ))}
-      </div>
+      <ModuleTabs tabs={subTabs} active={tab} onNavigate={onNavigate}/>
 
       <FilterToolbar
         search={search} setSearch={setSearch}
@@ -277,7 +271,7 @@ const ReceiptForm = ({ mode = 'new', onNavigate }) => {
   return (
     <>
       <div style={{display:'flex', alignItems:'center', gap:14, marginBottom:16, flexWrap:'wrap'}}>
-        <button className="btn btn-ghost btn-sm" onClick={() => onNavigate && onNavigate('debtors-receipts')}>
+        <button className="btn btn-ghost btn-sm" onClick={() => onNavigate && onNavigate('debtors/receipts')}>
           <Icon name="arrow-left" size={14}/> Back to Customer Receipts
         </button>
         {isEdit && <span className="mono" style={{fontSize:14, fontWeight:600}}>RCT-2026-0184</span>}
@@ -324,12 +318,12 @@ const ReceiptForm = ({ mode = 'new', onNavigate }) => {
         </div>
         <div style={{display:'flex', justifyContent:'space-between', gap:8, marginTop:24, paddingTop:18, borderTop:'1px solid var(--border)'}}>
           <div style={{display:'flex', gap:8}}>
-            <button className="btn btn-ghost" onClick={() => onNavigate && onNavigate('debtors-receipts')}>Cancel</button>
+            <button className="btn btn-ghost" onClick={() => onNavigate && onNavigate('debtors/receipts')}>Cancel</button>
             {isEdit && <button className="btn btn-secondary" style={{color:'var(--red)', borderColor:'#FECACA'}}>
               <Icon name="trash" size={14}/> Delete
             </button>}
           </div>
-          <button className="btn btn-primary" onClick={() => onNavigate && onNavigate('debtors-receipts')}>
+          <button className="btn btn-primary" onClick={() => onNavigate && onNavigate('debtors/receipts')}>
             <Icon name="check" size={14}/> {isEdit ? 'Save Changes' : 'Save Receipt'}
           </button>
         </div>
@@ -344,7 +338,7 @@ const StatementForm = ({ mode = 'new', onNavigate }) => {
   return (
     <>
       <div style={{display:'flex', alignItems:'center', gap:14, marginBottom:16, flexWrap:'wrap'}}>
-        <button className="btn btn-ghost btn-sm" onClick={() => onNavigate && onNavigate('debtors-statements')}>
+        <button className="btn btn-ghost btn-sm" onClick={() => onNavigate && onNavigate('debtors/statements')}>
           <Icon name="arrow-left" size={14}/> Back to Customer Statements
         </button>
       </div>
@@ -397,10 +391,10 @@ const StatementForm = ({ mode = 'new', onNavigate }) => {
           <Toggle on={false}/>
         </div>
         <div style={{display:'flex', justifyContent:'space-between', gap:8, marginTop:24, paddingTop:18, borderTop:'1px solid var(--border)'}}>
-          <button className="btn btn-ghost" onClick={() => onNavigate && onNavigate('debtors-statements')}>Cancel</button>
+          <button className="btn btn-ghost" onClick={() => onNavigate && onNavigate('debtors/statements')}>Cancel</button>
           <div style={{display:'flex', gap:8}}>
             <button className="btn btn-secondary"><Icon name="eye" size={14}/> Preview</button>
-            <button className="btn btn-primary" onClick={() => onNavigate && onNavigate('debtors-statements')}>
+            <button className="btn btn-primary" onClick={() => onNavigate && onNavigate('debtors/statements')}>
               <Icon name="send" size={14}/> {isEdit ? 'Save Settings' : 'Generate & Send'}
             </button>
           </div>

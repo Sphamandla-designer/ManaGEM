@@ -272,7 +272,7 @@ const SalesMasterData = ({ onNavigate }) => {
             <h3>{activeCat?.label}</h3>
             <div style={{display:'flex', gap:8}}>
               <button className="btn btn-ghost btn-sm"><Icon name="download" size={12}/> Export</button>
-              <button className="btn btn-primary btn-sm" onClick={() => onNavigate && onNavigate('sales-master-new-' + active)}>
+              <button className="btn btn-primary btn-sm" onClick={() => onNavigate && onNavigate('master-data-new-' + active)}>
                 <Icon name="plus" size={12}/> Add New
               </button>
             </div>
@@ -285,7 +285,7 @@ const SalesMasterData = ({ onNavigate }) => {
                   <td style={{color:'var(--slate-500)', fontFamily:'var(--mono)', fontSize:12}}>{String(i+1).padStart(2,'0')}</td>
                   <td>{it}</td>
                   <td style={{textAlign:'right'}}>
-                    <button className="row-actions-btn" style={{opacity:1}} onClick={() => onNavigate && onNavigate('sales-master-edit-' + active)}><Icon name="pencil" size={13}/></button>
+                    <button className="row-actions-btn" style={{opacity:1}} onClick={() => onNavigate && onNavigate('master-data-edit-' + active)}><Icon name="pencil" size={13}/></button>
                     <button className="row-actions-btn" style={{opacity:1, color:'var(--red)'}}><Icon name="trash" size={13}/></button>
                   </td>
                 </tr>
@@ -315,7 +315,7 @@ const MasterDataForm = ({ catId, mode = 'new', onNavigate }) => {
   return (
     <>
       <div style={{display:'flex', alignItems:'center', gap:14, marginBottom:16, flexWrap:'wrap'}}>
-        <button className="btn btn-ghost btn-sm" onClick={() => onNavigate && onNavigate('sales-master-data')}>
+        <button className="btn btn-ghost btn-sm" onClick={() => onNavigate && onNavigate('settings/master-data')}>
           <Icon name="arrow-left" size={14}/> Back to Master Data
         </button>
         {isEdit && <Badge variant="sky">Editing</Badge>}
@@ -394,12 +394,12 @@ const MasterDataForm = ({ catId, mode = 'new', onNavigate }) => {
 
         <div style={{display:'flex', justifyContent:'space-between', gap:8, marginTop:24, paddingTop:18, borderTop:'1px solid var(--border)'}}>
           <div style={{display:'flex', gap:8}}>
-            <button className="btn btn-ghost" onClick={() => onNavigate && onNavigate('sales-master-data')}>Cancel</button>
+            <button className="btn btn-ghost" onClick={() => onNavigate && onNavigate('settings/master-data')}>Cancel</button>
             {isEdit && <button className="btn btn-secondary" style={{color:'var(--red)', borderColor:'#FECACA'}}>
               <Icon name="trash" size={14}/> Delete
             </button>}
           </div>
-          <button className="btn btn-primary" onClick={() => onNavigate && onNavigate('sales-master-data')}>
+          <button className="btn btn-primary" onClick={() => onNavigate && onNavigate('settings/master-data')}>
             <Icon name="check" size={14}/> {isEdit ? 'Save Changes' : 'Save'}
           </button>
         </div>

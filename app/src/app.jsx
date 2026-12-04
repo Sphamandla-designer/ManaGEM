@@ -1,14 +1,21 @@
 const { useState, useEffect } = React;
 
 function App() {
-  const [route, setRoute] = useState(() => (window.location.hash.replace('#','') || (mgSession() ? 'dashboard' : 'login')));
+  // Old routes redirect to their new home (src/routes.js REDIRECTS); the address bar is
+  // rewritten so a bookmark of an old page lands on the new one.
+  const read = () => {
+    const { route, params } = MGNAV.parseHash(window.location.hash);
+    const to = MGNAV.resolveRoute(route || (mgSession() ? 'dashboard' : 'login'));
+    if (route && to !== route) history.replaceState(null, '', '#' + to + (window.location.hash.includes('?') ? '?' + window.location.hash.split('?')[1] : ''));
+    return { route: to, params };
+  };
+  const [{ route, params }, setLoc] = useState(read);
   const navigate = (id) => {
-    setRoute(id);
-    window.location.hash = id;
+    window.location.hash = MGNAV.resolveRoute(id.split('?')[0]) + (id.includes('?') ? '?' + id.split('?')[1] : '');
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
   useEffect(() => {
-    const onHash = () => setRoute(window.location.hash.replace('#','') || 'login');
+    const onHash = () => setLoc(read());
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -16,130 +23,136 @@ function App() {
   if (route === 'login') return <Login onSignIn={() => navigate('dashboard')}/>;
 
   let page;
+  const nav = navigate;
   switch (route) {
-    case 'dashboard': page = <Dashboard onNavigate={navigate}/>; break;
-    case 'customers': page = <Customers onNavigate={navigate}/>; break;
-    case 'enquiries': page = <Enquiries onNavigate={navigate}/>; break;
-    case 'enquiry-detail': page = <EnquiryDetail onNavigate={navigate}/>; break;
-    case 'products': page = <Products tab="list" onNavigate={navigate}/>; break;
-    case 'product-variations': page = <Products tab="variations" onNavigate={navigate}/>; break;
-    case 'product-components': page = <Products tab="components" onNavigate={navigate}/>; break;
-    case 'product-kits': page = <Products tab="kits" onNavigate={navigate}/>; break;
-    case 'product-price-changes': page = <Products tab="price-changes" onNavigate={navigate}/>; break;
-    case 'product-sync': page = <Products tab="sync" onNavigate={navigate}/>; break;
-    case 'product-new': page = <ProductForm mode="new" onNavigate={navigate}/>; break;
-    case 'product-edit': page = <ProductForm mode="edit" onNavigate={navigate}/>; break;
-    case 'variation-new': page = <VariationForm mode="new" onNavigate={navigate}/>; break;
-    case 'variation-edit': page = <VariationForm mode="edit" onNavigate={navigate}/>; break;
-    case 'component-new': page = <ComponentForm mode="new" onNavigate={navigate}/>; break;
-    case 'component-edit': page = <ComponentForm mode="edit" onNavigate={navigate}/>; break;
-    case 'kit-new': page = <KitForm mode="new" onNavigate={navigate}/>; break;
-    case 'kit-edit': page = <KitForm mode="edit" onNavigate={navigate}/>; break;
-    case 'price-change-new': page = <PriceChangeForm onNavigate={navigate}/>; break;
-    case 'sync-edit': page = <SyncEditForm onNavigate={navigate}/>; break;
-    case 'stock': page = <StockControl tab="dashboard" onNavigate={navigate}/>; break;
-    case 'stock-suppliers': page = <StockControl tab="suppliers" onNavigate={navigate}/>; break;
-    case 'stock-pos': page = <StockControl tab="pos" onNavigate={navigate}/>; break;
-    case 'stock-warehouses': page = <StockControl tab="warehouses" onNavigate={navigate}/>; break;
-    case 'stock-bays': page = <StockControl tab="bays" onNavigate={navigate}/>; break;
-    case 'stock-movements': page = <StockControl tab="movements" onNavigate={navigate}/>; break;
-    case 'stock-receive': page = <StockControl tab="receive" onNavigate={navigate}/>; break;
-    case 'stock-transfer': page = <StockControl tab="transfer" onNavigate={navigate}/>; break;
-    case 'stock-dispatch': page = <StockControl tab="dispatch" onNavigate={navigate}/>; break;
-    case 'stock-sell': page = <StockControl tab="sell" onNavigate={navigate}/>; break;
-    case 'stock-returns': page = <StockControl tab="returns" onNavigate={navigate}/>; break;
-    case 'stock-take': page = <StockControl tab="stocktake" onNavigate={navigate}/>; break;
-    case 'staff': page = <StaffRecords tab="members" onNavigate={navigate}/>; break;
-    case 'staff-files': page = <StaffRecords tab="files" onNavigate={navigate}/>; break;
-    case 'staff-rates': page = <StaffRecords tab="rates" onNavigate={navigate}/>; break;
-    case 'staff-inactive': page = <StaffRecords tab="inactive" onNavigate={navigate}/>; break;
-    case 'staff-master': page = <StaffRecords tab="master" onNavigate={navigate}/>; break;
-    case 'staff-new': page = <StaffMemberForm mode="new" onNavigate={navigate}/>; break;
-    case 'staff-edit': page = <StaffMemberForm mode="edit" onNavigate={navigate}/>; break;
-    case 'staff-file-new': page = <StaffFileForm onNavigate={navigate}/>; break;
-    case 'staff-rate-new': page = <StaffRateForm mode="new" onNavigate={navigate}/>; break;
-    case 'staff-rate-edit': page = <StaffRateForm mode="edit" onNavigate={navigate}/>; break;
-    case 'supplier-edit': page = <SupplierForm mode="edit" onNavigate={navigate}/>; break;
-    case 'po-new': page = <POForm mode="new" onNavigate={navigate}/>; break;
-    case 'po-edit': page = <POForm mode="edit" onNavigate={navigate}/>; break;
-    case 'warehouse-new': page = <WarehouseForm mode="new" onNavigate={navigate}/>; break;
-    case 'warehouse-edit': page = <WarehouseForm mode="edit" onNavigate={navigate}/>; break;
-    case 'bay-new': page = <BayForm mode="new" onNavigate={navigate}/>; break;
-    case 'bay-edit': page = <BayForm mode="edit" onNavigate={navigate}/>; break;
-    case 'projects': page = <ProjectsModule tab="current" onNavigate={navigate}/>; break;
-    case 'projects-current': page = <ProjectsModule tab="current" onNavigate={navigate}/>; break;
-    case 'projects-pending': page = <ProjectsModule tab="pending" onNavigate={navigate}/>; break;
-    case 'projects-closed': page = <ProjectsModule tab="closed" onNavigate={navigate}/>; break;
-    case 'projects-deleted': page = <ProjectsModule tab="deleted" onNavigate={navigate}/>; break;
-    case 'projects-reports': page = <ProjectsModule tab="reports" onNavigate={navigate}/>; break;
-    case 'bookings': page = <ProjectsModule tab="bookings" onNavigate={navigate}/>; break;
-    case 'bookings-reports': page = <ProjectsModule tab="booking-reports" onNavigate={navigate}/>; break;
-    case 'bookings-calendar': page = <ProjectsModule tab="calendar" onNavigate={navigate}/>; break;
-    case 'bookings-sage': page = <ProjectsModule tab="sage-imports" onNavigate={navigate}/>; break;
-    case 'bookings-settings': page = <ProjectsModule tab="sage-settings" onNavigate={navigate}/>; break;
-    case 'job-new': page = <JobForm mode="new" onNavigate={navigate}/>; break;
-    case 'job-edit': page = <JobForm mode="edit" onNavigate={navigate}/>; break;
-    case 'booking-new': page = <BookingForm mode="new" onNavigate={navigate}/>; break;
-    case 'booking-edit': page = <BookingForm mode="edit" onNavigate={navigate}/>; break;
-    case 'factory': page = <Factory/>; break;
-    case 'reports': page = <Reports onNavigate={navigate}/>; break;
-    case 'sales-master-data': page = <SalesMasterData onNavigate={navigate}/>; break;
-    case 'debtors': page = <Debtors tab="debtors" onNavigate={navigate}/>; break;
-    case 'debtors-receipts': page = <Debtors tab="receipts" onNavigate={navigate}/>; break;
-    case 'debtors-statements': page = <Debtors tab="statements" onNavigate={navigate}/>; break;
-    case 'debtor-new': page = <DebtorInteractionForm onNavigate={navigate}/>; break;
-    case 'receipt-new': page = <ReceiptForm mode="new" onNavigate={navigate}/>; break;
-    case 'receipt-edit': page = <ReceiptForm mode="edit" onNavigate={navigate}/>; break;
-    case 'statement-new': page = <StatementForm mode="new" onNavigate={navigate}/>; break;
-    case 'statement-edit': page = <StatementForm mode="edit" onNavigate={navigate}/>; break;
-    case 'master-data': page = <MasterData/>; break;
-    case 'users': page = <Users/>; break;
+    // Home
+    case 'dashboard': page = <Dashboard onNavigate={nav}/>; break;
+    case 'tasks': page = <MyTasks onNavigate={nav}/>; break;
+    // Sell
+    case 'enquiries': page = <Enquiries tab="open" onNavigate={nav}/>; break;
+    case 'enquiries/won': page = <Enquiries tab="won" onNavigate={nav}/>; break;
+    case 'enquiries/lost': page = <Enquiries tab="lost" onNavigate={nav}/>; break;
+    case 'enquiries/all': page = <Enquiries tab="all" onNavigate={nav}/>; break;
+    case 'enquiry-detail': page = <EnquiryDetail onNavigate={nav}/>; break;
+    case 'new-enquiry': page = <NewEnquiry onNavigate={nav}/>; break;
+    case 'quotes': page = <Quotes tab="open" onNavigate={nav}/>; break;
+    case 'quotes/accepted': page = <Quotes tab="accepted" onNavigate={nav}/>; break;
+    case 'quotes/declined': page = <Quotes tab="declined" onNavigate={nav}/>; break;
+    case 'quotes/expired': page = <Quotes tab="expired" onNavigate={nav}/>; break;
+    case 'quotes/all': page = <Quotes tab="all" onNavigate={nav}/>; break;
+    case 'customers': page = <Customers onNavigate={nav}/>; break;
+    case 'customers/contacts': page = <CustomerContacts onNavigate={nav}/>; break;
+    case 'customers/warranties': page = <Warranties onNavigate={nav}/>; break;
     case 'customer-detail': page = <Placeholder title="Customer Detail" sub="Single customer record view"/>; break;
-    case 'contacts': page = <CustomerContacts onNavigate={navigate}/>; break;
-    case 'warranties': page = <Warranties/>; break;
-    case 'new-enquiry': page = <NewEnquiry onNavigate={navigate}/>; break;
-    case 'closed': page = <ClosedEnquiries onNavigate={navigate}/>; break;
-    case 'invoices': page = <Invoices/>; break;
-    case 'sage': page = <SageInvoices/>; break;
-    case 'inspections': page = <InspectionReports onNavigate={navigate}/>; break;
-    case 'inspection-new': page = <InspectionReportForm mode="new" onNavigate={navigate}/>; break;
-    case 'inspection-edit': page = <InspectionReportForm mode="edit" onNavigate={navigate}/>; break;
-    case 'inspection-view': page = <InspectionReportForm mode="view" onNavigate={navigate}/>; break;
-    case 'targets': page = <SalesTargets onNavigate={navigate}/>; break;
-    case 'target-new': page = <SalesTargetForm mode="new" onNavigate={navigate}/>; break;
-    case 'target-edit': page = <SalesTargetForm mode="edit" onNavigate={navigate}/>; break;
-    case 'templates': page = <QuoteTemplatesHost tab="templates" onNavigate={navigate}/>; break;
-    case 'template-items': page = <QuoteTemplatesHost tab="items" onNavigate={navigate}/>; break;
-    case 'template-logos': page = <QuoteTemplatesHost tab="logos" onNavigate={navigate}/>; break;
-    case 'template-new': page = <QuoteTemplateForm mode="new" onNavigate={navigate}/>; break;
-    case 'template-edit': page = <QuoteTemplateForm mode="edit" onNavigate={navigate}/>; break;
-    case 'item-new': page = <QuoteItemForm mode="new" onNavigate={navigate}/>; break;
-    case 'item-edit': page = <QuoteItemForm mode="edit" onNavigate={navigate}/>; break;
-    case 'logo-new': page = <QuoteLogoForm mode="new" onNavigate={navigate}/>; break;
-    case 'logo-edit': page = <QuoteLogoForm mode="edit" onNavigate={navigate}/>; break;
+    // Deliver
+    case 'site-jobs': page = <ProjectsModule tab="current" onNavigate={nav}/>; break;
+    case 'site-jobs/pending': page = <ProjectsModule tab="pending" onNavigate={nav}/>; break;
+    case 'site-jobs/closed': page = <ProjectsModule tab="closed" onNavigate={nav}/>; break;
+    case 'site-jobs/deleted': page = <ProjectsModule tab="deleted" onNavigate={nav}/>; break;
+    case 'site-jobs/reports': page = <ProjectsModule tab="reports" onNavigate={nav}/>; break;
+    case 'job-new': page = <JobForm mode="new" onNavigate={nav}/>; break;
+    case 'job-edit': page = <JobForm mode="edit" onNavigate={nav}/>; break;
+    case 'factory-builds': page = <Factory onNavigate={nav}/>; break;
+    case 'schedule': page = <ProjectsModule tab="bookings" onNavigate={nav}/>; break;
+    case 'schedule/calendar': page = <ProjectsModule tab="calendar" onNavigate={nav}/>; break;
+    case 'schedule/reports': page = <ProjectsModule tab="booking-reports" onNavigate={nav}/>; break;
+    case 'schedule/sage-imports': page = <ProjectsModule tab="sage-imports" onNavigate={nav}/>; break;
+    case 'booking-new': page = <BookingForm mode="new" onNavigate={nav}/>; break;
+    case 'booking-edit': page = <BookingForm mode="edit" onNavigate={nav}/>; break;
+    case 'inspections': page = <InspectionReports onNavigate={nav}/>; break;
+    case 'inspection-new': page = <InspectionReportForm mode="new" onNavigate={nav}/>; break;
+    case 'inspection-edit': page = <InspectionReportForm mode="edit" onNavigate={nav}/>; break;
+    case 'inspection-view': page = <InspectionReportForm mode="view" onNavigate={nav}/>; break;
+    // Stock
+    case 'products': page = <Products tab="list" onNavigate={nav}/>; break;
+    case 'products/variations': page = <Products tab="variations" onNavigate={nav}/>; break;
+    case 'products/components': page = <Products tab="components" onNavigate={nav}/>; break;
+    case 'products/kits': page = <Products tab="kits" onNavigate={nav}/>; break;
+    case 'products/price-changes': page = <Products tab="price-changes" onNavigate={nav}/>; break;
+    case 'products/sync': page = <Products tab="sync" onNavigate={nav}/>; break;
+    case 'product-new': page = <ProductForm mode="new" onNavigate={nav}/>; break;
+    case 'product-edit': page = <ProductForm mode="edit" onNavigate={nav}/>; break;
+    case 'variation-new': page = <VariationForm mode="new" onNavigate={nav}/>; break;
+    case 'variation-edit': page = <VariationForm mode="edit" onNavigate={nav}/>; break;
+    case 'component-new': page = <ComponentForm mode="new" onNavigate={nav}/>; break;
+    case 'component-edit': page = <ComponentForm mode="edit" onNavigate={nav}/>; break;
+    case 'kit-new': page = <KitForm mode="new" onNavigate={nav}/>; break;
+    case 'kit-edit': page = <KitForm mode="edit" onNavigate={nav}/>; break;
+    case 'price-change-new': page = <PriceChangeForm onNavigate={nav}/>; break;
+    case 'sync-edit': page = <SyncEditForm onNavigate={nav}/>; break;
+    case 'inventory': page = <StockControl tab="dashboard" onNavigate={nav}/>; break;
+    case 'inventory/movements': page = <StockControl tab="movements" onNavigate={nav}/>; break;
+    case 'inventory/purchase-orders': page = <StockControl tab="pos" onNavigate={nav}/>; break;
+    case 'inventory/suppliers': page = <StockControl tab="suppliers" onNavigate={nav}/>; break;
+    case 'inventory/stores': page = <StockControl tab="stores" onNavigate={nav}/>; break;
+    case 'inventory/receive': page = <StockControl tab="receive" onNavigate={nav}/>; break;
+    case 'inventory/transfer': page = <StockControl tab="transfer" onNavigate={nav}/>; break;
+    case 'inventory/dispatch': page = <StockControl tab="dispatch" onNavigate={nav}/>; break;
+    case 'inventory/sell': page = <StockControl tab="sell" onNavigate={nav}/>; break;
+    case 'inventory/returns': page = <StockControl tab="returns" onNavigate={nav}/>; break;
+    case 'inventory/stock-take': page = <StockControl tab="stocktake" onNavigate={nav}/>; break;
+    case 'supplier-new': page = <SupplierForm mode="new" onNavigate={nav}/>; break;
+    case 'supplier-edit': page = <SupplierForm mode="edit" onNavigate={nav}/>; break;
+    case 'po-new': page = <POForm mode="new" onNavigate={nav}/>; break;
+    case 'po-edit': page = <POForm mode="edit" onNavigate={nav}/>; break;
+    case 'warehouse-new': page = <WarehouseForm mode="new" onNavigate={nav}/>; break;
+    case 'warehouse-edit': page = <WarehouseForm mode="edit" onNavigate={nav}/>; break;
+    case 'bay-new': page = <BayForm mode="new" onNavigate={nav}/>; break;
+    case 'bay-edit': page = <BayForm mode="edit" onNavigate={nav}/>; break;
+    // Money
+    case 'invoices': page = <Invoices filter={null} q={params.q} onNavigate={nav}/>; break;
+    case 'invoices/sync-issues': page = <Invoices filter="sync-issues" q={params.q} onNavigate={nav}/>; break;
+    case 'debtors': page = <Debtors tab="debtors" onNavigate={nav}/>; break;
+    case 'debtors/receipts': page = <Debtors tab="receipts" onNavigate={nav}/>; break;
+    case 'debtors/statements': page = <Debtors tab="statements" onNavigate={nav}/>; break;
+    case 'debtor-new': page = <DebtorInteractionForm onNavigate={nav}/>; break;
+    case 'receipt-new': page = <ReceiptForm mode="new" onNavigate={nav}/>; break;
+    case 'receipt-edit': page = <ReceiptForm mode="edit" onNavigate={nav}/>; break;
+    case 'statement-new': page = <StatementForm mode="new" onNavigate={nav}/>; break;
+    case 'statement-edit': page = <StatementForm mode="edit" onNavigate={nav}/>; break;
+    // Insights
+    case 'reports': page = <Reports onNavigate={nav}/>; break;
+    case 'targets': page = <SalesTargets onNavigate={nav}/>; break;
+    case 'target-new': page = <SalesTargetForm mode="new" onNavigate={nav}/>; break;
+    case 'target-edit': page = <SalesTargetForm mode="edit" onNavigate={nav}/>; break;
+    // Settings
+    case 'settings/company': page = <CompanySettings onNavigate={nav}/>; break;
+    case 'settings/users': page = <Users/>; break;
+    case 'settings/team': page = <StaffRecords tab="members" onNavigate={nav}/>; break;
+    case 'settings/team/files': page = <StaffRecords tab="files" onNavigate={nav}/>; break;
+    case 'settings/team/rates': page = <StaffRecords tab="rates" onNavigate={nav}/>; break;
+    case 'settings/team/inactive': page = <StaffRecords tab="inactive" onNavigate={nav}/>; break;
+    case 'staff-new': page = <StaffMemberForm mode="new" onNavigate={nav}/>; break;
+    case 'staff-edit': page = <StaffMemberForm mode="edit" onNavigate={nav}/>; break;
+    case 'staff-file-new': page = <StaffFileForm onNavigate={nav}/>; break;
+    case 'staff-rate-new': page = <StaffRateForm mode="new" onNavigate={nav}/>; break;
+    case 'staff-rate-edit': page = <StaffRateForm mode="edit" onNavigate={nav}/>; break;
+    case 'settings/master-data': page = <MasterData onNavigate={nav}/>; break;
+    case 'settings/quote-templates': page = <QuoteTemplatesHost tab="templates" onNavigate={nav}/>; break;
+    case 'settings/quote-templates/items': page = <QuoteTemplatesHost tab="items" onNavigate={nav}/>; break;
+    case 'settings/quote-templates/logos': page = <QuoteTemplatesHost tab="logos" onNavigate={nav}/>; break;
+    case 'template-new': page = <QuoteTemplateForm mode="new" onNavigate={nav}/>; break;
+    case 'template-edit': page = <QuoteTemplateForm mode="edit" onNavigate={nav}/>; break;
+    case 'item-new': page = <QuoteItemForm mode="new" onNavigate={nav}/>; break;
+    case 'item-edit': page = <QuoteItemForm mode="edit" onNavigate={nav}/>; break;
+    case 'logo-new': page = <QuoteLogoForm mode="new" onNavigate={nav}/>; break;
+    case 'logo-edit': page = <QuoteLogoForm mode="edit" onNavigate={nav}/>; break;
+    case 'settings/integrations': page = <Integrations onNavigate={nav}/>; break;
     default: {
       // Dynamic routes — report category create, master data create/edit
       if (route.startsWith('report-create-')) {
-        const cat = route.replace('report-create-', '');
-        page = <ReportCreateForm catId={cat} onNavigate={navigate}/>;
+        page = <ReportCreateForm catId={route.replace('report-create-', '')} onNavigate={nav}/>;
         break;
       }
-      if (route.startsWith('sales-master-new-')) {
-        const cat = route.replace('sales-master-new-', '');
-        page = <MasterDataForm catId={cat} mode="new" onNavigate={navigate}/>;
+      if (route.startsWith('master-data-new-')) {
+        page = <MasterDataForm catId={route.replace('master-data-new-', '')} mode="new" onNavigate={nav}/>;
         break;
       }
-      if (route.startsWith('sales-master-edit-')) {
-        const cat = route.replace('sales-master-edit-', '');
-        page = <MasterDataForm catId={cat} mode="edit" onNavigate={navigate}/>;
+      if (route.startsWith('master-data-edit-')) {
+        page = <MasterDataForm catId={route.replace('master-data-edit-', '')} mode="edit" onNavigate={nav}/>;
         break;
       }
-      const labels = {
-        'inspections':'Inspection Reports','targets':'Sales Targets','templates':'Quote Templates',
-        'companies':'My Companies',
-        'settings':'Settings'
-      };
-      page = <Placeholder title={labels[route] || route} sub="Module follows established patterns"/>;
+      page = <Placeholder title="Page not found" sub={`There is no page at "${route}".`}/>;
     }
   }
   return <Shell active={route} onNavigate={navigate}>{page}</Shell>;
