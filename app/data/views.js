@@ -884,7 +884,7 @@ export const QUOTE_TABS = {
 export const TASK_DAYS = 7;
 /**
  * Everything that needs someone to act, grouped by type, each row pointing at its record.
- * { key, label, icon, rows: [{ id, ref, title, sub, when, route, select? }] }
+ * { key, label, short (tab label), icon, rows: [{ id, ref, title, sub, when, route, select? }] }
  * route is where the row opens; select = { kind, id } for screens that show a picked record.
  */
 export const myTasks = (db = DB, today = TODAY) => {
@@ -908,8 +908,9 @@ export const myTasks = (db = DB, today = TODAY) => {
   // Completed without the customer's sign-off (ASSUMPTIONS 10c).
   const signOff = live.filter((j) => awaitingSignOff(j, today) && !['lost', 'cancelled'].includes(jobStage(db, j, today)))
     .map((j) => jobRow(j, `QC by ${staffName(db, j.completion.qcById)}`, `Completed ${fmtDay(j.completion.on)}`));
-  // Completed work with no final invoice yet.
-  const toInvoice = live.filter((j) => jobStage(db, j, today) === 'completed')
+  // Completed work with no final invoice yet, and only once the customer has signed off:
+  // a job awaiting sign-off is in the sign-off group only.
+  const toInvoice = live.filter((j) => jobStage(db, j, today) === 'completed' && !awaitingSignOff(j, today))
     .map((j) => jobRow(j, `Quote value ${formatMoney(jobValue(db, j, today))}`, `Completed ${fmtDay(j.completion.on)}`));
   const invRow = (i, sub, when) => { const j = db.jobBySeq.get(i.seq); return { id: i.no, ref: i.no, title: `${customerName(db, j)} — ${j.title}`, sub, when, route: `invoices?q=${i.no}` }; };
   // Overdue invoices, most overdue first.
@@ -920,13 +921,13 @@ export const myTasks = (db = DB, today = TODAY) => {
     .map((i) => invRow(i, i.sage.error || 'Sync failed', `Issued ${fmtDay(i.issuedOn)}`));
 
   return [
-    { key: 'follow-up', label: 'Enquiries with no follow-up in 7 days', icon: 'phone', rows: followUp },
-    { key: 'expiring', label: 'Quotes expiring within 7 days', icon: 'clock', rows: expiring },
-    { key: 'inspections', label: 'Inspections in draft', icon: 'clipboard-list', rows: drafts },
-    { key: 'sign-off', label: 'Completed jobs awaiting sign-off', icon: 'check-circle', rows: signOff },
-    { key: 'to-invoice', label: 'Jobs ready to invoice', icon: 'file-text', rows: toInvoice },
-    { key: 'overdue', label: 'Overdue invoices', icon: 'alert-triangle', rows: overdueRows },
-    { key: 'sync-errors', label: 'Accounting sync errors', icon: 'refresh', rows: syncErrors },
+    { key: 'follow-up', label: 'Enquiries with no follow-up in 7 days', short: 'No follow-up', icon: 'phone', rows: followUp },
+    { key: 'expiring', label: 'Quotes expiring within 7 days', short: 'Expiring', icon: 'clock', rows: expiring },
+    { key: 'inspections', label: 'Inspections in draft', short: 'Draft inspections', icon: 'clipboard-list', rows: drafts },
+    { key: 'sign-off', label: 'Completed jobs awaiting sign-off', short: 'Awaiting sign-off', icon: 'check-circle', rows: signOff },
+    { key: 'to-invoice', label: 'Jobs ready to invoice', short: 'To invoice', icon: 'file-text', rows: toInvoice },
+    { key: 'overdue', label: 'Overdue invoices', short: 'Overdue', icon: 'alert-triangle', rows: overdueRows },
+    { key: 'sync-errors', label: 'Accounting sync errors', short: 'Sync errors', icon: 'refresh', rows: syncErrors },
   ];
 };
 export const taskCount = (db = DB, today = TODAY) => myTasks(db, today).reduce((s, g) => s + g.rows.length, 0);

@@ -185,14 +185,17 @@ test('12. My tasks counts match the underlying records', () => {
   assert.equal(T.inspections.length, db.inspections.filter((i) => i.status === 'Draft' && i.scheduledOn <= TODAY).length);
   // Completed, not signed off.
   assert.deepEqual(T['sign-off'].map((r) => r.ref), live.filter((j) => j.completion && j.completion.on <= TODAY && !j.completion.customerSignOff).map((j) => jobRef(db, j)));
-  // Ready to invoice = completed stage (no final invoice yet).
-  assert.deepEqual(T['to-invoice'].map((r) => r.ref).sort(), live.filter((j) => jobStage(db, j, TODAY) === 'completed').map((j) => jobRef(db, j)).sort());
+  // Ready to invoice = completed stage (no final invoice yet) AND signed off by the customer.
+  assert.deepEqual(T['to-invoice'].map((r) => r.ref).sort(), live.filter((j) => jobStage(db, j, TODAY) === 'completed' && j.completion.customerSignOff).map((j) => jobRef(db, j)).sort());
   // Overdue invoices: the same set Debtors and Invoices count as overdue.
   const overdueNos = V.debtorRows().filter((d) => d.aging !== 'Current').map((d) => d.invoice).sort();
   assert.deepEqual(T.overdue.map((r) => r.ref).sort(), overdueNos);
   assert.equal(T.overdue.length, V.invoiceRows().filter((r) => r.status === 'Overdue').length);
   // Sync errors: the same count the Invoices banner shows.
   assert.equal(T['sync-errors'].length, V.syncIssueCounts().errors);
+  // A job awaiting sign-off is never also "ready to invoice".
+  const toInv = new Set(T['to-invoice'].map((r) => r.ref));
+  for (const r of T['sign-off']) assert.ok(!toInv.has(r.ref), `${r.ref} is in both sign-off and to-invoice`);
   // The bell's total is the sum of the groups.
   assert.equal(V.taskCount(), Object.values(T).reduce((s, r) => s + r.length, 0));
   // Every row points at a route that exists.

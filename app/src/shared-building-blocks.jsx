@@ -149,15 +149,36 @@ const usePaged = (rows, resetKey = '') => {
 
 // The one tab style (the underline tabs from Enquiries). Each tab is a route, so tabs can
 // be linked to and the browser's back button works.
-const ModuleTabs = ({ tabs, active, onNavigate, onSelect }) => (
-  <div className="tabs">
-    {tabs.map(t => (
-      <button key={t.id} className={`tab${active===t.id?' active':''}`} onClick={() => onSelect ? onSelect(t.id) : onNavigate && onNavigate(t.route)}>
-        {t.icon && <Icon name={t.icon} size={13}/>}{t.label}{t.ct !== null && t.ct !== undefined && <span className="ct">{t.ct}</span>}
-      </button>
-    ))}
-  </div>
-);
+// The one tab style. If the row is wider than the page it scrolls sideways, and a fade
+// shows on whichever edge has more tabs beyond it.
+const ModuleTabs = ({ tabs, active, onNavigate, onSelect }) => {
+  const ref = React.useRef(null);
+  const [fade, setFade] = React.useState({ l: false, r: false });
+  const measure = React.useCallback(() => {
+    const el = ref.current; if (!el) return;
+    const l = el.scrollLeft > 1, r = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+    setFade(f => (f.l === l && f.r === r ? f : { l, r }));
+  }, []);
+  React.useEffect(() => {
+    measure();
+    const el = ref.current;
+    const act = el && el.querySelector('.tab.active');
+    if (act && (act.offsetLeft + act.offsetWidth > el.clientWidth)) { el.scrollLeft = act.offsetLeft - 24; measure(); }
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [measure, tabs.length, active]);
+  return (
+    <div className={`tabs-wrap${fade.l ? ' fade-l' : ''}${fade.r ? ' fade-r' : ''}`}>
+      <div className="tabs" ref={ref} onScroll={measure}>
+        {tabs.map(t => (
+          <button key={t.id} className={`tab${active===t.id?' active':''}`} onClick={() => onSelect ? onSelect(t.id) : onNavigate && onNavigate(t.route)}>
+            {t.warn && <span className="warn"/>}{t.icon && <Icon name={t.icon} size={13}/>}{t.label}{t.ct !== null && t.ct !== undefined && <span className="ct">{t.ct}</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 const EmptyState = ({ icon = "inbox", title, sub, action }) => (
   <div className="empty">

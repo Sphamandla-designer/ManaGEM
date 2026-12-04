@@ -41,12 +41,15 @@ const CompanySettings = () => {
 // Merges the old Admin › Master Data, Sales › Master Data and Staff Records › Master Data.
 // Sales ids are kept (old sales-master-* links redirect here); the others are prefixed so
 // no two lists share an id. "Sales Target Types" (Monthly / Quarterly / Annual) was dropped:
-// targets are monthly only now.
+// targets are monthly only now. Quote logos and Suppliers were removed too (see NOT_LOOKUPS).
 const toItems = (arr) => arr.map(x => (typeof x === 'string' ? { d: x } : x));
 const ALL_MASTER = (() => {
   const out = {};
   const add = (group, cats, prefix) => { out[group] = (out[group] || []).concat(cats.map(c => ({ ...c, id: prefix + c.id, items: toItems(c.items) }))); };
-  for (const [g, cats] of Object.entries(MASTER_CATEGORIES)) add(g, cats.filter(c => c.id !== 'tgt'), 'sys-');
+  // Quote logos and Suppliers are real records, edited only in Quote templates and
+  // Inventory › Suppliers, so they are not lookup lists here.
+  const NOT_LOOKUPS = ['tgt', 'logo', 'sup'];
+  for (const [g, cats] of Object.entries(MASTER_CATEGORIES)) add(g, cats.filter(c => !NOT_LOOKUPS.includes(c.id)), 'sys-');
   for (const [g, cats] of Object.entries(SALES_MASTER)) add(g === 'Targets' ? 'Sales' : g, cats, '');
   add('Team', Object.values(STAFF_MASTER).flat(), 'team-');
   const order = ['Customers', 'Enquiries', 'Interactions', 'Sales', 'Projects', 'Factory', 'Stock', 'Team'];

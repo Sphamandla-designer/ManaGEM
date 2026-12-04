@@ -18,16 +18,17 @@ const FACTORY_NOT_INVOICED = MG.factoryNotInvoicedRows();
 
 const tickCell = (v) => v ? <Icon name="check" size={14} style={{color:'var(--emerald)'}}/> : <span style={{color:'var(--slate-300)'}}>—</span>;
 
-const Factory = () => {
-  const [tab, setTab] = React.useState('dashboard');
-  const tabs = [
-    { id:'dashboard', l:'Dashboard' },
-    { id:'pending',   l:'Pending',         ct: FACTORY_PENDING.length },
-    { id:'builds',    l:'Product Builds',  ct: FACTORY_BUILDS.length },
-    { id:'current',   l:'Current Jobs',    ct: FACTORY_CURRENT.length },
-    { id:'notinv',    l:'Not Invoiced',    ct: FACTORY_NOT_INVOICED.length, warn:true },
-    { id:'done',      l:'Completed' }
-  ];
+// Each tab has its own address, like every other module (FACTORY_TABS in routes order).
+const FACTORY_TABS = [
+  { id:'dashboard', label:'Dashboard',      route:'factory-builds' },
+  { id:'pending',   label:'Pending',        route:'factory-builds/pending',      ct: FACTORY_PENDING.length },
+  { id:'builds',    label:'Product Builds', route:'factory-builds/product-builds', ct: FACTORY_BUILDS.length },
+  { id:'current',   label:'Current Jobs',   route:'factory-builds/current',      ct: FACTORY_CURRENT.length },
+  { id:'notinv',    label:'Not Invoiced',   route:'factory-builds/not-invoiced', ct: FACTORY_NOT_INVOICED.length, warn:true },
+  { id:'done',      label:'Completed',      route:'factory-builds/completed' }
+];
+const Factory = ({ tab = 'dashboard', onNavigate }) => {
+  const tabs = FACTORY_TABS;
   const fmtZAR = (n) => MG.formatMoney(n * 100);
   const FD = MG.factoryDashboard();
 
@@ -45,14 +46,7 @@ const Factory = () => {
       <PageHeader title="Factory" sub="Production & build management"
         actions={<button className="btn btn-primary"><Icon name="plus" size={14}/> New Job</button>}/>
 
-      <div className="tabs">
-        {tabs.map(t => (
-          <button key={t.id} className={`tab${tab===t.id?' active':''}`} onClick={() => setTab(t.id)}>
-            {t.warn && <span className="warn"/>}
-            {t.l}{t.ct !== undefined && <span className="ct">{t.ct}</span>}
-          </button>
-        ))}
-      </div>
+      <ModuleTabs tabs={tabs} active={tab} onNavigate={onNavigate}/>
 
       {tab === 'dashboard' && (
         <>

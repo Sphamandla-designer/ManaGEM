@@ -239,7 +239,7 @@ const Invoices = ({ filter = null, q = '', onNavigate }) => {
   return (
     <>
       <PageHeader title="Invoices" sub={`${INVOICES.length} invoices · ${MG.formatMoney(outstanding)} outstanding`}
-        actions={<><button className="btn btn-secondary"><Icon name="download" size={14}/> Export</button><button className="btn btn-primary"><Icon name="plus" size={14}/> New Invoice</button></>}/>
+        actions={<><button className="btn btn-secondary"><Icon name="download" size={14}/> Export</button>{/* "New Invoice" returns when an invoice create form exists */}</>}/>
       <div className="kpi-grid" style={{gridTemplateColumns:'repeat(4,1fr)', marginBottom:16}}>
         <div className="kpi"><div className="kpi-icon" style={{background:'var(--sky-light)',color:'var(--sky)'}}><Icon name="receipt" size={16}/></div><div className="kpi-label">Total Billed</div><div className="kpi-value">{MG.formatMoney(total, { compact: true })}</div></div>
         <div className="kpi"><div className="kpi-icon" style={{background:'var(--emerald-light)',color:'var(--emerald)'}}><Icon name="check" size={16}/></div><div className="kpi-label">Paid</div><div className="kpi-value">{MG.formatMoney(paid, { compact: true })}</div></div>

@@ -643,6 +643,17 @@ table.data tbody tr.muted { opacity: 0.55; }
   margin-bottom: 16px;
   overflow-x: auto;
 }
+/* ModuleTabs: scrolls sideways when it doesn't fit, with a fade on the clipped edge */
+.tabs-wrap { position: relative; margin-bottom: 16px; min-width: 0; }
+.tabs-wrap > .tabs { margin-bottom: 0; scrollbar-width: none; }
+.tabs-wrap > .tabs::-webkit-scrollbar { display: none; }
+.tabs-wrap::before, .tabs-wrap::after {
+  content: ''; position: absolute; top: 0; bottom: 1px; width: 48px;
+  pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 1;
+}
+.tabs-wrap::before { left: 0; background: linear-gradient(to right, var(--canvas), transparent); }
+.tabs-wrap::after { right: 0; background: linear-gradient(to left, var(--canvas), transparent); }
+.tabs-wrap.fade-l::before, .tabs-wrap.fade-r::after { opacity: 1; }
 .tab {
   padding: 10px 14px;
   font-size: 13px; font-weight: 500; color: var(--slate-500);
@@ -766,3 +777,5 @@ table.data tbody tr.muted { opacity: 0.55; }
 .mini-stat .lbl { font-size: 11px; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
 .mini-stat .v { font-size: 22px; font-weight: 700; color: var(--text); margin-top: 2px; }
 @media (max-width: 720px) { .mini-stats { grid-template-columns: repeat(2, 1fr); } }
+.card .tabs-wrap::before { background: linear-gradient(to right, #fff, transparent); }
+.card .tabs-wrap::after { background: linear-gradient(to left, #fff, transparent); }

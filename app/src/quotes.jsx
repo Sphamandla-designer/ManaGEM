@@ -87,7 +87,7 @@ const MyTasks = ({ onNavigate }) => {
   const groups = MG.myTasks();
   const total = groups.reduce((s, g) => s + g.rows.length, 0);
   const [only, setOnly] = React.useState(null);
-  const tabs = [{ id: null, label: 'All', ct: total }, ...groups.map(g => ({ id: g.key, label: g.label.replace(/ within 7 days| in 7 days/, ''), ct: g.rows.length }))];
+  const tabs = [{ id: null, label: 'All', ct: total }, ...groups.map(g => ({ id: g.key, label: g.short, ct: g.rows.length }))];
   const shown = groups.filter(g => !only || g.key === only);
   // One paged list across the groups: rows keep their group heading.
   const flat = shown.flatMap(g => g.rows.map(r => ({ ...r, group: g })));

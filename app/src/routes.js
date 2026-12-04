@@ -67,7 +67,8 @@ export const ROUTES = {
   // Deliver
   'site-jobs': r('site-jobs'), 'site-jobs/pending': r('site-jobs'), 'site-jobs/closed': r('site-jobs'), 'site-jobs/deleted': r('site-jobs'), 'site-jobs/reports': r('site-jobs'),
   'job-new': r('site-jobs', 'New job'), 'job-edit': r('site-jobs', 'Edit job'),
-  'factory-builds': r('factory-builds'),
+  'factory-builds': r('factory-builds'), 'factory-builds/pending': r('factory-builds'), 'factory-builds/product-builds': r('factory-builds'),
+  'factory-builds/current': r('factory-builds'), 'factory-builds/not-invoiced': r('factory-builds'), 'factory-builds/completed': r('factory-builds'),
   schedule: r('schedule'), 'schedule/calendar': r('schedule'), 'schedule/reports': r('schedule'), 'schedule/sage-imports': r('schedule'),
   'booking-new': r('schedule', 'New booking'), 'booking-edit': r('schedule', 'Edit booking'),
   inspections: r('inspections'),

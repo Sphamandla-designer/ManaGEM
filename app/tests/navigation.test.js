@@ -81,6 +81,14 @@ test('the sidebar is the agreed structure; settings are not in it', () => {
   assert.equal(Object.values(N.ROUTES).filter((m) => m.nav === 'settings/master-data' && !m.record).length, 1);
 });
 
+test('Factory builds tabs have their own addresses, like every other module', () => {
+  const FACTORY = readFileSync(new URL('../src/factory.jsx', import.meta.url), 'utf8');
+  const routes = [...FACTORY.matchAll(/route:'(factory-builds[^']*)'/g)].map((m) => m[1]);
+  assert.equal(routes.length, 6);
+  for (const r of routes) { assert.ok(N.ROUTES[r], r); assert.ok(rendered(r), r); assert.deepEqual(N.crumbsFor(r), ['Deliver', 'Factory builds']); }
+  assert.ok(!/useState\('dashboard'\)/.test(FACTORY), 'the tab is not internal state any more');
+});
+
 test('hash parsing keeps query parameters', () => {
   assert.deepEqual(N.parseHash('#invoices?q=INV-0124-02'), { route: 'invoices', params: { q: 'INV-0124-02' } });
   assert.deepEqual(N.parseHash('#dashboard'), { route: 'dashboard', params: {} });

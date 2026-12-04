@@ -53,6 +53,11 @@ function App() {
     case 'job-new': page = <JobForm mode="new" onNavigate={nav}/>; break;
     case 'job-edit': page = <JobForm mode="edit" onNavigate={nav}/>; break;
     case 'factory-builds': page = <Factory onNavigate={nav}/>; break;
+    case 'factory-builds/pending': page = <Factory tab="pending" onNavigate={nav}/>; break;
+    case 'factory-builds/product-builds': page = <Factory tab="builds" onNavigate={nav}/>; break;
+    case 'factory-builds/current': page = <Factory tab="current" onNavigate={nav}/>; break;
+    case 'factory-builds/not-invoiced': page = <Factory tab="notinv" onNavigate={nav}/>; break;
+    case 'factory-builds/completed': page = <Factory tab="done" onNavigate={nav}/>; break;
     case 'schedule': page = <ProjectsModule tab="bookings" onNavigate={nav}/>; break;
     case 'schedule/calendar': page = <ProjectsModule tab="calendar" onNavigate={nav}/>; break;
     case 'schedule/reports': page = <ProjectsModule tab="booking-reports" onNavigate={nav}/>; break;
