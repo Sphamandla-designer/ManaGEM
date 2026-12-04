@@ -103,7 +103,7 @@ export const ROUTES = {
 
   // Settings
   'settings/company': r('settings/company'),
-  'settings/users': r('settings/users'),
+  'settings/users': r('settings/users'), 'settings/users/roles': r('settings/users'),
   'settings/team': r('settings/team'), 'settings/team/files': r('settings/team'), 'settings/team/rates': r('settings/team'), 'settings/team/inactive': r('settings/team'),
   'staff-new': r('settings/team', 'New team member'), 'staff-edit': r('settings/team', 'Edit team member'),
   'staff-file-new': r('settings/team', 'Upload file'), 'staff-rate-new': r('settings/team', 'New rate'), 'staff-rate-edit': r('settings/team', 'Edit rate'),

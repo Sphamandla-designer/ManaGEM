@@ -44,14 +44,18 @@ const Checkbox = ({ checked, onChange }) => (
   </span>
 );
 
+// Items with hidden: true (an action the current role may not take) are left out, and so
+// is a divider left at either end; with nothing left the menu isn't drawn.
 const RowMenu = ({ items }) => {
   const [open, setOpen] = React.useState(false);
+  const shown = items.filter(it => !it.hidden).filter((it, i, a) => !(it.divider && (i === 0 || i === a.length - 1 || a[i - 1].divider)));
   const ref = React.useRef();
   React.useEffect(() => {
     const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
     document.addEventListener('mousedown', close);
     return () => document.removeEventListener('mousedown', close);
   }, []);
+  if (!shown.length) return null;
   return (
     <span ref={ref} style={{ position: 'relative', display: 'inline-block' }} className="row-actions">
       <button className="row-actions-btn" onClick={(e)=>{e.stopPropagation(); setOpen(!open);}}>
@@ -59,7 +63,7 @@ const RowMenu = ({ items }) => {
       </button>
       {open && (
         <div className="menu-pop" style={{ right: 0, top: 32 }} onClick={(e)=>e.stopPropagation()}>
-          {items.map((it, i) => it.divider ? <div key={i} className="menu-divider"/> : (
+          {shown.map((it, i) => it.divider ? <div key={i} className="menu-divider"/> : (
             <button key={i} className={`menu-item${it.danger ? ' danger' : ''}`} onClick={()=>{setOpen(false); it.onClick && it.onClick();}}>
               <Icon name={it.icon} size={14}/> {it.label}
             </button>

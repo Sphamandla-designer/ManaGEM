@@ -50,12 +50,12 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
   const [pageRows, pager] = usePaged(inJobs ? filteredJobs : tab === 'sage-imports' ? PROJECT_BOOKINGS : filteredBookings, tab);
 
   const primary = tab === 'bookings'
-    ? <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('booking-new')}><Icon name="plus" size={14}/> New Booking</button>
+    ? (mgCanRoute('booking-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('booking-new')}><Icon name="plus" size={14}/> New Booking</button>)
     : tab === 'sage-imports'
     ? <button className="btn btn-primary"><Icon name="refresh" size={14}/> Import from Sage</button>
     : tab === 'calendar' || tab === 'reports' || tab === 'booking-reports'
     ? null
-    : <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('job-new')}><Icon name="plus" size={14}/> New Job</button>;
+    : (mgCanRoute('job-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('job-new')}><Icon name="plus" size={14}/> New Job</button>);
 
   return (
     <>
@@ -96,7 +96,7 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
                       </td>
                       <td className="actions"><RowMenu items={[
                         { icon:'eye', label:'View' },
-                        { icon:'pencil', label:'Edit', onClick:()=>onNavigate&&onNavigate('job-edit') },
+                        { hidden: !mgCanRoute('job-edit'), icon:'pencil', label:'Edit', onClick:()=>onNavigate&&onNavigate('job-edit') },
                         { icon:'user', label:'Reassign Foreman' },
                         { divider:true },
                         { icon:'trash', label: j.status==='Deleted' ? 'Restore' : 'Delete', danger:j.status!=='Deleted' }
@@ -159,7 +159,7 @@ const ProjectsModule = ({ tab = 'current', onNavigate }) => {
                       <td data-label="Sage"><Badge variant={b.sage==='Imported'?'emerald':b.sage==='Pending'?'amber':'slate'}>{b.sage}</Badge></td>
                       <td className="actions"><RowMenu items={[
                         { icon:'eye', label:'View' },
-                        { icon:'pencil', label:'Edit', onClick:()=>onNavigate&&onNavigate('booking-edit') },
+                        { hidden: !mgCanRoute('booking-edit'), icon:'pencil', label:'Edit', onClick:()=>onNavigate&&onNavigate('booking-edit') },
                         { divider:true },
                         { icon:'trash', label:'Delete', danger:true }
                       ]}/></td>

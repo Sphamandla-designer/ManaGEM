@@ -147,4 +147,68 @@ const Integrations = ({ onNavigate }) => {
   );
 };
 
-Object.assign(window, { CompanySettings, MasterData, Integrations, masterCategory });
+// ---------- Users & roles › Roles & permissions (read-only) ----------
+// The matrix from data/permissions.js: role × module × (view, create, edit, approve).
+const ACTION_SHORT = { view: 'V', create: 'C', edit: 'E', approve: 'A' };
+const RolesMatrix = ({ onNavigate }) => {
+  const P = MGPERM;
+  const people = MG.userRows().filter(u => u.active);
+  const [focus, setFocus] = React.useState(null);
+  const groups = [...new Set(P.MODULES.map(m => m.group))];
+  return (
+    <>
+      <PageHeader title="Users & roles" sub="What each role can see and do · read-only"/>
+      <ModuleTabs tabs={USERS_TABS} active="roles" onNavigate={onNavigate}/>
+      <div className="summary-strip" style={{ flexWrap: 'wrap' }}>
+        {P.ROLES.map(r => (
+          <span key={r.id} title={r.blurb}><Badge variant={ROLE_BADGE[r.id]}>{r.label}</Badge> <strong>{people.filter(u => u.appRole === r.id).length}</strong> <span className="lbl">{people.filter(u => u.appRole === r.id).length === 1 ? 'user' : 'users'}</span></span>
+        ))}
+        <span style={{ marginLeft: 'auto' }}><span className="lbl">V</span> view · <span className="lbl">C</span> create · <span className="lbl">E</span> edit · <span className="lbl">A</span> approve</span>
+      </div>
+      <div className="table-wrap">
+        <div className="table-scroll">
+          <table className="data perm-matrix">
+            <thead><tr>
+              <th>Module</th>
+              {P.ROLES.map(r => (
+                <th key={r.id} className={focus === r.id ? 'focus' : ''} onMouseEnter={() => setFocus(r.id)} onMouseLeave={() => setFocus(null)} title={r.blurb}>{r.label}</th>
+              ))}
+            </tr></thead>
+            <tbody>
+              {groups.map(g => (
+                <React.Fragment key={g}>
+                  <tr className="group-row"><td colSpan={P.ROLES.length + 1} style={{ background: 'var(--slate-50)', fontSize: 11.5, fontWeight: 600, color: 'var(--slate-600)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{g}</td></tr>
+                  {P.MODULES.filter(m => m.group === g).map(m => (
+                    <tr key={m.id}>
+                      <td style={{ fontWeight: 500 }}>{m.label}</td>
+                      {P.ROLES.map(r => {
+                        const c = P.MATRIX[r.id][m.id];
+                        return (
+                          <td key={r.id} className={focus === r.id ? 'focus' : ''}>
+                            {c.view
+                              ? <span className="perm-cell">{P.ACTIONS.map(a => <span key={a} className={`perm ${c[a] ? 'on' : 'off'}`} title={`${a}: ${c[a] ? 'yes' : 'no'}`}>{ACTION_SHORT[a]}</span>)}</span>
+                              : <span style={{ color: 'var(--slate-300)' }}>No access</span>}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </React.Fragment>
+              ))}
+              <tr className="group-row"><td colSpan={P.ROLES.length + 1} style={{ background: 'var(--slate-50)', fontSize: 11.5, fontWeight: 600, color: 'var(--slate-600)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Fields</td></tr>
+              <tr>
+                <td style={{ fontWeight: 500 }}>Cost, labour cost, GP% and margin</td>
+                {P.ROLES.map(r => <td key={r.id} className={focus === r.id ? 'focus' : ''}>{P.seesCost(r.id) ? <Badge variant="emerald">Visible</Badge> : <Badge variant="red">Hidden</Badge>}</td>)}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div style={{ marginTop: 12, fontSize: 12, color: 'var(--slate-500)' }}>
+        Users get their role from their job title: Sales Manager → Sales manager, Sales Rep → Sales rep, Foreman → Operations, Bookkeeper → Finance, Factory Lead → Factory. The account holder is the Owner. Use <b>View as</b> in the account menu (top right) to see the app as any role.
+      </div>
+    </>
+  );
+};
+
+Object.assign(window, { CompanySettings, MasterData, Integrations, masterCategory, RolesMatrix });

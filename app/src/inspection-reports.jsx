@@ -18,9 +18,10 @@ const InspectionReports = ({ onNavigate }) => {
       <PageHeader title="Inspection Reports" sub={`${INSPECTIONS.length} reports · ${INSPECTIONS.filter(r=>r.status==='Draft').length} drafts`}
         actions={<>
           <button className="btn btn-secondary"><Icon name="download" size={14}/> Export</button>
+{mgCanRoute('inspection-new') && (
           <button className="btn btn-primary" onClick={() => onNavigate && onNavigate('inspection-new')}>
             <Icon name="plus" size={14}/> Create Inspection Report
-          </button>
+          </button>)}
         </>}/>
 
       <FilterToolbar
@@ -64,7 +65,7 @@ const InspectionReports = ({ onNavigate }) => {
                   <td className="actions" onClick={(e)=>e.stopPropagation()}>
                     <RowMenu items={[
                       { icon:'eye',   label:'View',     onClick: () => onNavigate && onNavigate('inspection-view') },
-                      { icon:'pencil',label:'Edit',     onClick: () => onNavigate && onNavigate('inspection-edit') },
+                      { hidden: !mgCanRoute('inspection-edit'), icon:'pencil',label:'Edit',     onClick: () => onNavigate && onNavigate('inspection-edit') },
                       { icon:'save',  label:'Save copy' },
                       { icon:'download', label:'Download PDF' },
                       { divider:true },

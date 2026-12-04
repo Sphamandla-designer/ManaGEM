@@ -1,3 +1,6 @@
+// Sales reps don't see cost or margin (data/permissions.js): these report columns are dropped for them.
+const isCostCol = (c) => /^(cost|unit cost|labour cost|margin|gp%|gross margin)$/i.test(c);
+
 // ===== REPORTS — multi-category report hub =====
 const REPORT_CATS = [
   { id: 'enquiries',         label: 'Enquiries',          icon: 'folder-open' },
@@ -98,6 +101,7 @@ const Reports = ({ onNavigate }) => {
   }, [showCharts, cat, range.from, range.to]);
 
   const [reportPage, reportPager] = usePaged(data.rows, cat + range.from + range.to);
+  const shownCol = (i) => mgSeesCost() || !isCostCol(data.columns[i]);
 
   return (
     <>
@@ -152,6 +156,7 @@ const Reports = ({ onNavigate }) => {
 
       {run && (
         <>
+          {!mgSeesCost() && data.columns.some(isCostCol) && <div style={{ fontSize: 12, color: 'var(--slate-500)', margin: '0 0 8px' }}><Icon name="lock" size={12}/> Cost and margin columns are hidden for your role.</div>}
           <div className="summary-strip">
             {data.summary(data.rows).map((s,i) => (
               <span key={i}>
@@ -164,12 +169,13 @@ const Reports = ({ onNavigate }) => {
             <div className="table-scroll">
               <table className="data responsive-table">
                 <thead>
-                  <tr>{data.columns.map((c,i) => <th key={i} style={{textAlign: i === data.columns.length-1 ? 'right' : 'left'}}>{c}</th>)}</tr>
+                  <tr>{data.columns.map((c,i) => !shownCol(i) ? null : <th key={i} style={{textAlign: i === data.columns.length-1 ? 'right' : 'left'}}>{c}</th>)}</tr>
                 </thead>
                 <tbody>
                   {reportPage.map((row,ri) => (
                     <tr key={ri}>
                       {row.map((cell,ci) => {
+                        if (!shownCol(ci)) return null;
                         const lastCol = ci === row.length - 1;
                         const isRef = ci === 0 && /^[A-Z]{1,5}[-/]/.test(cell);
                         return (

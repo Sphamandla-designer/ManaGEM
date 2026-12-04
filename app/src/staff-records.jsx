@@ -56,9 +56,9 @@ const StaffRecords = ({ tab = 'members', onNavigate }) => {
   };
 
   const primary = {
-    members:  <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('staff-new')}><Icon name="plus" size={14}/> New Staff Member</button>,
-    files:    <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('staff-file-new')}><Icon name="upload" size={14}/> Upload File</button>,
-    rates:    <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('staff-rate-new')}><Icon name="plus" size={14}/> New Rate</button>,
+    members:  (mgCanRoute('staff-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('staff-new')}><Icon name="plus" size={14}/> New Staff Member</button>),
+    files:    (mgCanRoute('staff-file-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('staff-file-new')}><Icon name="upload" size={14}/> Upload File</button>),
+    rates:    (mgCanRoute('staff-rate-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('staff-rate-new')}><Icon name="plus" size={14}/> New Rate</button>),
     inactive: null,
     master:   null
   };
@@ -97,7 +97,7 @@ const StaffRecords = ({ tab = 'members', onNavigate }) => {
           </tr></thead>
           <tbody>
             {pageRows.map(s=>(
-              <tr key={s.id} style={{cursor:'pointer'}} onClick={()=>onNavigate&&onNavigate('staff-edit')}>
+              <tr key={s.id} style={{cursor:'pointer'}} onClick={()=>mgCanRoute('staff-edit')&&onNavigate&&onNavigate('staff-edit')}>
                 <td data-label="ID" className="cell-mono link" style={{fontWeight:600}}>{s.id}</td>
                 <td data-label="Department"><Badge variant={s.dept==='Sales'?'sky':s.dept==='Operations'?'emerald':s.dept==='Factory'?'purple':'slate'}>{s.dept}</Badge></td>
                 <td data-label="Type"><Badge variant={s.type==='Permanent'?'emerald':s.type==='Contractor'?'purple':'amber'}>{s.type}</Badge></td>
@@ -109,7 +109,7 @@ const StaffRecords = ({ tab = 'members', onNavigate }) => {
                 <td className="actions" onClick={(e)=>e.stopPropagation()}>
                   <RowMenu items={[
                     {icon:'eye', label:'View Profile'},
-                    {icon:'pencil', label:'Edit', onClick:()=>onNavigate&&onNavigate('staff-edit')},
+                    {hidden: !mgCanRoute('staff-edit'), icon:'pencil', label:'Edit', onClick:()=>onNavigate&&onNavigate('staff-edit')},
                     {icon:'file-text', label:'Files'},
                     {divider:true},
                     {icon:'trash', label:'Deactivate', danger:true}
@@ -184,7 +184,7 @@ const StaffRecords = ({ tab = 'members', onNavigate }) => {
                 <td data-label="Effective" style={{color:'var(--slate-600)', fontSize:12}}>{r.effective}</td>
                 <td className="actions">
                   <RowMenu items={[
-                    {icon:'pencil', label:'Edit Rate', onClick:()=>onNavigate&&onNavigate('staff-rate-edit')},
+                    {hidden: !mgCanRoute('staff-rate-edit'), icon:'pencil', label:'Edit Rate', onClick:()=>onNavigate&&onNavigate('staff-rate-edit')},
                     {icon:'eye', label:'Rate History'},
                     {divider:true},
                     {icon:'trash', label:'Delete', danger:true}

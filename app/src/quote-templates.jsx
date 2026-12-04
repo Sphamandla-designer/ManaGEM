@@ -43,10 +43,10 @@ const QuoteTemplatesHost = ({ tab = 'templates', onNavigate }) => {
               : 'Reusable quote layouts with T&Cs and headings';
 
   const primaryAction = tab === 'items'
-    ? <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('item-new')}><Icon name="plus" size={14}/> New Item</button>
+    ? (mgCanRoute('item-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('item-new')}><Icon name="plus" size={14}/> New Item</button>)
     : tab === 'logos'
-    ? <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('logo-new')}><Icon name="plus" size={14}/> Upload Logo</button>
-    : <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('template-new')}><Icon name="plus" size={14}/> New Template</button>;
+    ? (mgCanRoute('logo-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('logo-new')}><Icon name="plus" size={14}/> Upload Logo</button>)
+    : (mgCanRoute('template-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('template-new')}><Icon name="plus" size={14}/> New Template</button>);
 
   // Paging (25 a page) over the list the current tab shows.
   const PAGED_LISTS = {
@@ -86,7 +86,7 @@ const QuoteTemplatesHost = ({ tab = 'templates', onNavigate }) => {
               </tr></thead>
               <tbody>
                 {pageRows.map(t=>(
-                  <tr key={t.id} style={{cursor:'pointer'}} onClick={()=>onNavigate&&onNavigate('template-edit')}>
+                  <tr key={t.id} style={{cursor:'pointer'}} onClick={()=>mgCanRoute('template-edit')&&onNavigate&&onNavigate('template-edit')}>
                     <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{t.id}</td>
                     <td data-label="Description" className="full" style={{fontWeight:500}}>{t.description}</td>
                     <td data-label="Ts & Cs"><Badge variant="sky">{t.tcs}</Badge></td>
@@ -95,7 +95,7 @@ const QuoteTemplatesHost = ({ tab = 'templates', onNavigate }) => {
                     <td className="actions" onClick={(e)=>e.stopPropagation()}>
                       <RowMenu items={[
                         { icon:'eye',    label:'Preview' },
-                        { icon:'pencil', label:'Edit Template', onClick: () => onNavigate && onNavigate('template-edit') },
+                        { hidden: !mgCanRoute('template-edit'), icon:'pencil', label:'Edit Template', onClick: () => onNavigate && onNavigate('template-edit') },
                         { icon:'save',   label:'Duplicate' },
                         { divider:true },
                         { icon:'trash',  label:'Delete', danger:true }
@@ -125,7 +125,7 @@ const QuoteTemplatesHost = ({ tab = 'templates', onNavigate }) => {
                 {pageRows.map(i=>{
                   const tplName = QT_TEMPLATES.find(t=>t.id===i.template)?.description || i.template;
                   return (
-                    <tr key={i.id} style={{cursor:'pointer'}} onClick={()=>onNavigate&&onNavigate('item-edit')}>
+                    <tr key={i.id} style={{cursor:'pointer'}} onClick={()=>mgCanRoute('item-edit')&&onNavigate&&onNavigate('item-edit')}>
                       <td data-label="Template" className="full">
                         <div style={{fontWeight:600}}>{tplName}</div>
                         <div className="mono" style={{fontSize:11, color:'var(--slate-500)', marginTop:2}}>{i.template}</div>
@@ -142,7 +142,7 @@ const QuoteTemplatesHost = ({ tab = 'templates', onNavigate }) => {
                       </td>
                       <td className="actions" onClick={(e)=>e.stopPropagation()}>
                         <RowMenu items={[
-                          { icon:'pencil', label:'Edit Item', onClick: () => onNavigate && onNavigate('item-edit') },
+                          { hidden: !mgCanRoute('item-edit'), icon:'pencil', label:'Edit Item', onClick: () => onNavigate && onNavigate('item-edit') },
                           { icon:'save',   label:'Duplicate' },
                           { divider:true },
                           { icon:'trash',  label:'Delete', danger:true }
@@ -176,7 +176,7 @@ const QuoteTemplatesHost = ({ tab = 'templates', onNavigate }) => {
                 </div>
                 <RowMenu items={[
                   { icon:'eye',    label:'Preview' },
-                  { icon:'pencil', label:'Edit Logo', onClick: () => onNavigate && onNavigate('logo-edit') },
+                  { hidden: !mgCanRoute('logo-edit'), icon:'pencil', label:'Edit Logo', onClick: () => onNavigate && onNavigate('logo-edit') },
                   { icon:'download', label:'Download' },
                   { divider:true },
                   { icon:'trash', label:'Delete', danger:true }

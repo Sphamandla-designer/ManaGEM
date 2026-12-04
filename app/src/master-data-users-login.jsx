@@ -31,14 +31,21 @@ const MASTER_CATEGORIES = {
 // User accounts, from the dataset (data/views.js).
 const USERS = MG.userRows();
 
-const Users = () => {
+// Settings › Users & roles. Each user's role comes from their job title (data/permissions.js);
+// the Roles & permissions tab shows what each role may do.
+const USERS_TABS = [
+  { id:'users', label:'Users', route:'settings/users', ct: USERS.length },
+  { id:'roles', label:'Roles & permissions', route:'settings/users/roles', ct: MGPERM.ROLES.length }
+];
+const ROLE_BADGE = { owner:'purple', 'sales-manager':'sky', 'sales-rep':'emerald', operations:'amber', finance:'slate', factory:'red' };
+const Users = ({ onNavigate }) => {
   const [drawer, setDrawer] = React.useState(null);
   const [pageRows, pager] = usePaged(USERS);
-  const roleVar = { Admin:'purple', Manager:'sky', 'Sales Rep':'emerald', Viewer:'slate' };
   return (
     <>
-      <PageHeader title="Users" sub="8 users · 6 active"
-        actions={<button className="btn btn-primary" onClick={() => setDrawer({ mode:'invite' })}><Icon name="mail" size={14}/> Invite User</button>}/>
+      <PageHeader title="Users & roles" sub={`${USERS.length} users · ${USERS.filter(u => u.active).length} active`}
+        actions={mgCan('settings/users', 'create') && <button className="btn btn-primary" onClick={() => setDrawer({ mode:'invite' })}><Icon name="mail" size={14}/> Invite User</button>}/>
+      <ModuleTabs tabs={USERS_TABS} active="users" onNavigate={onNavigate}/>
       <FilterToolbar
         chips={[{label:'Role',value:'All'},{label:'Status',value:'All'}]}
         onChipRemove={()=>{}} exports={false}/>
@@ -46,7 +53,7 @@ const Users = () => {
         <div className="table-scroll">
           <table className="data responsive-table">
             <thead><tr>
-              <th>User</th><th>Email</th><th>Role</th><th>Last Login</th><th>Status</th><th style={{width:40}}></th>
+              <th>User</th><th>Email</th><th>Job Title</th><th>Role</th><th>Last Login</th><th>Status</th><th style={{width:40}}></th>
             </tr></thead>
             <tbody>
               {pageRows.map(u => (
@@ -61,7 +68,8 @@ const Users = () => {
                     </div>
                   </td>
                   <td data-label="Email" className="cell-mono" style={{fontSize:12, color:'var(--slate-600)'}}>{u.email}</td>
-                  <td data-label="Role"><Badge variant={roleVar[u.role] || 'slate'}>{u.role}</Badge></td>
+                  <td data-label="Job title" style={{fontSize:12.5, color:'var(--slate-700)'}}>{u.jobTitle}</td>
+                  <td data-label="Role"><Badge variant={ROLE_BADGE[u.appRole] || 'slate'}>{MGPERM.roleLabel(u.appRole)}</Badge></td>
                   <td data-label="Login" style={{color:'var(--slate-600)', fontSize:12}}>{u.login}</td>
                   <td data-label="Status">
                     <span style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:12.5}}>

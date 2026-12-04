@@ -84,7 +84,7 @@ const Quotes = ({ tab = 'open', onNavigate }) => {
 // ===== MY TASKS (Home › My tasks) =====
 // Built from the data (data/views.js myTasks): each group is a rule, each row links to its record.
 const MyTasks = ({ onNavigate }) => {
-  const groups = MG.myTasks();
+  const groups = mgTasks();  // only the groups this role acts on
   const total = groups.reduce((s, g) => s + g.rows.length, 0);
   const [only, setOnly] = React.useState(null);
   const tabs = [{ id: null, label: 'All', ct: total }, ...groups.map(g => ({ id: g.key, label: g.short, ct: g.rows.length }))];

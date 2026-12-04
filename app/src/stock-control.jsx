@@ -87,11 +87,11 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
 
   const primary = {
     dashboard:  adjustMenu,
-    stores:     <><button className="btn btn-secondary" onClick={()=>onNavigate&&onNavigate('bay-new')}><Icon name="plus" size={14}/> New Bay</button><button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('warehouse-new')}><Icon name="plus" size={14}/> New Store</button></>,
-    suppliers:  <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('supplier-new')}><Icon name="plus" size={14}/> New Supplier</button>,
-    pos:        <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('po-new')}><Icon name="plus" size={14}/> New PO</button>,
-    warehouses: <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('warehouse-new')}><Icon name="plus" size={14}/> New Store</button>,
-    bays:       <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('bay-new')}><Icon name="plus" size={14}/> New Bay</button>,
+    stores:     <>{mgCanRoute('bay-new') && <button className="btn btn-secondary" onClick={()=>onNavigate&&onNavigate('bay-new')}><Icon name="plus" size={14}/> New Bay</button>}{mgCanRoute('warehouse-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('warehouse-new')}><Icon name="plus" size={14}/> New Store</button>}</>,
+    suppliers:  (mgCanRoute('supplier-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('supplier-new')}><Icon name="plus" size={14}/> New Supplier</button>),
+    pos:        (mgCanRoute('po-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('po-new')}><Icon name="plus" size={14}/> New PO</button>),
+    warehouses: (mgCanRoute('warehouse-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('warehouse-new')}><Icon name="plus" size={14}/> New Store</button>),
+    bays:       (mgCanRoute('bay-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('bay-new')}><Icon name="plus" size={14}/> New Bay</button>),
     movements:  adjustMenu,
     receive:    <button className="btn btn-primary"><Icon name="download" size={14}/> Receive Goods</button>,
     transfer:   <button className="btn btn-primary"><Icon name="truck" size={14}/> New Transfer</button>,
@@ -246,7 +246,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               <td data-label="Status"><Badge variant={s.status==='Active'?'emerald':'slate'}>{s.status}</Badge></td>
               <td className="actions"><RowMenu items={[
                 {icon:'eye', label:'View'},
-                {icon:'pencil', label:'Edit', onClick:()=>onNavigate&&onNavigate('supplier-edit')},
+                {hidden: !mgCanRoute('supplier-edit'), icon:'pencil', label:'Edit', onClick:()=>onNavigate&&onNavigate('supplier-edit')},
                 {divider:true},{icon:'trash', label:'Delete', danger:true}
               ]}/></td>
             </tr>
@@ -273,7 +273,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               <td data-label="Status"><Badge variant={p.status==='Received'?'emerald':p.status==='Open'?'sky':p.status==='Partial'?'amber':'red'}>{p.status}</Badge></td>
               <td className="actions"><RowMenu items={[
                 {icon:'eye', label:'View'},
-                {icon:'pencil', label:'Edit', onClick:()=>onNavigate&&onNavigate('po-edit')},
+                {hidden: !mgCanRoute('po-edit'), icon:'pencil', label:'Edit', onClick:()=>onNavigate&&onNavigate('po-edit')},
                 {icon:'download', label:'Download PDF'},
                 {divider:true},{icon:'trash', label:'Cancel', danger:true}
               ]}/></td>
@@ -307,7 +307,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
               </td>
               <td className="actions"><RowMenu items={[
                 {icon:'eye', label:'View'},
-                {icon:'pencil', label:'Edit', onClick:()=>onNavigate&&onNavigate('warehouse-edit')},
+                {hidden: !mgCanRoute('warehouse-edit'), icon:'pencil', label:'Edit', onClick:()=>onNavigate&&onNavigate('warehouse-edit')},
                 {divider:true},{icon:'trash', label:'Delete', danger:true}
               ]}/></td>
             </tr>
@@ -339,7 +339,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
                 </div>
               </td>
               <td className="actions"><RowMenu items={[
-                {icon:'pencil', label:'Edit', onClick:()=>onNavigate&&onNavigate('bay-edit')},
+                {hidden: !mgCanRoute('bay-edit'), icon:'pencil', label:'Edit', onClick:()=>onNavigate&&onNavigate('bay-edit')},
                 {divider:true},{icon:'trash', label:'Delete', danger:true}
               ]}/></td>
             </tr>

@@ -20,8 +20,15 @@ function App() {
   };
   useEffect(() => {
     const onHash = () => setLoc(read());
+    // "View as" changed: redraw everything; leave a page the new role can't open.
+    const onRole = () => {
+      const { route: r } = read();
+      if (!MGPERM.canRoute(mgRole(), r)) window.location.hash = MGPERM.homeFor(mgRole());
+      setLoc((l) => ({ ...read(), visit: (l.visit || 0) + 1 }));
+    };
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    window.addEventListener('mg:role', onRole);
+    return () => { window.removeEventListener('hashchange', onHash); window.removeEventListener('mg:role', onRole); };
   }, []);
 
   if (route === 'login') return <Login onSignIn={() => navigate('dashboard')}/>;
@@ -126,7 +133,8 @@ function App() {
     case 'target-edit': page = <SalesTargetForm mode="edit" onNavigate={nav}/>; break;
     // Settings
     case 'settings/company': page = <CompanySettings onNavigate={nav}/>; break;
-    case 'settings/users': page = <Users/>; break;
+    case 'settings/users': page = <Users onNavigate={nav}/>; break;
+    case 'settings/users/roles': page = <RolesMatrix onNavigate={nav}/>; break;
     case 'settings/team': page = <StaffRecords tab="members" onNavigate={nav}/>; break;
     case 'settings/team/files': page = <StaffRecords tab="files" onNavigate={nav}/>; break;
     case 'settings/team/rates': page = <StaffRecords tab="rates" onNavigate={nav}/>; break;

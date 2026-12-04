@@ -30,9 +30,10 @@ const SalesTargets = ({ onNavigate }) => {
       <PageHeader title="Sales Targets" sub={`${MONTHLY.length} monthly targets · ${overallProgress}% overall progress`}
         actions={<>
           <button className="btn btn-secondary"><Icon name="download" size={14}/> Export</button>
+{mgCanRoute('target-new') && (
           <button className="btn btn-primary" onClick={() => onNavigate && onNavigate('target-new')}>
             <Icon name="plus" size={14}/> New Target
-          </button>
+          </button>)}
         </>}/>
 
       <div className="kpi-grid" style={{gridTemplateColumns:'repeat(4,1fr)', marginBottom:16}}>
@@ -100,7 +101,7 @@ const SalesTargets = ({ onNavigate }) => {
                         { icon:'bar-chart-2', label:'View Progress Report' }
                       ] : [
                         { icon:'eye',   label:'View Details' },
-                        { icon:'pencil',label:'Edit Target', onClick: () => onNavigate && onNavigate('target-edit') },
+                        { hidden: !mgCanRoute('target-edit'), icon:'pencil',label:'Edit Target', onClick: () => onNavigate && onNavigate('target-edit') },
                         { icon:'bar-chart-2', label:'View Progress Report' },
                         { divider:true },
                         { icon:'trash', label:'Delete Record', danger:true }

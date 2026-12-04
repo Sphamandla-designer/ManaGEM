@@ -27,6 +27,7 @@ import { stockOnHand, isLowStock, lowStock, stockValue } from './helpers/stock.j
 import { warrantyEnd, nextMaintenance, warrantyStatus } from './helpers/warranties.js';
 import { targetDates, targetActuals, targetProgress, targetStatus, targetRollups } from './helpers/targets.js';
 import { priceOn } from './helpers/catalogue.js';
+import { roleOfUser } from './permissions.js';
 
 // ---------- formatting shared by the views ----------
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -847,7 +848,7 @@ const loginLabel = (at, today) => {
 /** User accounts. Access "Finance" uses the existing neutral badge (ASSUMPTIONS.md 8). */
 export const userRows = (db = DB, today = TODAY) => db.users.map((u) => {
   const s = db.staffById.get(u.staffId), [fn, ...ln] = s.name.split(' ');
-  return { fn, ln: ln.join(' '), username: u.username, email: s.email, role: u.access, login: loginLabel(u.lastLoginAt, today), active: !!u.active, inspect: !!(u.permissions && u.permissions.inspect) };
+  return { fn, ln: ln.join(' '), username: u.username, email: s.email, role: u.access, appRole: roleOfUser(db, u), jobTitle: s.jobTitle, login: loginLabel(u.lastLoginAt, today), active: !!u.active, inspect: !!(u.permissions && u.permissions.inspect) };
 });
 
 // ---------- quotes (Sell › Quotes) ----------

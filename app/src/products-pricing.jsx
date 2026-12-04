@@ -30,6 +30,7 @@ const fmtZ = (n) => (n == null ? '—' : MG.formatMoney(Math.round(n * 100), { c
 
 const Products = ({ tab = 'list', q, onNavigate }) => {
   const [search, setSearch] = React.useState(q || '');
+  const SC = mgSeesCost();  // sales reps don't see cost, labour cost or GP% (data/permissions.js)
   const [edits, setEdits] = React.useState({});
 
   const subTabs = [
@@ -59,16 +60,16 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
   };
 
   const primaryAction = tab === 'variations'
-    ? <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('variation-new')}><Icon name="plus" size={14}/> New Variation</button>
+    ? (mgCanRoute('variation-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('variation-new')}><Icon name="plus" size={14}/> New Variation</button>)
     : tab === 'components'
-    ? <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('component-new')}><Icon name="plus" size={14}/> New Component</button>
+    ? (mgCanRoute('component-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('component-new')}><Icon name="plus" size={14}/> New Component</button>)
     : tab === 'kits'
-    ? <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('kit-new')}><Icon name="plus" size={14}/> New Kit</button>
+    ? (mgCanRoute('kit-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('kit-new')}><Icon name="plus" size={14}/> New Kit</button>)
     : tab === 'price-changes'
     ? <>
         <button className="btn btn-secondary"><Icon name="download" size={14}/> Download Price List</button>
         <button className="btn btn-secondary"><Icon name="upload" size={14}/> Upload New Pricing</button>
-        <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('price-change-new')}><Icon name="plus" size={14}/> Adjust Prices</button>
+        {mgCanRoute('price-change-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('price-change-new')}><Icon name="plus" size={14}/> Adjust Prices</button>}
       </>
     : tab === 'sync'
     ? <>
@@ -79,7 +80,7 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
       </>
     : <>
         <button className="btn btn-secondary"><Icon name="refresh" size={14}/> Sync with Sage</button>
-        <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('product-new')}><Icon name="plus" size={14}/> New Product</button>
+        {mgCanRoute('product-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('product-new')}><Icon name="plus" size={14}/> New Product</button>}
       </>;
 
   // Paging (25 a page) over the list the current tab shows.
@@ -116,7 +117,7 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
               <thead><tr>
                 <th>Type</th><th>Code</th><th>Description</th><th>Sage Sales</th>
                 <th style={{textAlign:'right'}}>Price</th>
-                <th style={{textAlign:'right'}}>Cost</th>
+                {SC && <th style={{textAlign:'right'}}>Cost</th>}
                 <th>Unit</th><th>Tax</th><th>Date</th>
                 <th style={{textAlign:'center'}}>Current</th>
                 <th style={{textAlign:'center'}}>Deposit</th>
@@ -135,7 +136,7 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
                     <td style={{minWidth:220, fontWeight:500}}>{p.desc}</td>
                     <td style={{fontSize:12, color:'var(--slate-600)'}}>{p.sageSales}</td>
                     <td className="cell-num" style={{fontWeight:600}}>{fmtZ(p.price)}</td>
-                    <td className="cell-num" style={{color:'var(--slate-700)'}}>{fmtZ(p.cost)}</td>
+                    {SC && <td className="cell-num" style={{color:'var(--slate-700)'}}>{fmtZ(p.cost)}</td>}
                     <td style={{color:'var(--slate-500)', fontSize:12}}>{p.unit}</td>
                     <td style={{fontSize:12}}>{p.tax}</td>
                     <td style={{fontSize:12, color:'var(--slate-600)', whiteSpace:'nowrap'}}>{p.date}</td>
@@ -148,7 +149,7 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
                     <td style={{textAlign:'center'}}>{p.component ? <Icon name="check" size={14} style={{color:'var(--sky)'}}/> : <span style={{color:'var(--slate-300)'}}>—</span>}</td>
                     <td>
                       <RowMenu items={[
-                        { icon:'pencil', label:'Edit Product', onClick: () => onNavigate && onNavigate('product-edit') },
+                        { hidden: !mgCanRoute('product-edit'), icon:'pencil', label:'Edit Product', onClick: () => onNavigate && onNavigate('product-edit') },
                         { icon:'eye', label:'Price History' },
                         { divider:true },
                         { icon:'trash', label:'Delete', danger:true }
@@ -176,7 +177,7 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
                   <td data-label="Product" className="full" style={{fontWeight:500}}>{v.product}</td>
                   <td data-label="Variant" style={{color:'var(--slate-700)'}}>{v.variant}</td>
                   <td className="actions"><RowMenu items={[
-                    { icon:'pencil', label:'Edit', onClick: () => onNavigate && onNavigate('variation-edit') },
+                    { hidden: !mgCanRoute('variation-edit'), icon:'pencil', label:'Edit', onClick: () => onNavigate && onNavigate('variation-edit') },
                     { divider:true },
                     { icon:'trash', label:'Delete', danger:true }
                   ]}/></td>
@@ -212,7 +213,7 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
                     <td className="cell-mono" style={{fontSize:12}}>{c.d2}</td>
                     <td className="cell-mono" style={{fontSize:12}}>{c.d3}</td>
                     <td><RowMenu items={[
-                      { icon:'pencil', label:'Edit', onClick: () => onNavigate && onNavigate('component-edit') },
+                      { hidden: !mgCanRoute('component-edit'), icon:'pencil', label:'Edit', onClick: () => onNavigate && onNavigate('component-edit') },
                       { divider:true },
                       { icon:'trash', label:'Delete', danger:true }
                     ]}/></td>
@@ -238,7 +239,7 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
                   <td data-label="Kit" className="full" style={{fontWeight:600}}>{k.kit}</td>
                   <td data-label="Product" style={{color:'var(--slate-700)'}}>{k.product}</td>
                   <td className="actions"><RowMenu items={[
-                    { icon:'pencil', label:'Edit', onClick: () => onNavigate && onNavigate('kit-edit') },
+                    { hidden: !mgCanRoute('kit-edit'), icon:'pencil', label:'Edit', onClick: () => onNavigate && onNavigate('kit-edit') },
                     { divider:true },
                     { icon:'trash', label:'Delete', danger:true }
                   ]}/></td>
@@ -264,9 +265,9 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
                   <th>Type</th><th>Supplier</th><th>Code</th><th>Description</th>
                   <th style={{textAlign:'right'}}>Price (ex)</th>
                   <th>Unit</th>
-                  <th style={{textAlign:'right'}}>Cost</th>
+                  {SC && <><th style={{textAlign:'right'}}>Cost</th>
                   <th style={{textAlign:'right'}}>Labour</th>
-                  <th style={{textAlign:'right'}}>GP%</th>
+                  <th style={{textAlign:'right'}}>GP%</th></>}
                 </tr></thead>
                 <tbody>
                   {pageRows.map(p=>{
@@ -283,9 +284,9 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
                             style={{width:110, padding:'4px 8px', border:'1px solid '+(isEdited?'var(--sky)':'var(--border)'), borderRadius:5, textAlign:'right', fontFamily:'var(--mono)', background: isEdited ? 'var(--sky-50)' : 'white'}}/>
                         </td>
                         <td style={{color:'var(--slate-500)', fontSize:12}}>{p.unit}</td>
-                        <td className="cell-num">{fmtZ(p.cost)}</td>
+                        {SC && <><td className="cell-num">{fmtZ(p.cost)}</td>
                         <td className="cell-num" style={{color:'var(--slate-600)'}}>{fmtZ(p.labour)}</td>
-                        <td className="cell-num"><span style={{color:p.gp>=20?'var(--emerald)':p.gp>=10?'var(--amber)':'var(--red)', fontWeight:600}}>{p.gp}%</span></td>
+                        <td className="cell-num"><span style={{color:p.gp>=20?'var(--emerald)':p.gp>=10?'var(--amber)':'var(--red)', fontWeight:600}}>{p.gp}%</span></td></>}
                       </tr>
                     );
                   })}
@@ -319,8 +320,8 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
                   <th>Code</th><th>Description</th><th>Sage Link</th>
                   <th style={{textAlign:'right'}}>Price (ex VAT)</th>
                   <th>Unit (per)</th>
-                  <th style={{textAlign:'right'}}>Unit Cost</th>
-                  <th style={{textAlign:'right'}}>Labour Cost</th>
+                  {SC && <><th style={{textAlign:'right'}}>Unit Cost</th>
+                  <th style={{textAlign:'right'}}>Labour Cost</th></>}
                   <th>Status</th>
                   <th style={{width:40}}></th>
                 </tr></thead>
@@ -332,11 +333,11 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
                       <td className="cell-mono link" style={{color: s.sageLink==='—' ? 'var(--slate-400)' : 'var(--sky)'}}>{s.sageLink}</td>
                       <td className="cell-num" style={{fontWeight:600}}>{fmtZ(s.priceEx)}</td>
                       <td style={{color:'var(--slate-500)', fontSize:12}}>{s.unitPer}</td>
-                      <td className="cell-num">{fmtZ(s.unitCost)}</td>
-                      <td className="cell-num" style={{color:'var(--slate-600)'}}>{fmtZ(s.labourCost)}</td>
+                      {SC && <><td className="cell-num">{fmtZ(s.unitCost)}</td>
+                      <td className="cell-num" style={{color:'var(--slate-600)'}}>{fmtZ(s.labourCost)}</td></>}
                       <td><Badge variant={s.status==='Synced'?'emerald':s.status==='Pending'?'amber':'red'}>{s.status}</Badge></td>
                       <td><RowMenu items={[
-                        { icon:'pencil', label:'Edit Mapping', onClick: () => onNavigate && onNavigate('sync-edit') },
+                        { hidden: !mgCanRoute('sync-edit'), icon:'pencil', label:'Edit Mapping', onClick: () => onNavigate && onNavigate('sync-edit') },
                         { icon:'refresh', label:'Re-sync' },
                         { divider:true },
                         { icon:'eye', label:'View Sage Record' }

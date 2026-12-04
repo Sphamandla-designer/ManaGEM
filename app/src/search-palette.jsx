@@ -33,10 +33,13 @@ const SearchPalette = ({ onNavigate }) => {
   }, []);
 
   const q = query.trim();
-  const exact = q ? MG.exactMatch(q) : null;
+  // Only records in modules the current role may open.
+  const allowed = (it) => mgCan(MGPERM.SEARCH_MODULE[it.type]) && MGPERM.canRoute(mgRole(), it.route.split('?')[0]);
+  const ex = q ? MG.exactMatch(q) : null;
+  const exact = ex && allowed(ex) ? ex : null;
   const groups = q
-    ? MG.searchAll(q).map(g => ({ key: g.type, label: g.label, icon: g.icon, total: g.total, items: g.items }))
-    : [{ key: 'recent', label: 'Recent', icon: 'clock', items: readRecent() }].filter(g => g.items.length);
+    ? MG.searchAll(q).filter(g => mgCan(MGPERM.SEARCH_MODULE[g.type])).map(g => ({ key: g.type, label: g.label, icon: g.icon, total: g.total, items: g.items }))
+    : [{ key: 'recent', label: 'Recent', icon: 'clock', items: readRecent().filter(allowed) }].filter(g => g.items.length);
   // One flat list for the keyboard; an exact number goes first.
   const flat = [];
   if (exact) flat.push({ ...exact, _exact: true });

@@ -821,3 +821,26 @@ table.data tbody tr.muted { opacity: 0.55; }
   font-size: 11px; color: var(--slate-500); background: var(--slate-50);
 }
 .cmd-foot .kbd { margin-right: 3px; }
+
+/* Account menu (header avatar) and the demo-only View as banner */
+.avatar-btn { border: none; cursor: pointer; color: white; }
+.avatar-btn.viewing { box-shadow: 0 0 0 2px white, 0 0 0 4px var(--amber); }
+.user-pop { min-width: 240px; }
+.user-pop-hd { padding: 8px 10px 6px; font-size: 13px; }
+.user-pop .menu-hd { display: flex; align-items: center; gap: 8px; }
+.viewas-banner {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 8px 10px 8px 14px;
+  background: var(--amber-light); border: 1px solid #FCD34D; border-radius: 10px; color: #92400E; font-size: 13px;
+}
+
+/* Settings › Users & roles › Roles & permissions */
+.perm-matrix th, .perm-matrix td { text-align: center; }
+.perm-matrix th:first-child, .perm-matrix td:first-child { text-align: left; }
+.perm-matrix .focus { background: var(--sky-50); }
+.perm-cell { display: inline-flex; gap: 3px; }
+.perm {
+  width: 20px; height: 20px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+}
+.perm.on { background: var(--emerald-light); color: #047857; }
+.perm.off { background: var(--slate-100); color: var(--slate-300); }

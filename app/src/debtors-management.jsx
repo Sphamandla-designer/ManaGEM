@@ -35,10 +35,10 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
             : 'Open invoices and aging by customer';
 
   const primaryAction = tab === 'receipts'
-    ? <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('receipt-new')}><Icon name="plus" size={14}/> Record Receipt</button>
+    ? (mgCanRoute('receipt-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('receipt-new')}><Icon name="plus" size={14}/> Record Receipt</button>)
     : tab === 'statements'
-    ? <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('statement-new')}><Icon name="send" size={14}/> Generate Statements</button>
-    : <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('debtor-new')}><Icon name="plus" size={14}/> Log Interaction</button>;
+    ? (mgCanRoute('statement-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('statement-new')}><Icon name="send" size={14}/> Generate Statements</button>)
+    : (mgCanRoute('debtor-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('debtor-new')}><Icon name="plus" size={14}/> Log Interaction</button>);
 
   const agingColor = (a) =>
     a === 'Current' ? 'emerald'
@@ -118,7 +118,7 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
                     <td className="actions">
                       <RowMenu items={[
                         { icon:'eye',    label:'View Account' },
-                        { icon:'mail',   label:'Log Interaction', onClick: () => onNavigate && onNavigate('debtor-new') },
+                        { hidden: !mgCanRoute('debtor-new'), icon:'mail',   label:'Log Interaction', onClick: () => onNavigate && onNavigate('debtor-new') },
                         { icon:'file-text', label:'Send Statement' },
                         { icon:'send',   label:'Send Reminder' },
                         { divider:true },
@@ -157,7 +157,7 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
                     <td className="actions">
                       <RowMenu items={[
                         { icon:'eye',    label:'View Receipt' },
-                        { icon:'pencil', label:'Edit', onClick: () => onNavigate && onNavigate('receipt-edit') },
+                        { hidden: !mgCanRoute('receipt-edit'), icon:'pencil', label:'Edit', onClick: () => onNavigate && onNavigate('receipt-edit') },
                         { icon:'check',  label:'Allocate to Invoice' },
                         { icon:'download', label:'Download PDF' },
                         { divider:true },
@@ -210,7 +210,7 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
                         { icon:'download', label:'Download PDF' },
                         { icon:'send',   label:'Re-send' },
                         { divider:true },
-                        { icon:'pencil', label:'Edit Settings', onClick: () => onNavigate && onNavigate('statement-edit') }
+                        { hidden: !mgCanRoute('statement-edit'), icon:'pencil', label:'Edit Settings', onClick: () => onNavigate && onNavigate('statement-edit') }
                       ]}/>
                     </td>
                   </tr>
