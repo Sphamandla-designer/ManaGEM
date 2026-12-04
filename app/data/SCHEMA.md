@@ -1,4 +1,7 @@
-# ManaGEM prototype data schema (draft for approval)
+# ManaGEM prototype data schema
+
+Approved with changes on review: Company entity, progress events, completion record,
+money in integer cents, dispatches tied to a job, Finance access, inspection permission.
 
 One dataset (`app/data/dataset.js`) holds every record. Screens never store numbers of
 their own: counts, totals, balances, statuses, stages and aging are worked out by plain
@@ -10,22 +13,23 @@ helper functions in `app/data/helpers/` from the records below.
 | --- | --- |
 | Today | `TODAY = '2026-05-06'` in `config.js`. No code reads the real clock. |
 | Dates | ISO strings: `'2026-05-02'` for dates, `'2026-05-02T09:14'` for times (SAST, no zone suffix). |
-| Money | Rands as numbers, **excluding VAT**, on every stored amount. VAT (15%, `VAT_RATE`) and VAT-inclusive totals are derived. Rounded to cents only for display. |
+| Money | **Integer cents**, excluding VAT, on every stored amount (`42500` = R 425.00). VAT is worked out once per invoice on its net total, at the company's VAT rate, rounded to the cent. One helper, `formatMoney`, turns cents into text everywhere. |
 | Links | By ID only (`customerId`, `jobId`, `staffId`…). No record repeats another record's name, address, amount or status. |
-| Job number | `SBS-0124`. Stored as `seq: 124`; the prefix is `JOB_PREFIX` in `config.js`, so it can change in one place. |
+| Job number | `MG-0124`. Stored as `seq: 124`; the prefix is the company's `jobPrefix` setting (default `MG-`). |
+| Company | Jobs, customers, staff and products carry `companyId`. The seed has one company; every rate the maths needs (VAT, deposit) comes from it. |
 | Derived | Fields marked *(derived)* are functions, never stored. |
 
 ### Document numbers hang off the job
 
 | Document | Format | Example |
 | --- | --- | --- |
-| Job (and its enquiry) | `SBS-{seq}` | `SBS-0124` |
+| Job (and its enquiry) | `{prefix}{seq}` | `MG-0124` |
 | Quote, version | `Q-{seq} v{n}` | `Q-0124 v2` |
 | Inspection report | `IR-{seq}-{n}` | `IR-0124-1` |
 | Invoice | `INV-{seq}-{nn}` | `INV-0124-01` (deposit), `INV-0124-02` (final) |
 | Factory build | `PB-{seq}-{n}` | `PB-0124-1` |
 | Warranty | `W-{seq}` | `W-0124` (issued on the job it covers) |
-| Warranty claim | a child job with its own number | `SBS-0151`, parent `SBS-0098` |
+| Warranty claim | a child job with its own number | `MG-0151`, parent `MG-0098` |
 
 All of these are formatted from `job.seq` by `ids.js`, so they cannot drift.
 Sage references are not IDs: they are a field on the invoice (`invoice.sage.ref`).
@@ -46,7 +50,7 @@ matches wins:
 | `cancelled` / `lost` | `job.exit` is set (`{ kind, on, reason }`, reason required) |
 | `paid` | it has a final invoice and every invoice on the job has a zero balance |
 | `invoiced` | it has a final invoice |
-| `completed` | `job.completedOn` is set |
+| `completed` | the job has a completion record |
 | `scheduled` | `job.schedule.start` is set |
 | `accepted` | a quote version has `acceptedOn` |
 | `quote` | a quote version has been issued |
@@ -59,10 +63,22 @@ them plus `enquiry.events`.
 
 ## Entities
 
+### Company
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | `'CO-01'` | |
+| `name` | string | Shown in the company switcher |
+| `jobPrefix` | string | Default `'MG-'` |
+| `accounting` | `'Sage' \| 'Xero'` | The provider invoices sync to |
+| `vatRatePct` | number | 15 |
+| `depositPct` | number | 50, needs client confirmation |
+
+
 ### Customer
 | Field | Type | Notes |
 | --- | --- | --- |
 | `id` | `'C-1042'` | |
+| `companyId` | → Company | |
 | `name` | string | Trading name used everywhere, for example "Harbourview Primary School" |
 | `legalName` | string | "Ridgeline Group (Pty) Ltd" |
 | `kind` | `'business' \| 'homeowner' \| 'school' \| 'body-corporate'` | |
@@ -87,6 +103,7 @@ them plus `enquiry.events`.
 | Field | Type | Notes |
 | --- | --- | --- |
 | `id` | `'EMP-001'` | |
+| `companyId` | → Company | |
 | `name` | string | Short form "Bongani Z." is derived, never stored |
 | `role` | `'sales-manager' \| 'sales-rep' \| 'foreman' \| 'bookkeeper' \| 'factory-lead'` | Drives what they may do (see capabilities) |
 | `jobTitle` | string | Display title, for example "Sales Manager" |
@@ -95,7 +112,7 @@ them plus `enquiry.events`.
 | `joinedOn`, `leftOn` | date | `leftOn` set = inactive (the Deleted tab) |
 | `exitReason` | string | Required when `leftOn` is set |
 | `phone`, `email` | string | |
-| capabilities *(derived)* | | `canInspect`: foreman or sales manager. `isFinance`: bookkeeper. `canSell`: sales roles. `canBuild`: factory lead. |
+| capabilities *(derived)* | | `isFinance`: bookkeeper. `canSell`: sales roles. `canBuild`: factory lead. Inspecting is a user permission (below). |
 
 Supporting staff records the Staff screen already shows: `StaffFile { id, staffId, kind, name, sizeKb, uploadedOn }` and `ProjectRate { id, role, basis, baseRate, otRate, perDiem, mileage, effectiveOn }`.
 
@@ -105,14 +122,16 @@ Supporting staff records the Staff screen already shows: `StaffFile { id, staffI
 | `id` | `'U-01'` | |
 | `staffId` | → Staff | Name and email come from the staff record |
 | `username` | string | |
-| `access` | `'Admin' \| 'Manager' \| 'Sales Rep' \| 'Finance' \| 'Viewer'` | Must suit the staff role (the bookkeeper gets Finance) |
+| `access` | `'Admin' \| 'Manager' \| 'Sales Rep' \| 'Finance' \| 'Viewer'` | Must suit the staff role. The bookkeeper gets Finance, shown with the existing neutral badge |
+| `permissions` | `{ inspect: boolean }` | Defaults from the staff role: foremen and sales managers may submit inspections |
 | `lastLoginAt` | datetime | |
 | `active` | boolean | |
 
 ### Job (the spine)
 | Field | Type | Notes |
 | --- | --- | --- |
-| `seq` | number | `124` → `SBS-0124`. The job's only identifier |
+| `seq` | number | `124` → `MG-0124`. The job's only identifier |
+| `companyId` | → Company | |
 | `customerId` | → Customer | |
 | `contactId` | → Contact | Of the same customer |
 | `repId` | → Staff | A sales role |
@@ -122,8 +141,8 @@ Supporting staff records the Staff screen already shows: `StaffFile { id, staffI
 | `warrantyId` | → Warranty? | Set on a warranty claim: the warranty it claims under |
 | `exit` | `{ kind: 'lost' \| 'cancelled', on, reason }?` | |
 | `schedule` | `{ start, days, foremanId }?` | Booking. `end` *(derived)* = start + days in working days |
-| `startedOn`, `completedOn` | date? | |
-| `progress` | 0–100 | Site progress, entered by the foreman. Only meaningful in delivery; 100 when completed |
+| `progress` | `[{ on, byId, pct, note }]` | Dated progress updates from site. Current progress = the latest one (0 if none). Started on = the first one |
+| `completion` | `{ on, qcById, customerSignOff: boolean }?` | The completion record. The `completed` stage comes from it |
 | `onHold` | `{ reason }?` | Feeds the "Delayed" project status together with the dates |
 | stage, stage dates, type label, value, delivery status *(derived)* | | See helpers |
 
@@ -144,7 +163,7 @@ Type label rule *(derived)*: warranty claim (has `parentSeq`) → "Warranty Clai
 | Field | Type | Notes |
 | --- | --- | --- |
 | `seq`, `n` | → Job, 1… | `IR-0124-1` |
-| `inspectorId` | → Staff | Must have `canInspect` |
+| `inspectorId` | → Staff | Their user must have the `inspect` permission |
 | `scheduledOn`, `completedOn` | date | |
 | `status` | `'Draft' \| 'Submitted' \| 'Approved' \| 'Rejected'` | |
 | `findings` | string | |
@@ -185,11 +204,12 @@ if there is one, otherwise the latest one issued.
 | Field | Type | Notes |
 | --- | --- | --- |
 | `code` | `'MB-101'` | |
+| `companyId` | → Company | |
 | `category` | string | Membranes, Primers, Flashings… |
 | `type` | `'Physical' \| 'Service' \| 'Labour'` | Only physical products carry stock |
 | `description`, `unit` | string | |
-| `price`, `cost`, `labourCost` | number | Ex VAT. Below-cost pricing needs `belowCost.reason` |
-| `priceHistory` | `[{ from, price, cost }]` | So older quote versions keep the price of their day |
+| `price`, `cost` | cents | Ex VAT. A price below cost needs `belowCost: { reason }` on the product |
+| `priceHistory` | `[{ from, until, price, cost }]` | Earlier prices, so older quote versions keep the price of their day. `price`/`cost` are the current ones |
 | `supplierId` | → Supplier? | |
 | `sage` | `{ item, salesAccount, status: 'Synced' \| 'Pending' \| 'Error', syncedAt }` | |
 | `current`, `public`, `depositRequired` | boolean | |
@@ -207,7 +227,7 @@ if there is one, otherwise the latest one issued.
 | `productCode` | → Product | Physical only |
 | `qty` | number | Signed, from the store's point of view. A transfer is two movements (out of one store, into another) with the same `docRef` |
 | `storeId` | → Store | |
-| `seq` | → Job? | Dispatches and returns to/from a job |
+| `seq` | → Job | **Required** for dispatches and returns; empty for receipts, transfers, sales, opening balances and adjustments |
 | `poId` | → PurchaseOrder? | Receipts of stock |
 | `staffId` | → Staff | |
 | `docRef` | string | `RCV-0042`, `TFR-0028`, `DSP-0124-1`, `SEL-0084`, `RTN-0018`, `ST-2026-04` |
@@ -241,9 +261,9 @@ builds whose job has no final invoice.
 | `kind` | `'Deposit' \| 'Progress' \| 'Final' \| 'Warranty'` | |
 | `issuedOn` | date | |
 | `dueOn` | date | Issue date + the customer's terms |
-| `lines` | `[{ description, amount }]` | Ex VAT. A deposit line is `DEPOSIT_RATE` × the accepted quote value |
+| `lines` | `[{ description, amount }]` | Cents, ex VAT. A deposit line is the company's `depositPct` of the accepted quote value |
 | `sage` | `{ ref, status: 'Synced' \| 'Pending' \| 'Error', syncedAt, error }?` | The Sage Invoices screen lists invoices that have this |
-| net, VAT, total *(derived)* | | |
+| net, VAT, total *(derived)* | | Net = sum of lines. VAT = round(net × rate), once per invoice. Total = net + VAT |
 | allocated *(derived)* | | Sum of receipt allocations to this invoice |
 | balance *(derived)* | | Total − allocated |
 | status *(derived)* | | Paid (balance 0) · Partial (0 < allocated < total) · Overdue (balance > 0 and due before TODAY) · Unpaid |
@@ -260,7 +280,7 @@ Rules: no invoice on a lost or cancelled job, or on a job without an accepted qu
 | `receivedOn` | date | |
 | `bank` | string | "FNB Business — 6230xxxx" |
 | `reference` | string | "EFT 02/05" |
-| `amount` | number | VAT inclusive (money received) |
+| `amount` | cents | VAT inclusive (money received) |
 | `allocations` | `[{ invoice: 'INV-0124-01', amount }]` | Sum ≤ amount; only to this customer's invoices |
 | unallocated *(derived)* | | amount − allocations |
 
@@ -284,7 +304,7 @@ The interaction count is derived from it. Statements are derived per customer pe
 | `id` | `'ST-2026-018'` | |
 | `repId` | → Staff? | Empty = company target |
 | `period` | `{ type: 'Monthly' \| 'Quarterly' \| 'Annual', year, month?, quarter? }` | |
-| `salesTarget`, `quoteTarget` | number | Ex VAT |
+| `salesTarget`, `quoteTarget` | cents | Ex VAT. Sales = value of quotes accepted in the period, ex VAT |
 | `draft` | boolean | |
 | actuals, progress, status *(derived)* | | Draft · Active (period includes TODAY) · Achieved / Missed (period ended) |
 
@@ -296,9 +316,10 @@ they repeat a product or job they link by ID.
 ## How the pieces link
 
 ```
+Company ─< Customer, Staff, Product, Job
 Customer ─┬─< Contact (one primary)
           ├─< Receipt ─< allocation >─ Invoice
-          └─< Job (SBS-0124) ─┬─ Enquiry (1:1, events)
+          └─< Job (MG-0124) ─┬─ Enquiry (1:1, events)
                               ├─< Inspection (IR-0124-n)
                               ├─  Quote (Q-0124) ─< Version ─< Line >─ Product
                               ├─< Build (PB-0124-n) >─ Product
@@ -315,9 +336,12 @@ SalesTarget >─ Staff (optional)
 
 ```
 app/data/
-  config.js          TODAY, VAT_RATE, DEPOSIT_RATE, JOB_PREFIX, STAGES
-  ids.js             document number formatting from job.seq
-  dataset.js         the one dataset (step 3)
+  config.js          TODAY, STAGES and stage groups
+  ids.js             document number formatting from job.seq and the company prefix
+  money.js           cents maths, per-invoice VAT, formatMoney
+  dataset.js         the one dataset, written by seed/generate.js
+  seed/generate.js   builds dataset.js from compact job specs and checks the seeding rules (npm run seed)
+  seed/summary.js    prints counts per entity and stage; output kept in seed/SUMMARY.txt
   helpers/           derived values, one file per area (step 4)
   index.js           exports everything; the page loads it as a module and puts it on window.MG
   SCHEMA.md, ASSUMPTIONS.md

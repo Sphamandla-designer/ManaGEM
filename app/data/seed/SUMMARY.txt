@@ -1,0 +1,118 @@
+Seed summary as at 2026-05-06
+
+Entities
+  builds              9
+  companies           1
+  contacts           20
+  customers          13
+  debtorNotes         8
+  enquiries          60
+  inspections        16
+  invoices           56
+  jobs               60
+  products           21
+  projectRates        6
+  purchaseOrders      6
+  quoteLogos          4
+  quoteTemplates      6
+  quotes             46
+  receipts           48
+  salesTargets        9
+  staff              12
+  staffFiles          7
+  stockMovements     94
+  stores              5
+  suppliers           6
+  users              10
+  warranties          9
+
+Jobs per stage
+  enquiry       6   MG-0125 MG-0126 MG-0127 MG-0128 MG-0129 MG-0130
+  inspection    5   MG-0119 MG-0120 MG-0121 MG-0123 MG-0124
+  quote         8   MG-0096 MG-0109 MG-0110 MG-0114 MG-0115 MG-0116 MG-0117 MG-0118
+  accepted      4   MG-0107 MG-0108 MG-0111 MG-0113
+  scheduled     7   MG-0100 MG-0103 MG-0104 MG-0105 MG-0106 MG-0112 MG-0122
+  completed     3   MG-0098 MG-0099 MG-0101
+  invoiced      6   MG-0085 MG-0088 MG-0091 MG-0093 MG-0095 MG-0097
+  paid         16   MG-0012 MG-0014 MG-0031 MG-0036 MG-0041 MG-0042 MG-0044 MG-0047 MG-0052 MG-0080 MG-0081 MG-0082 MG-0084 MG-0086 MG-0087 MG-0089
+  lost          3   MG-0083 MG-0092 MG-0094
+  cancelled     2   MG-0090 MG-0102
+
+Warranty claims (child jobs)
+  MG-0086 → parent MG-0044, W-0044, stage paid
+  MG-0112 → parent MG-0052, W-0052, stage scheduled
+  MG-0121 → parent MG-0047, W-0047, stage inspection
+
+Exits
+  MG-0083 lost      2025-09-20  Project shelved by the club committee
+  MG-0090 cancelled 2026-01-30  Customer postponed — no budget this financial year
+  MG-0092 lost      2026-02-22  Went with a competitor on price
+  MG-0094 lost      2026-03-14  Price — customer cut the budget
+  MG-0102 cancelled 2026-04-19  Body corporate postponed the work to the next financial year
+
+Unpaid invoices by aging bucket (from due date)
+  Current     INV-0095-02 Partial R 60 311 | INV-0097-02 Unpaid R 37 112 | INV-0111-01 Unpaid R 49 899 | INV-0113-01 Unpaid R 19 912
+  1-30 days   INV-0093-02 Overdue R 55 108 | INV-0108-01 Overdue R 189 112
+  31-60 days  INV-0091-02 Overdue R 37 259
+  61-90 days  INV-0088-02 Overdue R 42 642
+  90+ days    INV-0085-02 Overdue R 137 914
+
+Invoice statuses
+  {"Paid":47,"Overdue":5,"Partial":1,"Unpaid":3}
+
+Partial payment across two receipts
+  INV-0091-02: total R 106 456, receipts RCT-0141 + RCT-0146, balance R 37 259
+Receipts paying several invoices: RCT-0148 → INV-0104-01, INV-0122-01
+Receipts with money unallocated: RCT-0143 R 1 000
+
+Sage sync
+  {"Synced":52,"Pending":3,"Error":1}
+  Error on INV-0113-01: VAT code 'Standard 15%' is not mapped to a Sage tax type
+
+Quote statuses: {"Accepted":34,"Declined":4,"Expired":1,"Sent":7}
+
+Stock on hand (low stock marked *)
+    MB-101    84  reorder 30
+    MB-102    42  reorder 15
+    MB-103   240  reorder 200
+    MB-104    18  reorder 20  (discontinued)  below cost: Discontinued line — clearing remaining stock below cost
+    MB-105    62  reorder 20
+    PR-201   118  reorder 25
+  * PR-202     6  reorder 10
+    SL-301   340  reorder 60
+    SL-302   182  reorder 40
+    TS-401    54  reorder 12
+    FL-501   128  reorder 40
+    FL-502    86  reorder 30
+  * PD-310     9  reorder 12
+
+Warranties
+  W-0012 5-Year Membrane   ends 2025-02-14  next maintenance 2025-02-20  Expired
+  W-0014 5-Year Membrane   ends 2025-04-08  next maintenance 2025-04-15  Expired
+  W-0031 5-Year Pool Deck  ends 2027-07-11  next maintenance 2026-07-01  Due soon
+  W-0036 10-Year Roofing   ends 2033-09-05  next maintenance 2026-09-10  Up to date
+  W-0041 10-Year Roofing   ends 2034-01-22  next maintenance 2027-01-25  Up to date
+  W-0042 5-Year Membrane   ends 2029-02-04  next maintenance 2026-02-10  Overdue
+  W-0044 10-Year Roofing   ends 2034-03-12  next maintenance 2027-03-20  Up to date
+  W-0047 5-Year Membrane   ends 2029-05-20  next maintenance 2026-05-25  Due soon
+  W-0052 2-Year Standard   ends 2026-11-18  next maintenance 2026-05-20  Due soon
+
+Delivery (scheduled jobs)
+  MG-0100 start 2026-04-22 end 2026-05-07 progress 92%
+  MG-0103 start 2026-04-27 end 2026-05-01 progress 60%
+  MG-0104 start 2026-04-29 end 2026-05-08 progress 78%
+  MG-0105 start 2026-05-04 end 2026-05-15 progress 22%
+  MG-0106 start 2026-05-11 end 2026-05-20 progress 0%
+  MG-0112 start 2026-05-07 end 2026-05-08 progress 0%
+  MG-0122 start 2026-05-18 end 2026-06-02 progress 0%
+
+Sales targets (sales = accepted quote value ex VAT)
+  ST-2025-088 Johan Venter   Monthly   2025-12-01..2025-12-31  target    R 500 000  actual    R 162 170  Missed
+  ST-2026-015 Liam Botha     Monthly   2026-04-01..2026-04-30  target    R 160 000  actual    R 203 000  Achieved
+  ST-2026-016 Johan Venter   Monthly   2026-05-01..2026-05-31  target    R 200 000  actual          R 0  Active
+  ST-2026-017 Zanele Ndlovu  Monthly   2026-05-01..2026-05-31  target    R 300 000  actual     R 86 780  Active
+  ST-2026-018 Liam Botha     Monthly   2026-05-01..2026-05-31  target    R 250 000  actual          R 0  Active
+  ST-2026-014 Liam Botha     Quarterly 2026-04-01..2026-06-30  target    R 700 000  actual    R 203 000  Active
+  ST-2026-013 Zanele Ndlovu  Quarterly 2026-04-01..2026-06-30  target  R 1 400 000  actual  R 1 044 576  Active
+  ST-2026-012 Liam Botha     Annual    2026-01-01..2026-12-31  target  R 2 400 000  actual    R 481 300  Active
+  ST-2026-019 Kagiso Dube    Monthly   2026-06-01..2026-06-30  target    R 350 000  actual          R 0  Draft
