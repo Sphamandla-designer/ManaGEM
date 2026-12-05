@@ -33,13 +33,20 @@ import { roleOfUser } from './permissions.js';
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const two = (n) => String(n).padStart(2, '0');
-/** '2026-04-29' → '29 Apr 2026' */
-export const fmtDay = (iso) => (iso ? `${two(+iso.slice(8, 10))} ${MON[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}` : '—');
-/** '2026-04-29' → '29 Apr' */
-export const fmtDayShort = (iso) => (iso ? `${two(+iso.slice(8, 10))} ${MON[+iso.slice(5, 7) - 1]}` : '—');
-/** '2026-04-09' → '9 Apr 2026' (no leading zero, as several screens show) */
-export const fmtDayLoose = (iso) => (iso ? `${+iso.slice(8, 10)} ${MON[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}` : '—');
-/** '2026-04-29T10:05' → '29 Apr 2026, 10:05' */
+/**
+ * The one date format: '23 Mar' in the current year, '23 Mar 2025' otherwise ("current" is the
+ * year of TODAY). Every screen, table, tracker and card uses it.
+ */
+export const fmtDate = (iso, today = TODAY) => {
+  if (!iso) return '—';
+  const d = `${+iso.slice(8, 10)} ${MON[+iso.slice(5, 7) - 1]}`;
+  return iso.slice(0, 4) === today.slice(0, 4) ? d : `${d} ${iso.slice(0, 4)}`;
+};
+// The older names, kept so every screen goes through the one helper.
+export const fmtDay = (iso) => fmtDate(iso);
+export const fmtDayShort = (iso) => fmtDate(iso);
+export const fmtDayLoose = (iso) => fmtDate(iso);
+/** '2026-04-29T10:05' → '29 Apr, 10:05' */
 export const fmtDateTime = (at) => (at ? `${fmtDay(at.slice(0, 10))}, ${at.slice(11, 16)}` : '—');
 const rands = (cents) => Math.round(cents / 100);
 const R = (cents) => formatMoney(cents);

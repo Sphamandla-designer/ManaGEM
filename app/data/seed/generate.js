@@ -81,7 +81,7 @@ const users = [
 // ---------------------------------------------------------------- customers & contacts
 const addr = (street, suburb, city, region) => ({ street, suburb, city, region });
 const customers = [
-  ['C-1033', 'Bluewater Craft', 'Bluewater Craft Yachts', 'homeowner', 'Cash', 'BWC001', addr('3 Thesen Quay', 'Thesen Islands', 'Knysna', 'Western Cape'), true],
+  ['C-1033', 'Bluewater Craft', 'Bluewater Craft Yachts', 'business', 'Cash', 'BWC001', addr('3 Thesen Quay', 'Thesen Islands', 'Knysna', 'Western Cape'), true],
   ['C-1034', 'Silverleaf Property', 'Silverleaf Property Trust', 'business', 'Credit', 'SPT008', addr('210 Justice Mahomed St', 'Menlo Park', 'Pretoria', 'Gauteng'), true],
   ['C-1035', 'Ukhozi Build', 'Ukhozi Build CC', 'business', 'Cash', 'UKB007', addr('15 Old Pretoria Rd', 'Midrand', 'Johannesburg', 'Gauteng'), true],
   ['C-1036', 'Stonebridge Body Corporate', 'Stonebridge Body Corporate', 'body-corporate', 'Credit', 'SBC011', addr('9 Tyrwhitt Ave', 'Rosebank', 'Johannesburg', 'Gauteng'), true],
@@ -89,7 +89,7 @@ const customers = [
   ['C-1038', 'Marula Creek Lodge', 'Marula Creek Lodge', 'business', 'Cash', 'MCL003', addr('Plot 14, R40', 'White River', 'Mbombela', 'Mpumalanga'), true],
   ['C-1039', 'Harbourview Primary School', 'Harbourview Primary School', 'school', 'Cash', 'HVS001', addr('9 Harbour Rd', 'Hout Bay', 'Cape Town', 'Western Cape'), true],
   ['C-1040', 'Riverbend Sports Club', 'Riverbend Sports Club', 'business', 'Credit', 'RVB002', addr('12 Riverbend Dr', 'Fourways', 'Johannesburg', 'Gauteng'), true],
-  ['C-1041', 'Kloofview Estates', 'Kloofview Estates', 'homeowner', 'Credit', 'KLV001', addr('3 Kloof Rd', 'Bantry Bay', 'Cape Town', 'Western Cape'), true],
+  ['C-1041', 'Kloofview Estates', 'Kloofview Estates', 'body-corporate', 'Credit', 'KLV001', addr('3 Kloof Rd', 'Bantry Bay', 'Cape Town', 'Western Cape'), true],
   ['C-1042', 'Ridgeline Group', 'Ridgeline Group (Pty) Ltd', 'business', 'Credit', 'RDG001', addr('28 Wildfig Rd', 'Sandton', 'Johannesburg', 'Gauteng'), true],
   ['C-1043', 'Baobab Properties', 'Baobab Properties (Pty) Ltd', 'business', 'Credit', 'BAO002', addr('5 Rivonia Rd', 'Sandton', 'Johannesburg', 'Gauteng'), true],
   ['C-1044', 'Kestrel Point Holdings', 'Kestrel Point Holdings (Pty) Ltd', 'business', 'Credit', 'KPH005', addr('Waterfall Dr', 'Waterfall', 'Midrand', 'Gauteng'), true],
@@ -282,7 +282,7 @@ for (const s of J.sort((a, b) => a.seq - b.seq)) {
   const j = {
     seq: s.seq, companyId: CO, customerId: s.c, contactId: primaryContact(s.c), repId: s.rep, title: s.title, site,
     parentSeq: parent ? parent.seq : null, warrantyId: parent ? warrantyNo(parent.seq) : null,
-    exit: s.exit ? { kind: s.exit[0], on: s.exit[1], reason: s.exit[2] } : null,
+    exit: s.exit ? { kind: s.exit[0], on: s.exit[1], reason: s.exit[2], byId: s.exit[3] || s.rep } : null,
     schedule: s.sched ? { start: s.sched[0], days: s.sched[1], foremanId: s.sched[2] } : null,
     progress: (s.prog || []).map(([on, pct, note]) => ({ on, byId: s.sched[2], pct, note: note || (pct >= 90 ? 'Snagging and final coat' : pct >= 50 ? 'Main coat applied' : 'Site set up, surface prep') })),
     completion: s.done ? { on: s.done[0], qcById: s.done[1], customerSignOff: s.done[2] } : null,
@@ -570,11 +570,21 @@ function validate(db) {
     if (j.schedule && !['foreman'].includes(db.staffById.get(j.schedule.foremanId).role)) e.push(`job ${j.seq} foreman is not a foreman`);
     if (!SELLING_ROLES.includes(db.staffById.get(j.repId).role)) e.push(`job ${j.seq} rep is not in sales`);
     if (j.exit && !j.exit.reason) e.push(`job ${j.seq} exit without reason`);
+    if (j.exit && !db.staffById.get(j.exit.byId)) e.push(`job ${j.seq} exit without who marked it`);
     if (db.contactById.get(j.contactId).customerId !== j.customerId) e.push(`job ${j.seq} contact of another customer`);
     const enq = db.enquiryBySeq.get(j.seq);
     for (const ev of enq.events) if (ev.at < enq.receivedAt) e.push(`job ${j.seq} event before the enquiry`);
     for (const p of j.progress) if (p.on < j.schedule.start) e.push(`job ${j.seq} progress before start`);
     if (j.schedule && j.schedule.start < enq.receivedAt.slice(0, 10)) e.push(`job ${j.seq} scheduled before received`);
+  }
+  // Customer type: a homeowner is a private person; a company, trust, CC, estate, school or
+  // club is not (it would show as "Home Owner" on enquiries).
+  const KINDS = ['homeowner', 'business', 'body-corporate', 'school'];
+  const ORG = /\b(\(Pty\)|Ltd|CC|Trust|Inc|Holdings|Group|Properties|Estates?|Yachts|Lodge|School|Club|Trading|Co|Body Corporate)\b/i;
+  for (const c of db.customers) {
+    if (!KINDS.includes(c.kind)) e.push(`${c.id} unknown customer kind ${c.kind}`);
+    if (c.kind === 'homeowner' && (ORG.test(c.name) || ORG.test(c.legalName || ''))) e.push(`${c.id} ${c.legalName} is an organisation, not a homeowner`);
+    if (c.kind !== 'homeowner' && c.kind !== 'school' && /School/.test(c.name)) e.push(`${c.id} a school should be kind school`);
   }
   for (const m of db.stockMovements) {
     if ((m.kind === 'Dispatch' || m.kind === 'Return') && !db.jobBySeq.get(m.seq)) e.push(`${m.id} ${m.kind} without a job`);

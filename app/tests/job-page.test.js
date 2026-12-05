@@ -17,17 +17,60 @@ const JSX = readFileSync(new URL('../src/job-page.jsx', import.meta.url), 'utf8'
 const live = db.jobs.filter((j) => db.enquiryBySeq.get(j.seq).receivedAt.slice(0, 10) <= TODAY);
 const fresh = () => makeDb(structuredClone(Object.fromEntries(Object.entries(dataset))));
 
+test('flags are sentence case, and a delay says how late against the planned end', () => {
+  for (const j of db.jobs) for (const f of jobTracker(db, j, TODAY).flags) {
+    const words = f.label.replace(/[A-Z]+-[\d-]+/g, '');   // document numbers aside
+    assert.ok(/^[A-Z0-9]/.test(f.label) && !/[A-Z]{2,}/.test(words) && !/ [A-Z]/.test(words.replace(/\d{1,2} [A-Z][a-z]{2}/g, '')), f.label);
+    if (f.id === 'delayed') assert.match(f.label, /^(\d+ days? late|On hold) \(planned end \d{1,2} [A-Z][a-z]{2}( \d{4})?\)$/);
+  }
+  assert.ok(db.jobs.some((j) => jobTracker(db, j, TODAY).flags.some((f) => f.id === 'delayed')));
+});
+
+test('one date format: 23 Mar this year, 23 Mar 2025 otherwise', () => {
+  assert.equal(V.fmtDate('2026-03-23'), '23 Mar'); assert.equal(V.fmtDate('2025-03-23'), '23 Mar 2025');
+  assert.equal(V.fmtDate('2026-05-01'), '1 May'); assert.equal(V.fmtDate(null), '—');
+  assert.equal(V.fmtDay('2025-12-09'), '9 Dec 2025'); assert.equal(V.fmtDayShort('2026-12-09'), '9 Dec');
+  assert.equal(V.fmtDateTime('2026-04-29T10:05'), '29 Apr, 10:05');
+  // the screens use only these helpers (no hand-built dates)
+  for (const f of ['job-page', 'record-pages']) {
+    let src = ''; try { src = readFileSync(new URL(`../src/${f}.jsx`, import.meta.url), 'utf8'); } catch (e) { continue; }
+    assert.ok(!/toLocaleDateString|\.slice\(2, 4\)/.test(src), f);
+  }
+});
+
+test('overview: scope from the quote, key dates not on the tracker, outcome for lost jobs', () => {
+  const p = jobPage(95);
+  assert.ok(p.overview.scope.work.some((w) => w.unit === 'm²' && w.qty === 620));
+  assert.ok(p.overview.scope.system.length > 0);
+  assert.equal(p.overview.scope.from.no, 'Q-0095 v2');
+  assert.deepEqual(p.overview.dates.map(([k]) => k), ['Planned start', 'Planned end']);
+  const lost = jobPage(83);
+  assert.equal(lost.overview.outcome.reason, 'Project shelved by the club committee');
+  assert.equal(lost.overview.outcome.by, 'Johan Venter');
+  for (const j of db.jobs) for (const [k] of jobPage(j.seq).overview.dates) assert.ok(['Planned start', 'Planned end', 'Quote expires', 'Warranty ends'].includes(k));
+});
+
+test('customer types: no organisation is a homeowner', () => {
+  const ORG = /\b(\(Pty\)|Ltd|CC|Trust|Holdings|Group|Properties|Estates?|Yachts|Lodge|School|Club|Trading|Co|Body Corporate)\b/i;
+  for (const c of db.customers) if (c.kind === 'homeowner') assert.ok(!ORG.test(c.name) && !ORG.test(c.legalName), c.legalName);
+  assert.equal(db.customers.find((c) => c.id === 'C-1033').kind, 'business');
+});
+
 test('the stage tracker matches the stage helper for every job', () => {
   assert.equal(db.jobs.length, 60);
   for (const j of db.jobs) {
     const t = jobTracker(db, j, TODAY), st = jobStage(db, j, TODAY), d = stageDates(db, j, TODAY);
     assert.equal(t.stage, st, jobRef(db, j));
-    assert.deepEqual(t.steps.map((s) => s.id), STAGES);
     for (const s of t.steps) assert.equal(s.on, d[s.id], `${jobRef(db, j)} ${s.id}`);
     if (EXITS.includes(st)) {
+      // stages up to the last one reached, then the exit; nothing unreached after it
+      const last = STAGES.filter((s) => d[s]).slice(-1)[0];
+      assert.deepEqual(t.steps.map((s) => s.id), STAGES.slice(0, STAGES.indexOf(last) + 1), jobRef(db, j));
+      assert.ok(t.steps.every((s) => s.reached || s.skipped), jobRef(db, j));
       assert.equal(t.steps.filter((s) => s.current).length, 0, jobRef(db, j));
       assert.equal(t.exit.kind, st); assert.equal(t.exit.on, d.exit); assert.ok(t.exit.reason, `${jobRef(db, j)} exit reason`);
     } else {
+      assert.deepEqual(t.steps.map((s) => s.id), STAGES);
       assert.equal(t.exit, null);
       assert.deepEqual(t.steps.filter((s) => s.current).map((s) => s.id), [st], jobRef(db, j));
       // the current stage has been reached, and no stage after it has

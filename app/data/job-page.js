@@ -13,7 +13,9 @@ import { countingVersion, versionValue, versionStatus, lineUnitPrice, lineTotal,
 import { invoiceNet, invoiceVat, invoiceTotal, invoiceBalance, invoiceStatus, agingBucket, isOverdue } from './helpers/invoices.js';
 import { warrantyEnd, nextMaintenance, warrantyStatus } from './helpers/warranties.js';
 import { priceOn } from './helpers/catalogue.js';
-import { fmtDay, jobTimeline, jobStatus, jobRoute } from './views.js';
+import { fmtDate, jobTimeline, jobStatus, jobRoute } from './views.js';
+import { daysBetween } from './helpers/dates.js';
+const fmtDay = fmtDate;
 
 const STAGE_LABEL = { enquiry: 'Enquiry', inspection: 'Inspection', quote: 'Quote', accepted: 'Accepted', scheduled: 'Scheduled', completed: 'Completed', invoiced: 'Invoiced', paid: 'Paid', lost: 'Lost', cancelled: 'Cancelled' };
 export const stageLabel = (s) => STAGE_LABEL[s] || s;
@@ -29,16 +31,22 @@ export const jobTracker = (db, job, today = TODAY) => {
   const stage = jobStage(db, job, today), dates = stageDates(db, job, today);
   const exited = EXITS.includes(stage);
   const lastReached = STAGES.filter((s) => dates[s]).slice(-1)[0];
-  const steps = STAGES.map((s) => ({
+  // A lost or cancelled job shows the stages up to the last one it reached, then the exit.
+  const shown = exited ? STAGES.slice(0, STAGES.indexOf(lastReached) + 1) : STAGES;
+  const steps = shown.map((s) => ({
     id: s, label: STAGE_LABEL[s], on: dates[s], reached: !!dates[s], current: s === stage,
     skipped: !dates[s] && STAGES.indexOf(s) < STAGES.indexOf(lastReached),
   }));
   const invs = (db.invoicesBySeq.get(job.seq) || []).filter((i) => has(i.issuedOn, today));
   const overdueInvs = invs.filter((i) => isOverdue(db, i, today));
   const flags = [];
-  if (!exited && deliveryStatus(db, job, today) === 'Delayed') flags.push({ id: 'delayed', label: job.onHold ? 'On hold' : `Delayed — planned end ${fmtDay(scheduledEnd(job))}`, variant: 'amber' });
+  // Flags are sentence case: "5 days late (planned end 1 May)".
+  if (!exited && deliveryStatus(db, job, today) === 'Delayed') {
+    const end = scheduledEnd(job), late = daysBetween(end, today);
+    flags.push({ id: 'delayed', label: late > 0 ? `${late} day${late === 1 ? '' : 's'} late (planned end ${fmtDay(end)})` : `On hold (planned end ${fmtDay(end)})`, variant: 'amber' });
+  }
   if (!exited && awaitingSignOff(job, today)) flags.push({ id: 'sign-off', label: 'Awaiting customer sign-off', variant: 'amber' });
-  if (overdueInvs.length) flags.push({ id: 'overdue', label: `Overdue — ${overdueInvs.map((i) => i.no).join(', ')}`, variant: 'red', money: true });
+  for (const i of overdueInvs) { const d = daysBetween(i.dueOn, today); flags.push({ id: 'overdue', label: `${i.no} overdue by ${d} day${d === 1 ? '' : 's'}`, variant: 'red', money: true }); }
   return {
     stage, steps, flags,
     exit: exited ? { kind: stage, label: STAGE_LABEL[stage], on: dates.exit, reason: job.exit.reason || '', after: lastReached } : null,
@@ -59,9 +67,9 @@ export const jobActions = (db, job, today = TODAY) => {
   switch (st) {
     case 'enquiry': return [a('schedule-inspection', 'Schedule inspection', 'calendar', 'enquiry.inspection'), a('create-quote', 'Create quote', 'file-pen', 'quote.create'), lost];
     case 'inspection': return [a('submit-report', 'Submit report', 'clipboard-list', 'inspection.submit'), a('create-quote', 'Create quote', 'file-pen', 'quote.create')];
-    case 'quote': return [a('send-quote', 'Send quote', 'send', 'quote.send'), a('new-version', 'New version', 'copy', 'quote.newVersion'), a('mark-accepted', 'Mark accepted', 'check', 'quote.markAccepted'), lost];
+    case 'quote': return [a('send-quote', 'Send quote', 'send', 'quote.send'), a('new-version', 'New version', 'file-pen', 'quote.newVersion'), a('mark-accepted', 'Mark accepted', 'check', 'quote.markAccepted'), lost];
     case 'accepted': return [a('deposit-invoice', 'Raise deposit invoice', 'file-text', 'invoice.create'), a('book-job', 'Book job', 'calendar', 'job.book')];
-    case 'scheduled': return [a('log-progress', 'Log progress', 'trending-up', 'job.progress', 'progress'), a('dispatch-stock', 'Dispatch stock', 'truck', 'job.dispatch'), a('mark-complete', 'Mark complete', 'check-circle', 'job.complete', 'complete')];
+    case 'scheduled': return [a('log-progress', 'Log progress', 'bar-chart-2', 'job.progress', 'progress'), a('dispatch-stock', 'Dispatch stock', 'truck', 'job.dispatch'), a('mark-complete', 'Mark complete', 'check-circle', 'job.complete', 'complete')];
     case 'completed': return awaitingSignOff(job, today)
       ? [a('record-sign-off', 'Record sign-off', 'check-circle', 'job.signOff', 'signOff'), a('final-invoice', 'Raise final invoice', 'file-text', 'invoice.create', null, 'Record the customer’s sign-off first')]
       : [a('final-invoice', 'Raise final invoice', 'file-text', 'invoice.create')];
@@ -103,6 +111,23 @@ const warrantyModel = (db, w, today) => w && ({
   lastMaintenanceOn: w.lastMaintenanceOn, nextMaintenanceOn: nextMaintenance(w), maintenanceMonths: w.maintenanceMonths,
   status: warrantyStatus(w, today), seq: w.seq, jobRef: jobRef(db, db.jobBySeq.get(w.seq)),
 });
+
+// ---------- scope ----------
+const MATERIAL = ['Membranes', 'Primers', 'Sealants', 'Flashings', 'Pool'];
+/**
+ * What the work is, from the accepted quote (else the latest version): the areas and lengths
+ * worked (labour lines in m² or m), the system (membranes, primers, sealants, flashings), and the
+ * customer's own words when they say more than the job title.
+ */
+const scopeOf = (db, job, e, versions) => {
+  const v = versions.find((x) => x.acceptedOn) || [...versions].reverse().find((x) => x.issuedOn) || versions[versions.length - 1] || null;
+  const request = e.description && e.description.trim() !== job.title.trim() ? e.description : null;
+  if (!v) return { from: null, work: [], system: [], other: [], request };
+  const work = v.lines.filter((l) => l.labour && ['m²', 'm'].includes(l.unit)).map((l) => ({ qty: l.qty, unit: l.unit, d: l.d }));
+  const system = v.lines.filter((l) => MATERIAL.includes(l.category)).map((l) => ({ qty: l.qty, unit: l.unit, d: l.d }));
+  const other = v.lines.filter((l) => !work.some((w) => w.d === l.d) && !system.some((x) => x.d === l.d)).map((l) => ({ qty: l.qty, unit: l.unit, d: l.d }));
+  return { from: { no: v.no, status: v.status }, work, system, other, request };
+};
 
 // ---------- the page ----------
 export const jobPage = (seq, db = DB, today = TODAY) => {
@@ -202,21 +227,17 @@ export const jobPage = (seq, db = DB, today = TODAY) => {
     site: { ...job.site, line: siteAddress(job), full: [job.site.street, job.site.suburb, job.site.city, job.site.region].filter(Boolean).join(', ') },
     tracker: jobTracker(db, job, today), actions: jobActions(db, job, today),
     overview: {
-      scope: e.description, source: e.source, receivedAt: e.receivedAt, warrantyRequested: !!e.warrantyRequested,
+      scope: scopeOf(db, job, e, versions),
+      outcome: EXITS.includes(stage) ? { kind: stage, label: STAGE_LABEL[stage], on: job.exit.on, reason: job.exit.reason || '', by: job.exit.byId ? staff(db, job.exit.byId) : 'Not recorded' } : null,
+      source: e.source, receivedAt: e.receivedAt, warrantyRequested: !!e.warrantyRequested,
       contact: contact ? { id: contact.id, name: contact.name, role: contact.role, phone: contact.phone, email: contact.email } : null,
       otherContacts: db.contacts.filter((x) => x.customerId === c.id && (!contact || x.id !== contact.id)).map((x) => ({ id: x.id, name: x.name, role: x.role, phone: x.phone, email: x.email })),
+      // Only dates the tracker doesn't show.
       dates: [
-        ['Enquiry received', e.receivedAt.slice(0, 10)],
-        ['Inspection', inspections.length ? (inspections[0].completedOn || inspections[0].scheduledOn) : null],
-        ['Quote sent', dates.quote],
-        ['Accepted', dates.accepted],
-        ['Work starts', booking && booking.start],
+        ['Planned start', booking && booking.start],
         ['Planned end', booking && booking.end],
-        ['Completed', dates.completed],
-        ['Signed off', completion && completion.signedOff ? completion.signedOffOn || completion.on : null],
-        ['Final invoice', dates.invoiced],
-        ['Paid', dates.paid],
-        ...(dates.exit ? [[STAGE_LABEL[stage] || 'Closed', dates.exit]] : []),
+        ['Quote expires', counting && ['Sent', 'Expired'].includes(counting.status) ? counting.validUntil : null],
+        ['Warranty ends', warranty.own ? warranty.own.endOn : warranty.claimOf && warranty.claimOf.warranty ? warranty.claimOf.warranty.endOn : null],
       ].filter(([, d]) => d),
       value: counting ? { version: counting.no, status: counting.status, net: counting.net, vat: counting.vat, total: counting.total } : null,
       delivery: { status: deliveryStatus(db, job, today), pct: currentProgress(job, today), latest: lp ? { on: lp.on, note: lp.note, by: staff(db, lp.byId) } : null },

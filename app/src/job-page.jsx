@@ -7,7 +7,7 @@
 const JOB_STAGE_VARIANT = { enquiry: 'purple', inspection: 'amber', quote: 'sky', accepted: 'emerald', scheduled: 'sky', completed: 'emerald', invoiced: 'slate', paid: 'emerald', lost: 'red', cancelled: 'red' };
 const JobStageBadge = ({ stage, label }) => <Badge variant={JOB_STAGE_VARIANT[stage] || 'slate'}>{label}</Badge>;
 const jm = (cents) => MG.formatMoney(cents);
-const jd = (iso) => MG.fmtDay(iso);
+const jd = (iso) => MG.fmtDate(iso);
 const Lbl = ({ children }) => <div style={{ fontSize: 11, color: 'var(--slate-500)', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 600 }}>{children}</div>;
 const KV = ({ rows }) => (
   <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 18px', fontSize: 13 }}>
@@ -121,20 +121,20 @@ const StageTracker = ({ t, money }) => {
             <div className="lbl" style={{ display: 'flex', alignItems: 'center', gap: 5, color: s.reached ? undefined : 'var(--slate-400)' }}>
               {s.reached && <Icon name="check-circle" size={12} style={{ color: 'var(--emerald)' }}/>}{s.label}
             </div>
-            <div style={{ fontSize: 13, fontWeight: s.reached ? 600 : 400, marginTop: 4, color: s.reached ? 'var(--text)' : 'var(--slate-400)' }}>{s.on ? MG.fmtDayShort(s.on) + ' ' + s.on.slice(2, 4) : s.skipped ? 'Skipped' : '—'}</div>
+            <div style={{ fontSize: 13, fontWeight: s.reached ? 600 : 400, marginTop: 4, color: s.reached ? 'var(--text)' : 'var(--slate-400)' }}>{s.on ? MG.fmtDate(s.on) : s.skipped ? 'Skipped' : '—'}</div>
             <span className="arrow"/>
           </div>
         ))}
         {t.exit && (
           <div className="pipeline-cell" style={{ cursor: 'default', background: '#FEF2F2' }} data-stage={t.exit.kind} data-on={t.exit.on} data-current="true">
             <div className="lbl" style={{ color: 'var(--red)', display: 'flex', alignItems: 'center', gap: 5 }}><Icon name="x" size={12}/>{t.exit.label}</div>
-            <div style={{ fontSize: 13, fontWeight: 600, marginTop: 4 }}>{MG.fmtDayShort(t.exit.on)} {t.exit.on.slice(2, 4)}</div>
+            <div style={{ fontSize: 13, fontWeight: 600, marginTop: 4 }}>{MG.fmtDate(t.exit.on)}</div>
             {t.exit.reason && <div style={{ fontSize: 11.5, color: 'var(--slate-600)', marginTop: 2 }} title={t.exit.reason}>{t.exit.reason}</div>}
           </div>
         )}
       </div>
       {flags.length > 0 && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }} data-flags="true">
-        {flags.map(f => <Badge key={f.id} variant={f.variant} dot>{f.label}</Badge>)}
+        {flags.map((f, i) => <span key={i} className={`badge badge-${f.variant} badge-dot`} style={{ textTransform: 'none', letterSpacing: 0, fontSize: 12 }} data-flag={f.id}>{f.label}</span>)}
       </div>}
     </>
   );
@@ -146,16 +146,25 @@ const OverviewTab = ({ p, perms, onNavigate }) => {
   return (
     <div className="detail-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 320px', gap: 16 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <Card title="Scope">
-          <div style={{ fontSize: 15, fontWeight: 600 }}>{p.title}</div>
-          {o.scope && o.scope !== p.title ? <p style={{ fontSize: 13, color: 'var(--slate-700)', margin: '6px 0 12px' }}>{o.scope}</p> : <div style={{ height: 10 }}/>}
-          <KV rows={[['Received', MG.fmtDateTime(o.receivedAt)], ['Source', o.source], ['Customer type', p.type], o.warrantyRequested && ['Warranty', 'Requested by the customer']]}/>
+        <Card title="Scope" right={o.scope.from && <span style={{ fontSize: 12, color: 'var(--slate-500)' }}>From {o.scope.from.no} · {o.scope.from.status.toLowerCase()}</span>}>
+          {o.scope.from ? <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 18px', fontSize: 13 }} data-scope="true">
+            {o.scope.work.length > 0 && <><span style={{ color: 'var(--slate-500)' }}>Work</span>
+              <span>{o.scope.work.map((w, i) => <div key={i}><span className="mono">{w.qty} {w.unit}</span> {w.d.charAt(0).toLowerCase() + w.d.slice(1)}</div>)}</span></>}
+            {o.scope.system.length > 0 && <><span style={{ color: 'var(--slate-500)' }}>System</span>
+              <span>{o.scope.system.map((w, i) => <div key={i}>{w.d} <span className="mono" style={{ color: 'var(--slate-500)' }}>× {w.qty} {w.unit}</span></div>)}</span></>}
+            {o.scope.other.length > 0 && <><span style={{ color: 'var(--slate-500)' }}>Also</span><span>{o.scope.other.map(w => w.d).join(' · ')}</span></>}
+          </div> : <div style={{ fontSize: 13, color: 'var(--slate-500)' }}>The scope is set out once the quote is written.</div>}
+          {o.scope.request && <div style={{ fontSize: 13, color: 'var(--slate-700)', marginTop: 12 }}><span style={{ color: 'var(--slate-500)' }}>Customer’s request:</span> {o.scope.request}</div>}
+          <div style={{ fontSize: 12, color: 'var(--slate-500)', marginTop: 12 }}>{p.type} · enquiry by {o.source.toLowerCase()}{o.warrantyRequested ? ' · warranty requested' : ''}</div>
         </Card>
         <Card title="Site">
           <div style={{ fontSize: 13.5, fontWeight: 500 }}>{p.site.street}</div>
           <div style={{ fontSize: 13, color: 'var(--slate-600)' }}>{[p.site.suburb, p.site.city, p.site.region].filter(Boolean).join(', ')}</div>
         </Card>
-        <Card title="Current progress">
+        {o.outcome ? <Card title="Outcome">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}><JobStageBadge stage={o.outcome.kind} label={o.outcome.label}/></div>
+          <KV rows={[['Reason', o.outcome.reason || '—'], ['Date', jd(o.outcome.on)], ['Marked by', o.outcome.by]]}/>
+        </Card> : <Card title="Current progress">
           {d.status ? <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
               <StatusBadge status={d.status === 'Final QC' ? 'QC' : d.status}/>
@@ -163,8 +172,8 @@ const OverviewTab = ({ p, perms, onNavigate }) => {
             </div>
             {p.completion ? <div style={{ fontSize: 13, color: 'var(--slate-700)' }}>Completed {jd(p.completion.on)} · QC by {p.completion.qcBy} · {p.completion.signedOff ? 'signed off by the customer' : 'awaiting the customer\u2019s sign-off'}</div>
               : d.latest ? <div style={{ fontSize: 13, color: 'var(--slate-700)' }}>{jd(d.latest.on)} · {d.latest.by}: {d.latest.note}</div> : <div style={{ fontSize: 13, color: 'var(--slate-500)' }}>No progress logged yet.</div>}
-          </> : <div style={{ fontSize: 13, color: 'var(--slate-500)' }}>{['lost', 'cancelled'].includes(p.stage) ? `This job was ${p.stage}.` : 'Work hasn’t been booked yet. Progress shows here once the job is on the schedule.'}</div>}
-        </Card>
+          </> : <div style={{ fontSize: 13, color: 'var(--slate-500)' }}>Work hasn’t been booked yet. Progress shows here once the job is on the schedule.</div>}
+        </Card>}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <Card title="Contacts" pad={false}>
@@ -179,7 +188,7 @@ const OverviewTab = ({ p, perms, onNavigate }) => {
             {!o.contact && !o.otherContacts.length && <div style={{ padding: '8px 18px', fontSize: 13, color: 'var(--slate-500)' }}>No contacts on this customer.</div>}
           </div>
         </Card>
-        <Card title="Key dates"><KV rows={o.dates.map(([k, v]) => [k, jd(v)])}/></Card>
+        <Card title="Key dates">{o.dates.length ? <KV rows={o.dates.map(([k, v]) => [k, jd(v)])}/> : <div style={{ fontSize: 13, color: 'var(--slate-500)' }}>No dates beyond those on the tracker.</div>}</Card>
         {perms.prices && <Card title="Value">
           {o.value ? <>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '6px 24px', fontSize: 13 }}>
@@ -496,7 +505,9 @@ const JobPage = ({ id, tab, onNavigate }) => {
   const active = TABS.some(t => t.id === tab) ? tab : 'overview';
 
   const allowed = p.actions.filter(a => mgCanAct(a.perm));
-  const primary = allowed[0] || null, more = allowed.slice(1);
+  // The primary button is always a working action: the first one the role may take (not a
+  // destructive one like Mark lost). Unbuilt actions sit in More, disabled with their reason.
+  const primary = allowed.find(a => !a.disabled && !a.danger) || null, more = allowed.filter(a => a !== primary);
   const run = (a) => { if (!a.disabled && a.flow) setFlow(a.flow); };
   const custHref = `customers?q=${encodeURIComponent(p.customer.name)}`;
 

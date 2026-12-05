@@ -65,12 +65,10 @@ for (const r of refs) {
   for (const t of ['', '/quote', '/inspections', '/schedule', '/costs', '/invoices', '/warranty', '/documents', '/activity']) await go(r + t, 60);
   await go(r, 150);
   // header actions: the primary button, then each item in More
-  const prim = await p.$('[data-actions] > button[data-action], [data-actions] > span > button');
-  if (prim) {
-    const dis = await prim.evaluate((e) => e.disabled);
-    if (dis) { disabled++; check(!!(await prim.evaluate((e) => e.parentElement.getAttribute('title'))), `${r}: disabled primary has no reason`); }
-    else { await prim.click(); await p.waitForTimeout(120); check(!!(await p.$('.drawer.open')), `${r}: primary does nothing`); opened++; await closeDrawer(); }
-  }
+  // The primary (btn-primary) is never disabled: unbuilt actions live in More.
+  check(!(await p.$('[data-actions] .btn-primary:disabled')), `${r}: disabled primary button`);
+  const prim = await p.$('[data-actions] .btn-primary');
+  if (prim) { await prim.click(); await p.waitForTimeout(120); check(!!(await p.$('.drawer.open')), `${r}: primary does nothing`); opened++; await closeDrawer(); }
   if (await p.$('[data-more]')) {
     await p.click('[data-more]');
     const n = await p.$$eval('.menu-pop .menu-item', (es) => es.length);
