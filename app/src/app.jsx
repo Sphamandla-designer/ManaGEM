@@ -66,7 +66,6 @@ function App() {
     case 'customers': page = <Customers q={params.q} onNavigate={nav}/>; break;
     case 'customers/contacts': page = <CustomerContacts q={params.q} onNavigate={nav}/>; break;
     case 'customers/warranties': page = <Warranties onNavigate={nav}/>; break;
-    case 'customer-detail': page = <Placeholder title="Customer Detail" sub="Single customer record view"/>; break;
     // Deliver
     case 'site-jobs': page = <ProjectsModule tab="current" onNavigate={nav}/>; break;
     case 'site-jobs/pending': page = <ProjectsModule tab="pending" onNavigate={nav}/>; break;
@@ -169,6 +168,9 @@ function App() {
     case 'settings/integrations': page = <Integrations onNavigate={nav}/>; break;
     default: {
       if (rec && rec.kind === 'job') { page = <JobPage id={rec.id} tab={rec.tab} onNavigate={nav}/>; break; }
+      if (rec && rec.kind === 'customer') { page = <CustomerPage id={rec.id} tab={rec.tab} onNavigate={nav}/>; break; }
+      if (rec && rec.kind === 'invoice') { page = <InvoicePage id={rec.id} onNavigate={nav}/>; break; }
+      if (rec && rec.kind === 'product') { page = <ProductPage id={rec.id} tab={rec.tab} onNavigate={nav}/>; break; }
       // Dynamic routes — report category create, master data create/edit
       if (route.startsWith('report-create-')) {
         page = <ReportCreateForm catId={route.replace('report-create-', '')} onNavigate={nav}/>;

@@ -318,11 +318,13 @@ const Shell = ({ active, onNavigate, children }) => {
   // Record pages: Group / List / Record, where List is the list the user came from.
   const rec = MGNAV.recordRoute(active);
   let crumbs = MGNAV.crumbsFor(active).map(label => ({ label })), navActive = meta.nav;
-  if (rec && rec.kind === 'job') {
-    const seq = MG.jobSeqOf(rec.id);
+  if (rec) {
     let last = null; try { last = sessionStorage.getItem('mg.lastList'); } catch (e) {}
-    const list = MGNAV.listForRecord(last, seq != null ? MG.jobStage(MG.db, MG.db.jobBySeq.get(seq), MG.today) : 'enquiry', (n) => mgCan(n));
-    crumbs = MGNAV.recordCrumbs(list, rec.id); navActive = list.nav;
+    let key = rec.kind, label = rec.id;
+    if (rec.kind === 'job') { const seq = MG.jobSeqOf(rec.id); key = seq != null ? MG.jobStage(MG.db, MG.db.jobBySeq.get(seq), MG.today) : 'enquiry'; }
+    if (rec.kind === 'customer') { const c = MG.db.customerById.get(rec.id); if (c) label = c.name; }
+    const list = MGNAV.listForRecord(last, key, (n) => mgCan(n));
+    crumbs = MGNAV.recordCrumbs(list, label); navActive = list.nav;
   }
   return (
     <div className="app">

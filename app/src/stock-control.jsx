@@ -356,7 +356,7 @@ const StockControl = ({ tab = 'dashboard', onNavigate }) => {
             <th style={{textAlign:'right'}}>Qty</th><th>Store</th><th>Staff</th><th style={{width:40}}></th>
           </tr></thead>
           <tbody>{pageRows.map((m,i)=>(
-            <tr key={i}>
+            <tr key={i} onClick={() => onNavigate && onNavigate(MG.productRoute(m.code))} style={{cursor:'pointer'}} data-record={m.code}>
               <td data-label="Date" style={{color:'var(--slate-600)', fontSize:12, whiteSpace:'nowrap'}}>{m.date}</td>
               <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{m.ref}</td>
               <td data-label="Type"><Badge variant={

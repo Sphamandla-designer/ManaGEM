@@ -10,6 +10,7 @@ import * as V from './views.js';
 import * as S from './search.js';
 import * as C from './changes.js';
 import * as J from './job-page.js';
+import * as R from './record-pages.js';
 import * as NAV from '../src/routes.js';
 import * as PERM from './permissions.js';
 
@@ -34,6 +35,6 @@ const change = (c) => {
 const changes = () => load();
 const resetChanges = () => { try { sessionStorage.removeItem(KEY); } catch (e) {} };
 
-window.MG = { ...M, ...V, ...S, ...J, LOST_REASONS: C.LOST_REASONS, checkChange: (c) => C.checkChange(M.db, c, M.TODAY), change, changes, resetChanges, changed: false, today: M.TODAY };
+window.MG = { ...M, ...V, ...S, ...J, ...R, LOST_REASONS: C.LOST_REASONS, INTERACTION_METHODS: C.INTERACTION_METHODS, checkChange: (c) => C.checkChange(M.db, c, M.TODAY), change, changes, resetChanges, changed: false, today: M.TODAY };
 window.MGNAV = NAV;
 window.MGPERM = PERM;

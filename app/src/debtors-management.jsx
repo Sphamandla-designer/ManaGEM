@@ -96,7 +96,7 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
               </tr></thead>
               <tbody>
                 {pageRows.map((d,i) => (
-                  <tr key={i}>
+                  <tr key={i} onClick={() => onNavigate && onNavigate(MG.invoiceRoute(d.invoice))} style={{cursor:'pointer'}} data-record={d.invoice}>
                     <td data-label="Enquiry" className="cell-mono link">{d.enquiry}</td>
                     <td data-label="Invoice" className="cell-mono link" style={{fontWeight:600}}>{d.invoice}</td>
                     <td data-label="Ref" className="cell-mono">{d.ref}</td>
@@ -145,7 +145,7 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
               </tr></thead>
               <tbody>
                 {pageRows.map((r,i) => (
-                  <tr key={i}>
+                  <tr key={i} onClick={() => onNavigate && onNavigate(r.invoice ? MG.invoiceRoute(r.invoice) : MG.customerRoute(r.customerId, 'invoices'))} style={{cursor:'pointer'}} data-record={r.invoice || r.customerId}>
                     <td data-label="Customer" className="full" style={{fontWeight:600}}>{r.customer}</td>
                     <td data-label="Bank" style={{color:'var(--slate-700)', fontSize:12.5}}>{r.bank}</td>
                     <td data-label="Doc" className="cell-mono link" style={{fontWeight:600}}>{r.doc}</td>
@@ -188,7 +188,7 @@ const Debtors = ({ tab = 'debtors', onNavigate }) => {
               </tr></thead>
               <tbody>
                 {pageRows.map((s,i) => (
-                  <tr key={i}>
+                  <tr key={i} onClick={() => onNavigate && onNavigate(MG.customerRoute(s.customerId, 'invoices'))} style={{cursor:'pointer'}} data-record={s.customerId}>
                     <td data-label="Customer" className="full" style={{fontWeight:600}}>{s.customer}</td>
                     <td data-label="Period"><Badge variant="sky">{s.period}</Badge></td>
                     <td data-label="Opening" className="cell-num" style={{color:'var(--slate-600)'}}>{DEBT_FORMAT(s.opening)}</td>

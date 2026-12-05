@@ -47,7 +47,7 @@ const InspectionReports = ({ onNavigate }) => {
             </thead>
             <tbody>
               {pageRows.map(r=>(
-                <tr key={r.ref} style={{cursor:'pointer'}} onClick={() => onNavigate && onNavigate('inspection-view')}>
+                <tr key={r.ref} style={{cursor:'pointer'}} onClick={() => openJobPage(onNavigate, r.seq, 'inspections')} data-record={r.seq}>
                   <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{r.ref}</td>
                   <td data-label="Description" className="full" style={{fontWeight:500}}>
                     {r.desc}
@@ -64,7 +64,7 @@ const InspectionReports = ({ onNavigate }) => {
                   <td data-label="Status">{statusBadge(r.status)}</td>
                   <td className="actions" onClick={(e)=>e.stopPropagation()}>
                     <RowMenu items={[
-                      { icon:'eye',   label:'View',     onClick: () => onNavigate && onNavigate('inspection-view') },
+                      { icon:'eye',   label:'View',     onClick: () => openJobPage(onNavigate, r.seq, 'inspections') },
                       { hidden: !mgCanRoute('inspection-edit'), icon:'pencil',label:'Edit',     onClick: () => onNavigate && onNavigate('inspection-edit') },
                       { icon:'save',  label:'Save copy' },
                       { icon:'download', label:'Download PDF' },

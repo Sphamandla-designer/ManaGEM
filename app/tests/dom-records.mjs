@@ -83,6 +83,141 @@ for (const r of refs) {
 }
 console.log(`jobs: ${refs.length}; enabled actions opened a form: ${opened}; disabled with a reason: ${disabled}`);
 
+// 4. customer, invoice and product pages (Step 2)
+const REC_LISTS = [
+  ['customers', /^#customers\/(C-\d+)$/], ['customers/contacts', /^#customers\/(C-\d+)\/contacts$/],
+  ['invoices', /^#invoices\/(INV-\d{4}-\d{2})$/], ['invoices/sync-issues', /^#invoices\/(INV-\d{4}-\d{2})$/],
+  ['debtors', /^#invoices\/(INV-\d{4}-\d{2})$/], ['debtors/receipts', /^#invoices\/(INV-\d{4}-\d{2})$/], ['debtors/statements', /^#customers\/(C-\d+)\/invoices$/],
+  ['products', /^#products\/([A-Z]{2}-\d{3})$/], ['products/variations', /^#products\/([A-Z]{2}-\d{3})$/], ['products/kits', /^#products\/([A-Z]{2}-\d{3})$/],
+  ['products/components', /^#products\/([A-Z]{2}-\d{3})$/], ['products/sync', /^#products\/([A-Z]{2}-\d{3})$/], ['inventory/movements', /^#products\/([A-Z]{2}-\d{3})$/],
+  ['inspections', /^#jobs\/(MG-\d{4})\/inspections$/],
+];
+let rowsOpened = 0;
+const linked = '.page tbody tr[data-record]';
+for (const [list, re] of REC_LISTS) {
+  await go(list, 400);
+  const n = (await p.$$(linked)).length;
+  check(n > 0, `${list}: no linked rows`);
+  for (const i of [0, n - 1]) {
+    await go(list, 400);
+    const row = (await p.$$(linked))[i];
+    if (!row) continue;
+    const want = await row.getAttribute('data-record');
+    await row.click(); await p.waitForTimeout(300);
+    const hash = await p.evaluate(() => location.hash), m = re.exec(hash);
+    check(!!m, `${list} row ${i}: opened ${hash}`);
+    // the row says which record it opens (for inspections, the job's number)
+    if (m) check(list === 'inspections' ? Number(m[1].slice(3)) === Number(want) : m[1] === want, `${list} row ${i}: ${want} opened ${m[1]}`);
+    const crumb = await p.$eval('[data-crumb=list]', (e) => e.getAttribute('href')).catch(() => null);
+    check(crumb === '#' + list, `${list}: breadcrumb goes back to ${crumb}`);
+    rowsOpened++;
+  }
+}
+// the price-change grid is for editing prices, so its codes are the links
+await go('products/price-changes', 400);
+await p.click('.page tbody a[data-record]'); await p.waitForTimeout(300);
+check(/^#products\/[A-Z]{2}-\d{3}$/.test(await p.evaluate(() => location.hash)), 'price-change code link');
+console.log(`record list rows opened: ${rowsOpened}`);
+
+const recs = await p.evaluate(() => [
+  ...MG.db.customers.map((c) => ['customers/' + c.id, ['', '/jobs', '/quotes', '/invoices', '/contacts', '/warranties', '/activity']]),
+  ...MG.db.invoices.filter((i) => i.issuedOn <= MG.today).map((i) => ['invoices/' + i.no, ['']]),
+  ...MG.db.products.map((x) => ['products/' + x.code, ['', '/pricing', '/stock', '/usage']]),
+]);
+let rOpened = 0, rDisabled = 0, emptyTabs = 0;
+for (const [r, tabs] of recs) {
+  for (const t of tabs) {
+    await go(r + t, 70);
+    // a tab always shows something: its tables and cards, or its empty state
+    check(await p.evaluate(() => !!document.querySelector('.page .card, .page .empty')), `${r + t}: blank tab`);
+    if (await p.$('.page .empty')) emptyTabs++;
+  }
+  await go(r, 150);
+  check(!(await p.$('[data-actions] .btn-primary:disabled')), `${r}: disabled primary button`);
+  const prim = await p.$('[data-actions] .btn-primary');
+  if (prim) { await prim.click(); await p.waitForTimeout(120); check(!!(await p.$('.drawer.open')), `${r}: primary does nothing`); rOpened++; await closeDrawer(); }
+  if (await p.$('[data-more]')) {
+    await p.click('[data-more]');
+    const n = await p.$$eval('.menu-pop .menu-item', (es) => es.length);
+    for (let i = 0; i < n; i++) {
+      if (i) { await closeDrawer(); if (!(await p.$('.menu-pop'))) { await p.click('[data-more]'); await p.waitForTimeout(60); } }
+      const it = (await p.$$('.menu-pop .menu-item'))[i];
+      if (await it.evaluate((e) => e.disabled)) { rDisabled++; check(!!(await it.evaluate((e) => e.parentElement.getAttribute('title'))), `${r}: disabled menu item has no reason`); continue; }
+      await it.click(); await p.waitForTimeout(120);
+      check(!!(await p.$('.drawer.open')), `${r}: menu item ${i} does nothing`); rOpened++;
+    }
+    await closeDrawer();
+  }
+}
+console.log(`records: ${recs.length}; enabled actions opened a form: ${rOpened}; disabled with a reason: ${rDisabled}; empty states shown: ${emptyTabs}`);
+
+// the figures on the pages are the lists' figures
+{
+  const listed = await p.evaluate(() => MG.invoiceRows().map((r) => [r.ref, r.total, r.balance]));
+  for (const [no, total, balance] of listed) {
+    await go('invoices/' + no, 100);
+    const fig = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-figure]')].map((e) => [e.dataset.figure, Number(e.dataset.value)])));
+    check(fig.total === total && fig.balance === balance, `${no}: page ${fig.total}/${fig.balance} vs list ${total}/${balance}`);
+  }
+  const debt = await p.evaluate(() => { const t = {}; for (const d of MG.debtorRows()) t[d.customer] = (t[d.customer] || 0) + d.balance; return t; });
+  for (const [id, name] of await p.evaluate(() => MG.db.customers.map((c) => [c.id, c.name]))) {
+    await go('customers/' + id, 100);
+    const v = await p.$eval('[data-figure=outstanding]', (e) => Number(e.dataset.value));
+    check(v === (debt[name] || 0), `${id}: outstanding ${v} vs Debtors ${debt[name] || 0}`);
+  }
+}
+
+// the forms that work: a receipt lowers the balance on the page and on Debtors
+{
+  const openAction = async (id) => { if (await p.$(`[data-actions] [data-action=${id}]`)) await p.click(`[data-actions] [data-action=${id}]`); else { await p.click('[data-more]'); await p.click(`.menu-pop [data-action=${id}]`); } await p.waitForTimeout(100); };
+  const no = await p.evaluate(() => MG.debtorRows()[0].invoice);
+  const bal = await p.evaluate((no) => MG.invoicePage(no).balance, no);
+  await go('invoices/' + no, 300);
+  await openAction('record-receipt');
+  await p.fill('[data-field=amount]', '100.00'); await p.fill('[data-field=reference]', 'Test EFT');
+  await p.click('[data-save]'); await p.waitForTimeout(200);
+  check(await p.$eval('[data-figure=balance]', (e) => Number(e.dataset.value)) === bal - 10000, 'receipt: balance on the page');
+  await go('debtors', 600);
+  check(await p.evaluate((no) => MG.debtorRows().find((d) => d.invoice === no).balance, no) === bal - 10000, 'receipt: balance on Debtors');
+  // a refused change says why and saves nothing
+  await go('invoices/' + no, 300);
+  await openAction('record-receipt');
+  await p.fill('[data-field=amount]', '100.00'); await p.click('[data-save]'); await p.waitForTimeout(100);
+  check(/reference/.test(await p.$eval('[role=alert]', (e) => e.textContent)), 'receipt without a reference is refused with a reason');
+  await closeDrawer();
+  // a customer interaction, and a price change for tomorrow
+  await go('customers/C-1036/activity', 300);
+  await openAction('log-interaction');
+  await p.fill('[data-field=text]', 'Called about the roof'); await p.click('[data-save]'); await p.waitForTimeout(150);
+  check(/Call: Called about the roof/.test(await p.$eval('.page .timeline', (e) => e.innerText)), 'customer note on the activity');
+  await go('products/MB-101/pricing', 300);
+  await openAction('change-price');
+  await p.fill('[data-field=price]', '450'); await p.click('[data-save]'); await p.waitForTimeout(150);
+  check(!!(await p.$('[data-price-row=upcoming]')) && (await p.$eval('[data-figure=price]', (e) => Number(e.dataset.value))) === 42500, 'price change: scheduled for tomorrow, today unchanged');
+  await asRole('owner');
+}
+
+// restricted roles on the record pages
+await asRole('sales-rep');
+await go('customers/C-1043', 500);
+let ctabs = await p.$$eval('.tabs .tab', (es) => es.map((e) => e.textContent));
+check(!ctabs.some((t) => /Invoices/.test(t)) && ctabs.some((t) => /Quotes/.test(t)), `sales rep customer tabs ${ctabs}`);
+check(!(await p.$('[data-figure=outstanding]')) && !(await p.$('[data-balance-header]')), 'sales rep sees customer balance');
+await go('products/MB-101', 400);
+check(!(await p.$('[data-figure=cost]')) && !(await p.$('[data-figure=margin]')), 'sales rep sees product cost');
+check(!(await p.$('[data-action=change-price]')), 'sales rep can change prices');
+await go('invoices/INV-0085-02', 400);
+check(!(await p.$('[data-invoice]')), 'sales rep opens an invoice');
+await asRole('sales-manager');
+await go('invoices/INV-0085-02', 500);
+check(!!(await p.$('[data-invoice]')) && !(await p.$('[data-actions] .btn-primary')), 'sales manager: invoice is read-only');
+await asRole('operations');
+await go('customers/C-1043', 500);
+ctabs = await p.$$eval('.tabs .tab', (es) => es.map((e) => e.textContent));
+check(!ctabs.some((t) => /Invoices|Quotes/.test(t)), `operations customer tabs ${ctabs}`);
+check(!(await p.$('[data-actions] .btn-primary')), 'operations can log customer interactions');
+await asRole('owner');
+
 // 3. restricted roles
 await asRole('sales-rep');
 await go('jobs/MG-0095', 500);

@@ -63,7 +63,7 @@ const Customers = ({ q, onNavigate }) => {
             </thead>
             <tbody>
               {pageRows.map(c => (
-                <tr key={c.code} className={selected.has(c.code) ? 'selected' : ''} onClick={() => onNavigate('customer-detail')} style={{ cursor: 'pointer' }}>
+                <tr key={c.code} className={selected.has(c.code) ? 'selected' : ''} onClick={() => onNavigate(MG.customerRoute(c.code))} data-record={c.code} style={{ cursor: 'pointer' }}>
                   <td onClick={(e)=>e.stopPropagation()}><Checkbox checked={selected.has(c.code)} onChange={() => toggle(c.code)}/></td>
                   <td data-label="Code" className="cell-mono">{c.code}</td>
                   <td data-label="Name" className="cell-bold full">{c.name}</td>

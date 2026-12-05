@@ -66,7 +66,7 @@ test('a full job, quote or invoice number jumps straight to it', () => {
   assert.equal(exactMatch(q.ref).route, `jobs/${q.job}/quote`);
   const inv = db.invoices.find((i) => i.issuedOn <= TODAY);
   assert.equal(exactMatch(inv.no).ref, inv.no);
-  assert.equal(exactMatch(inv.no).route, `invoices?q=${inv.no}`);
+  assert.equal(exactMatch(inv.no).route, `invoices/${inv.no}`);
   // Partial or unknown numbers don't jump.
   assert.equal(exactMatch('INV-0122'), null);
   assert.equal(exactMatch('MG-9999'), null);

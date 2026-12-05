@@ -347,7 +347,7 @@ export const syncedLabel = (at, today = TODAY) => {
 // ---------- customer contacts ----------
 export const contactRows = (db = DB, today = TODAY) => [...db.contacts]
   .sort((a, b) => (b.lastContactedOn || '').localeCompare(a.lastContactedOn || ''))
-  .map((c) => ({ name: c.name, co: db.customerById.get(c.customerId).name, role: c.role, email: c.email, phone: c.phone, last: c.lastContactedOn ? ago(c.lastContactedOn, today) : '—', primary: !!c.primary }));
+  .map((c) => ({ customerId: c.customerId, name: c.name, co: db.customerById.get(c.customerId).name, role: c.role, email: c.email, phone: c.phone, last: c.lastContactedOn ? ago(c.lastContactedOn, today) : '—', primary: !!c.primary }));
 
 // ---------- warranties ----------
 const shortYear = (iso) => `${two(+iso.slice(8, 10))} ${MON[+iso.slice(5, 7) - 1]} ${iso.slice(2, 4)}`;
@@ -435,7 +435,7 @@ export const debtorTotals = (db = DB, today = TODAY) => ({
 });
 export const receiptRows = (db = DB, today = TODAY) => db.receipts.filter((r) => r.receivedOn <= today)
   .sort((a, b) => (a.receivedOn < b.receivedOn ? 1 : a.receivedOn > b.receivedOn ? -1 : (a.id < b.id ? 1 : -1)))
-  .map((r) => ({ customer: db.customerById.get(r.customerId).name, bank: r.bank, doc: r.id, ref: r.reference, date: fmtDay(r.receivedOn), total: r.amount, unallocated: receiptUnallocated(r) }));
+  .map((r) => ({ customerId: r.customerId, invoice: r.allocations.length ? r.allocations[0].invoice : null, customer: db.customerById.get(r.customerId).name, bank: r.bank, doc: r.id, ref: r.reference, date: fmtDay(r.receivedOn), total: r.amount, unallocated: receiptUnallocated(r) }));
 /** A customer's account balance as at a date: invoices issued less receipts received (cents). */
 const accountBalance = (db, customerId, asOf) =>
   sum(db.invoices.filter((i) => i.issuedOn <= asOf && db.jobBySeq.get(i.seq).customerId === customerId), (i) => invoiceTotal(db, i))
@@ -448,7 +448,7 @@ export const statementRows = (p, db = DB, today = TODAY) => {
     const invoiced = sum(db.invoices.filter((i) => inPeriod(i.issuedOn, r) && db.jobBySeq.get(i.seq).customerId === c.id), (i) => invoiceTotal(db, i));
     const receipts = sum(db.receipts.filter((x) => inPeriod(x.receivedOn, r) && x.customerId === c.id), (x) => x.amount);
     // TODO(data): statements aren't recorded (no sent date or delivery method), so those columns show '—'.
-    return { customer: c.name, period: monthLabel(r.to), opening, invoiced, receipts, balance, lastSent: '—', method: '—' };
+    return { customerId: c.id, customer: c.name, period: monthLabel(r.to), opening, invoiced, receipts, balance, lastSent: '—', method: '—' };
   }).filter((s) => s.opening || s.invoiced || s.receipts || s.balance);
 };
 
@@ -724,9 +724,9 @@ export const productRows = (db = DB, today = TODAY) => db.products.map((p) => {
   };
 });
 const prodLabel = (db, code) => `${code} ${db.productByCode.get(code).description}`;
-export const variationRows = (db = DB) => db.products.flatMap((p) => (p.variants || []).map((v) => ({ id: v.id, product: prodLabel(db, p.code), variant: v.label })));
+export const variationRows = (db = DB) => db.products.flatMap((p) => (p.variants || []).map((v) => ({ code: p.code, id: v.id, product: prodLabel(db, p.code), variant: v.label })));
 export const kitRows = (db = DB) => db.products.filter((p) => p.kit && p.kit.length)
-  .flatMap((p) => p.kit.map((k) => ({ kit: p.description, product: prodLabel(db, k.productCode) })))
+  .flatMap((p) => p.kit.map((k) => ({ code: p.code, kit: p.description, product: prodLabel(db, k.productCode) })))
   .map((r, i) => ({ id: `KIT-${String(i + 1).padStart(3, '0')}`, ...r }));
 /** Pricing grid and Sage item sync. Labour cost isn't in the data model (labour is sold as SV- service lines). */
 export const priceUpdateRows = (db = DB) => db.products.map((p) => ({
@@ -808,7 +808,7 @@ export const bayRows = (db = DB, today = TODAY) => db.stores.flatMap((s) => s.ba
 })));
 export const movementRows = (db = DB, today = TODAY) => movesToDate(db, today)
   .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : (a.id < b.id ? 1 : -1)))
-  .map((m) => ({ date: fmtDay(m.at.slice(0, 10)), ref: m.id, doc: m.docRef, type: MOVE_LABEL[m.kind] || m.kind, item: shortItem(db, m.productCode), qty: (m.qty > 0 ? '+' : '') + m.qty, store: storeName(db, m.storeId), staff: shortName(staffName(db, m.staffId)) }));
+  .map((m) => ({ code: m.productCode, seq: m.seq, date: fmtDay(m.at.slice(0, 10)), ref: m.id, doc: m.docRef, type: MOVE_LABEL[m.kind] || m.kind, item: shortItem(db, m.productCode), qty: (m.qty > 0 ? '+' : '') + m.qty, store: storeName(db, m.storeId), staff: shortName(staffName(db, m.staffId)) }));
 export const receiveRows = (db = DB, today = TODAY) => byDoc(movesToDate(db, today).filter((m) => m.kind === 'Receive')).sort(newestFirst).map((g) => {
   const po = db.purchaseOrders.find((p) => p.id === g[0].poId);
   return { date: fmtDay(g[0].at.slice(0, 10)), ref: g[0].docRef, po: g[0].poId || '—', supplier: po ? db.supplierById.get(po.supplierId).name : '—', items: g.length, status: po ? po.status : 'Received', store: storeName(db, g[0].storeId) };
@@ -936,7 +936,7 @@ export const myTasks = (db = DB, today = TODAY) => {
   // a job awaiting sign-off is in the sign-off group only.
   const toInvoice = live.filter((j) => jobStage(db, j, today) === 'completed' && !awaitingSignOff(j, today))
     .map((j) => jobRow(j, `Quote value ${formatMoney(jobValue(db, j, today))}`, `Completed ${fmtDay(j.completion.on)}`));
-  const invRow = (i, sub, when) => { const j = db.jobBySeq.get(i.seq); return { id: i.no, ref: i.no, title: `${customerName(db, j)} — ${j.title}`, sub, when, route: `invoices?q=${i.no}` }; };
+  const invRow = (i, sub, when) => { const j = db.jobBySeq.get(i.seq); return { id: i.no, ref: i.no, title: `${customerName(db, j)} — ${j.title}`, sub, when, route: `invoices/${i.no}` }; };
   // Overdue invoices, most overdue first.
   const overdueRows = overdueInvoices(db, today).sort((a, b) => (a.dueOn < b.dueOn ? -1 : 1))
     .map((i) => invRow(i, `${formatMoney(invoiceBalance(db, i, today))} due`, `${daysBetween(i.dueOn, today)} days overdue`));

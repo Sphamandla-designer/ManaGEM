@@ -131,7 +131,7 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
               </tr></thead>
               <tbody>
                 {pageRows.map(p => (
-                  <tr key={p.code}>
+                  <tr key={p.code} onClick={() => onNavigate && onNavigate(MG.productRoute(p.code))} style={{cursor:'pointer'}} data-record={p.code}>
                     <td><Badge variant={p.type==='Service'?'purple':'slate'}>{p.type}</Badge></td>
                     <td className="cell-mono">{p.code}</td>
                     <td style={{minWidth:220, fontWeight:500}}>{p.desc}</td>
@@ -173,7 +173,7 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
             </tr></thead>
             <tbody>
               {pageRows.map(v=>(
-                <tr key={v.id}>
+                <tr key={v.id} onClick={() => onNavigate && onNavigate(MG.productRoute(v.code))} style={{cursor:'pointer'}} data-record={v.code}>
                   <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{v.id}</td>
                   <td data-label="Product" className="full" style={{fontWeight:500}}>{v.product}</td>
                   <td data-label="Variant" style={{color:'var(--slate-700)'}}>{v.variant}</td>
@@ -203,7 +203,7 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
               </tr></thead>
               <tbody>
                 {pageRows.map(c=>(
-                  <tr key={c.code}>
+                  <tr key={c.code} onClick={() => MG.db.productByCode.has(c.parent.split(' ')[0]) && onNavigate && onNavigate(MG.productRoute(c.parent.split(' ')[0]))} style={{cursor: MG.db.productByCode.has(c.parent.split(' ')[0]) ? 'pointer' : undefined}} data-record={c.parent.split(' ')[0]}>
                     <td className="cell-mono link" style={{fontWeight:600}}>{c.code}</td>
                     <td style={{fontWeight:500, minWidth:200}}>{c.parent}</td>
                     <td className="cell-mono" style={{fontSize:12, color:'var(--slate-600)'}}>{c.components}</td>
@@ -235,7 +235,7 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
             </tr></thead>
             <tbody>
               {pageRows.map(k=>(
-                <tr key={k.id}>
+                <tr key={k.id} onClick={() => onNavigate && onNavigate(MG.productRoute(k.code))} style={{cursor:'pointer'}} data-record={k.code}>
                   <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{k.id}</td>
                   <td data-label="Kit" className="full" style={{fontWeight:600}}>{k.kit}</td>
                   <td data-label="Product" style={{color:'var(--slate-700)'}}>{k.product}</td>
@@ -278,7 +278,7 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
                       <tr key={p.code}>
                         <td><Badge variant={p.type==='Service'?'purple':'slate'}>{p.type}</Badge></td>
                         <td style={{fontSize:12, color:'var(--slate-700)'}}>{p.supplier}</td>
-                        <td className="cell-mono">{p.code}</td>
+                        <td className="cell-mono link"><a href={'#'+MG.productRoute(p.code)} onClick={(e)=>{e.preventDefault(); onNavigate && onNavigate(MG.productRoute(p.code));}} data-record={p.code}>{p.code}</a></td>
                         <td style={{minWidth:200, fontWeight:500}}>{p.desc}</td>
                         <td style={{textAlign:'right', padding:'4px 14px'}}>
                           {/* Price inputs only for roles that may change prices (price.change); others see the price. */}
@@ -331,7 +331,7 @@ const Products = ({ tab = 'list', q, onNavigate }) => {
                 </tr></thead>
                 <tbody>
                   {pageRows.map(s=>(
-                    <tr key={s.code}>
+                    <tr key={s.code} onClick={() => onNavigate && onNavigate(MG.productRoute(s.code))} style={{cursor:'pointer'}} data-record={s.code}>
                       <td className="cell-mono">{s.code}</td>
                       <td style={{minWidth:200, fontWeight:500}}>{s.desc}</td>
                       <td className="cell-mono link" style={{color: s.sageLink==='—' ? 'var(--slate-400)' : 'var(--sky)'}}>{s.sageLink}</td>

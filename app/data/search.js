@@ -43,12 +43,12 @@ export const searchIndex = (db = DB, today = TODAY) => {
   const add = (item, keys, hay) => out.push({ ...item, _keys: keys.map(norm), _hay: norm(hay.join(' ')) });
 
   for (const c of db.customers) {
-    add({ type: 'customer', id: c.id, ref: c.id, title: c.name, sub: [c.legalName !== c.name ? c.legalName : null, c.billing && c.billing.city].filter(Boolean).join(' · '), route: `customers?q=${encodeURIComponent(c.name)}` },
+    add({ type: 'customer', id: c.id, ref: c.id, title: c.name, sub: [c.legalName !== c.name ? c.legalName : null, c.billing && c.billing.city].filter(Boolean).join(' · '), route: `customers/${c.id}` },
       [c.name, c.id], [c.name, c.legalName, c.id, c.sageAccount, c.billing && c.billing.suburb, c.billing && c.billing.city]);
   }
   for (const ct of db.contacts) {
     const c = cust(ct.customerId);
-    add({ type: 'contact', id: ct.id, ref: ct.id, title: ct.name, sub: [ct.role, c && c.name].filter(Boolean).join(' · '), route: `customers/contacts?q=${encodeURIComponent(ct.name)}` },
+    add({ type: 'contact', id: ct.id, ref: ct.id, title: ct.name, sub: [ct.role, c && c.name].filter(Boolean).join(' · '), route: `customers/${ct.customerId}/contacts` },
       [ct.name], [ct.name, ct.email, ct.phone, ct.role, c && c.name]);
   }
   for (const j of live) {
@@ -62,11 +62,11 @@ export const searchIndex = (db = DB, today = TODAY) => {
   }
   for (const i of db.invoices.filter((x) => x.issuedOn <= today)) {
     const j = db.jobBySeq.get(i.seq), c = cust(j.customerId);
-    add({ type: 'invoice', id: i.no, ref: i.no, title: `${c.name} — ${j.title}`, sub: `${jobRef(db, j)} · issued ${fmtDay(i.issuedOn)}`, route: `invoices?q=${encodeURIComponent(i.no)}` },
+    add({ type: 'invoice', id: i.no, ref: i.no, title: `${c.name} — ${j.title}`, sub: `${jobRef(db, j)} · issued ${fmtDay(i.issuedOn)}`, route: `invoices/${i.no}` },
       [i.no, jobRef(db, j), c.name], [i.no, jobRef(db, j), c.name, j.title]);
   }
   for (const p of db.products) {
-    add({ type: 'product', id: p.code, ref: p.code, title: p.description, sub: [p.category, formatMoney(p.price)].filter(Boolean).join(' · '), route: `products?q=${encodeURIComponent(p.code)}` },
+    add({ type: 'product', id: p.code, ref: p.code, title: p.description, sub: [p.category, formatMoney(p.price)].filter(Boolean).join(' · '), route: `products/${p.code}` },
       [p.code, p.description], [p.code, p.description, p.category]);
   }
   indexCache.set(db, out);

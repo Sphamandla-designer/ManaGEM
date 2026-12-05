@@ -20,7 +20,7 @@ const CustomerContacts = ({ q, onNavigate }) => {
           <thead><tr><th>Contact</th><th>Customer</th><th>Role</th><th>Email</th><th>Phone</th><th>Last Contact</th><th style={{width:40}}></th></tr></thead>
           <tbody>
             {pageRows.map((c,i)=>(
-              <tr key={i}>
+              <tr key={i} onClick={() => onNavigate && onNavigate(MG.customerRoute(c.customerId, 'contacts'))} style={{cursor:'pointer'}} data-record={c.customerId}>
                 <td data-label="Contact" className="full">
                   <div className="av-row">
                     <Avatar name={c.name} size={28}/>
@@ -263,7 +263,7 @@ const Invoices = ({ filter = null, q = '', onNavigate }) => {
           <thead><tr><th>Invoice #</th><th>Customer / Project</th><th>Issued</th><th>Due</th><th style={{textAlign:'right'}}>Total</th><th style={{textAlign:'right'}}>Paid</th><th>Status</th><th>Sync</th><th style={{width:40}}></th></tr></thead>
           <tbody>
             {pageRows.map(i=>(
-              <tr key={i.ref}>
+              <tr key={i.ref} onClick={() => onNavigate && onNavigate(MG.invoiceRoute(i.ref))} style={{cursor:'pointer'}} data-record={i.ref}>
                 <td data-label="Invoice" className="cell-mono link">{i.ref}</td>
                 <td data-label="Customer" className="full">
                   <div style={{fontWeight:600}}>{i.cust}</div>

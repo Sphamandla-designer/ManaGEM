@@ -205,13 +205,13 @@ const OverviewTab = ({ p, perms, onNavigate }) => {
   );
 };
 
-const QuoteLines = ({ v, perms }) => (
+const QuoteLines = ({ v, perms, onNavigate }) => (
   <>
     <Table head={['#', 'Description', ['Qty', 1, 70], ['Unit', 0, 50], perms.prices && ['Unit price', 1, 110], perms.prices && ['Disc', 1, 60], perms.prices && ['Total', 1, 130], perms.margin && ['Cost', 1, 120]]}>
       {v.lines.map((l, i) => (
         <tr key={i}>
           <td style={{ color: 'var(--slate-500)' }}>{i + 1}</td>
-          <td>{l.d} <span className="mono" style={{ fontSize: 11, color: 'var(--slate-500)' }}>{l.code}</span></td>
+          <td>{l.d} {mgCan('products') && onNavigate && MG.db.productByCode.has(l.code) ? <span style={{ fontSize: 11 }}><RecLink to={MG.productRoute(l.code)} onNavigate={onNavigate} kind="product" mono>{l.code}</RecLink></span> : <span className="mono" style={{ fontSize: 11, color: 'var(--slate-500)' }}>{l.code}</span>}</td>
           <td className="cell-num">{l.qty}</td>
           <td style={{ color: 'var(--slate-500)' }}>{l.unit}</td>
           {perms.prices && <td className="cell-num">{jm(l.price)}</td>}
@@ -234,7 +234,7 @@ const QuoteLines = ({ v, perms }) => (
   </>
 );
 
-const QuoteTab = ({ p, perms }) => {
+const QuoteTab = ({ p, perms, onNavigate }) => {
   const q = p.quote;
   const vs = q ? q.versions : [];
   const [sel, setSel] = React.useState(q && (q.countingV || (vs.length && vs[vs.length - 1].v)));
@@ -260,7 +260,7 @@ const QuoteTab = ({ p, perms }) => {
           ))}
         </Table>
       </Card>
-      <Card title={`Line items · ${v.no}`} pad={false}><QuoteLines v={v} perms={perms}/></Card>
+      <Card title={`Line items · ${v.no}`} pad={false}><QuoteLines v={v} perms={perms} onNavigate={onNavigate}/></Card>
       {diff && <Card title="Compare versions" pad={false} right={
         <span style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 12.5 }}>
           <select value={cmp[0]} onChange={e => setCmp([Number(e.target.value), cmp[1]])} data-compare="a">{vs.map(x => <option key={x.v} value={x.v}>{x.no}</option>)}</select>
@@ -326,7 +326,7 @@ const ScheduleTab = ({ p }) => {
   );
 };
 
-const CostsTab = ({ p }) => {
+const CostsTab = ({ p, onNavigate }) => {
   const c = p.costing;
   if (!c.quotedValue && !p.dispatches.length) return <div className="card"><EmptyState icon="boxes" title="No costs yet" sub="Costs show once a quote is sent and stock is dispatched to the job."/></div>;
   return (
@@ -343,7 +343,7 @@ const CostsTab = ({ p }) => {
             <tr key={d.doc + i}>
               <td className="cell-mono">{i === 0 ? d.doc : ''}{i === 0 && d.kind === 'Return' && <> <Badge variant="amber">Return</Badge></>}</td>
               <td>{i === 0 ? jd(d.on) : ''}</td><td>{i === 0 ? d.store : ''}</td>
-              <td>{l.d}</td><td className="cell-num">{l.qty} {l.unit}</td><td className="cell-num">{jm(l.unitCost)}</td><td className="cell-num">{jm(l.cost)}</td>
+              <td>{l.code && mgCan('products') ? <><RecLink to={MG.productRoute(l.code)} onNavigate={onNavigate} kind="product" mono>{l.code}</RecLink> </> : null}{l.d}</td><td className="cell-num">{l.qty} {l.unit}</td><td className="cell-num">{jm(l.unitCost)}</td><td className="cell-num">{jm(l.cost)}</td>
             </tr>
           )))}
           <tr><td colSpan={6} style={{ fontWeight: 600 }}>Materials total (quoted {jm(c.quotedMaterials)})</td><td className="cell-num" style={{ fontWeight: 700 }}>{jm(c.materialsCost)}</td></tr>
@@ -360,7 +360,7 @@ const CostsTab = ({ p }) => {
 };
 
 const SYNC_VARIANT = { Synced: 'emerald', Pending: 'amber', Error: 'red' };
-const InvoicesTab = ({ p }) => {
+const InvoicesTab = ({ p, onNavigate }) => {
   const m = p.money;
   if (!p.invoices.length) return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -379,7 +379,7 @@ const InvoicesTab = ({ p }) => {
       <Card title="Invoices" pad={false}>
         <Table head={['Invoice', 'Type', 'Issued', 'Due', ['Total', 1], ['Paid', 1], ['Balance', 1], 'Status', 'Aging', 'Accounting']}>
           {p.invoices.map(i => (
-            <tr key={i.no}>
+            <tr key={i.no} onClick={() => onNavigate(MG.invoiceRoute(i.no))} style={{ cursor: 'pointer' }} data-row-link={MG.invoiceRoute(i.no)}>
               <td className="cell-mono">{i.no}</td><td>{i.kind}</td><td>{jd(i.issuedOn)}</td><td>{jd(i.dueOn)}</td>
               <td className="cell-num">{jm(i.total)}</td><td className="cell-num">{jm(i.paid)}</td><td className="cell-num" style={{ fontWeight: 600 }}>{jm(i.balance)}</td>
               <td><StatusBadge status={i.status === 'Unpaid' ? 'Pending' : i.status === 'Partial' ? 'Pending' : i.status}/></td><td>{i.aging}</td>
@@ -509,7 +509,7 @@ const JobPage = ({ id, tab, onNavigate }) => {
   // destructive one like Mark lost). Unbuilt actions sit in More, disabled with their reason.
   const primary = allowed.find(a => !a.disabled && !a.danger) || null, more = allowed.filter(a => a !== primary);
   const run = (a) => { if (!a.disabled && a.flow) setFlow(a.flow); };
-  const custHref = `customers?q=${encodeURIComponent(p.customer.name)}`;
+  const custHref = MG.customerRoute(p.customer.id);
 
   return (
     <>
@@ -540,11 +540,11 @@ const JobPage = ({ id, tab, onNavigate }) => {
       <ModuleTabs tabs={TABS} active={active} onNavigate={onNavigate}/>
 
       {active === 'overview' && <OverviewTab p={p} perms={perms} onNavigate={onNavigate}/>}
-      {active === 'quote' && <QuoteTab p={p} perms={perms}/>}
+      {active === 'quote' && <QuoteTab p={p} perms={perms} onNavigate={onNavigate}/>}
       {active === 'inspections' && <InspectionsTab p={p}/>}
       {active === 'schedule' && <ScheduleTab p={p}/>}
-      {active === 'costs' && <CostsTab p={p}/>}
-      {active === 'invoices' && <InvoicesTab p={p}/>}
+      {active === 'costs' && <CostsTab p={p} onNavigate={onNavigate}/>}
+      {active === 'invoices' && <InvoicesTab p={p} onNavigate={onNavigate}/>}
       {active === 'warranty' && <WarrantyTab p={p} onNavigate={onNavigate}/>}
       {active === 'documents' && <DocumentsTab p={p}/>}
       {active === 'activity' && <ActivityTab p={p} perms={perms}/>}

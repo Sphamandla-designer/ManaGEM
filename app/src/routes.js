@@ -62,7 +62,6 @@ export const ROUTES = {
   'new-enquiry': r('enquiries', 'New enquiry'),
   quotes: r('quotes'), 'quotes/accepted': r('quotes'), 'quotes/declined': r('quotes'), 'quotes/expired': r('quotes'), 'quotes/all': r('quotes'),
   customers: r('customers'), 'customers/contacts': r('customers'), 'customers/warranties': r('customers'),
-  'customer-detail': r('customers', 'Customer'),
 
   // Deliver
   'site-jobs': r('site-jobs'), 'site-jobs/pending': r('site-jobs'), 'site-jobs/closed': r('site-jobs'), 'site-jobs/deleted': r('site-jobs'), 'site-jobs/reports': r('site-jobs'),
@@ -125,23 +124,42 @@ export const DYNAMIC = [
 // ('#jobs/MG-0124/quote'). A role may open a job if it may view any of `navs`.
 export const RECORDS = [
   { kind: 'job', re: /^jobs\/([A-Z]+-\d{4})(?:\/([a-z-]+))?$/, navs: ['enquiries', 'site-jobs'] },
+  { kind: 'customer', re: /^customers\/(C-\d+)(?:\/([a-z-]+))?$/, navs: ['customers'] },
+  { kind: 'invoice', re: /^invoices\/(INV-\d{4}-\d{2})$/, navs: ['invoices', 'debtors'] },
+  { kind: 'product', re: /^products\/([A-Z]{2}-\d{3})(?:\/([a-z-]+))?$/, navs: ['products'] },
 ];
 export const JOB_TABS = ['overview', 'quote', 'inspections', 'schedule', 'costs', 'invoices', 'warranty', 'documents', 'activity'];
+export const CUSTOMER_TABS = ['overview', 'jobs', 'quotes', 'invoices', 'contacts', 'warranties', 'activity'];
+export const PRODUCT_TABS = ['overview', 'pricing', 'stock', 'usage'];
+const TABS = { job: JOB_TABS, customer: CUSTOMER_TABS, invoice: [], product: PRODUCT_TABS };
 /** { kind, id, tab, navs } for a record address, else null. */
 export const recordRoute = (route) => {
-  for (const r of RECORDS) { const m = r.re.exec(route || ''); if (m && (!m[2] || JOB_TABS.includes(m[2]))) return { kind: r.kind, id: m[1], tab: m[2] || null, navs: r.navs }; }
+  for (const r of RECORDS) { const m = r.re.exec(route || ''); if (m && (!m[2] || TABS[r.kind].includes(m[2]))) return { kind: r.kind, id: m[1], tab: m[2] || null, navs: r.navs }; }
   return null;
 };
-// The lists a job can be opened from. The breadcrumb's middle part is the list the user came
-// from (if it is one of these), else a list chosen by the job's stage.
+// The lists a record can be opened from. The breadcrumb's middle part is the list the user came
+// from (if it is one of these), else the record's own list (for a job, chosen by its stage).
 export const JOB_LIST_NAVS = ['dashboard', 'tasks', 'enquiries', 'quotes', 'customers', 'site-jobs', 'factory-builds', 'schedule', 'inspections', 'invoices', 'debtors'];
+export const RECORD_LIST_NAVS = {
+  job: JOB_LIST_NAVS,
+  customer: ['dashboard', 'tasks', 'customers', 'debtors', 'invoices', 'enquiries', 'quotes'],
+  invoice: ['dashboard', 'tasks', 'invoices', 'debtors', 'customers'],
+  product: ['products', 'inventory', 'quotes'],
+};
 const DELIVERY_STAGES = ['accepted', 'scheduled', 'completed', 'invoiced', 'paid'];
-/** The list a record's breadcrumb points back to: { nav, hash } (hash without '#'). */
+/** The list a record's breadcrumb points back to: { nav, hash } (hash without '#').
+ *  For a job, `stage` is its stage; for other kinds, pass the kind ('customer', 'invoice', 'product'). */
 export const listForRecord = (lastList, stage, canView = () => true) => {
+  const kind = RECORD_LIST_NAVS[stage] ? stage : 'job';
   if (lastList) {
     const { route } = parseHash(lastList);
     const m = routeMeta(resolveRoute(route));
-    if (m && m.nav && !m.record && JOB_LIST_NAVS.includes(m.nav) && canView(m.nav)) return { nav: m.nav, hash: lastList };
+    if (m && m.nav && !m.record && RECORD_LIST_NAVS[kind].includes(m.nav) && canView(m.nav)) return { nav: m.nav, hash: lastList };
+  }
+  if (kind !== 'job') {
+    const order = { customer: ['customers'], invoice: ['invoices', 'debtors'], product: ['products', 'inventory'] }[kind];
+    const nav = order.find(canView) || order[0];
+    return { nav, hash: nav };
   }
   const order = DELIVERY_STAGES.includes(stage) ? ['site-jobs', 'enquiries'] : ['enquiries', 'site-jobs'];
   const nav = order.find(canView) || order[0];
@@ -156,6 +174,7 @@ export const recordCrumbs = (list, label) => {
 /** Old route → new route. Everything the old sidebar and old screens linked to. */
 export const REDIRECTS = {
   contacts: 'customers/contacts',
+  'customer-detail': 'customers',
   warranties: 'customers/warranties',
   closed: 'enquiries/won',
   sage: 'invoices',
@@ -237,6 +256,6 @@ export const crumbsFor = (route, recordLabel) => {
   if (!m || !m.nav) return ['Home'];
   const item = navItem(m.nav);
   const out = [item.group, item.label];
-  if (m.record) out.push(m.record === 'job' ? recordLabel || 'Job' : m.record);
+  if (m.record) out.push(m.id || recordLabel || m.record);
   return out;
 };
