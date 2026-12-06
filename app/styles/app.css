@@ -846,3 +846,19 @@ table.data tbody tr.muted { opacity: 0.55; }
 }
 .perm.on { background: var(--emerald-light); color: #047857; }
 .perm.off { background: var(--slate-100); color: var(--slate-300); }
+
+/* Record pages (job, customer, invoice, product): figures row and two-column body stack on
+   small screens. The figures row has as many columns as figures (2–4) on wide screens. */
+.kpi-grid[data-figures] { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); }
+@media (max-width: 1024px) { .kpi-grid[data-figures] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .kpi-grid[data-figures] { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr !important; } }
+/* Phones: the search box becomes an icon button, and the breadcrumb shortens instead of
+   pushing the top bar's buttons over each other. */
+@media (max-width: 640px) {
+  .topbar { padding: 0 12px; gap: 8px; }
+  .topbar .crumb { min-width: 0; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .search.search-btn { flex: 0 0 auto; margin: 0; padding: 8px; max-width: none; }
+  .search-btn .search-ph, .search-btn .kbd { display: none; }
+  .topbar-right { gap: 6px; }
+}

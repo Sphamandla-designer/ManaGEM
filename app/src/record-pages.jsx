@@ -20,7 +20,7 @@ const RowLink = ({ to, onNavigate, children, k }) => <tr key={k} style={{ cursor
 
 // Figures row: the dashboard's KPI cards.
 const Figures = ({ items }) => items.length ? (
-  <div className="kpi-grid" style={{ marginBottom: 16, gridTemplateColumns: `repeat(${Math.min(4, items.length)}, minmax(0,1fr))` }} data-figures="true">
+  <div className="kpi-grid" style={{ marginBottom: 16, '--n': Math.min(4, items.length) }} data-figures="true">
     {items.map((f) => (
       <div className="kpi" key={f.id} data-figure={f.id} data-value={f.raw != null ? f.raw : undefined}>
         <div className="kpi-icon" style={{ background: `var(--${f.tone || 'slate'}-light, var(--slate-100))`, color: `var(--${f.tone || 'slate-500'})` }}><Icon name={f.icon} size={16}/></div>
