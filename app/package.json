@@ -1,0 +1,11 @@
+{
+  "name": "managem-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seed": "node data/seed/generate.js",
+    "test": "node --test tests/*.test.js",
+    "test:reconcile": "node --test tests/reconcile.test.js",
+    "test:dom": "node tests/dom-reconcile.mjs http://127.0.0.1:8080/index.html"
+  }
+}

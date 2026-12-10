@@ -1,0 +1,379 @@
+// ===== STAFF RECORDS =====
+
+// Current staff, from the dataset (data/views.js).
+const STAFF_MEMBERS = MG.staffRows();
+
+// Staff who have left, from the dataset.
+const STAFF_DELETED = MG.staffLeftRows();
+
+// Staff documents, from the dataset.
+const STAFF_FILES = MG.staffFileRows();
+
+// Project pay rates (rands), from the dataset.
+const PROJECT_RATES = MG.projectRateRows();
+
+// Staff lookup lists, shown on Settings › Master data (settings.jsx).
+const STAFF_MASTER = {
+  "Organisation": [
+    { id:'dept',  label:'Departments',        items:['Sales','Operations','Factory','Admin','Workshop'] }
+  ],
+  "Skills": [
+    { id:'qual',  label:'Qualifications',     items:['Matric','National Diploma','Bachelor Degree','Trade Certificate','SAQA Level 4','SAQA Level 5'] },
+    { id:'skl',   label:'Skills',             items:['Waterproofing','Roofing','Pool installation','Sealant application','Site supervision','Quality control','Estimating'] }
+  ],
+  "Staff": [
+    { id:'sty',   label:'Staff Types',        items:['Permanent','Fixed-term','Casual','Contractor','Apprentice','Sub-contractor'] }
+  ],
+  "Documents": [
+    { id:'uft',   label:'Upload File Types',  items:['Contract','ID Document','Qualification','Medical','Certification','Disciplinary','Leave','Payroll','Reference letter','Tax certificate'] }
+  ]
+};
+
+const StaffRecords = ({ tab = 'members', onNavigate }) => {
+  const [search, setSearch] = useSticky('search', '');
+
+  const subTabs = [
+    { id:'members',  label:'Staff Members', route:'settings/team',         ct: STAFF_MEMBERS.length },
+    { id:'files',    label:'Staff Files',   route:'settings/team/files',   ct: STAFF_FILES.length },
+    { id:'rates',    label:'Project Rates', route:'settings/team/rates',   ct: PROJECT_RATES.length },
+    { id:'inactive', label:'Inactive / Deleted', route:'settings/team/inactive', ct: STAFF_DELETED.length }
+    // Staff master data moved to Settings › Master data.
+  ];
+
+  const titles = {
+    members:'Staff Members',
+    files:'Staff Files',
+    rates:'Project Rates',
+    inactive:'Inactive / Deleted Staff',
+    master:'Staff Master Data'
+  };
+  const subs = {
+    members:'Active employees and contractors',
+    files:'Documents and records attached to each employee',
+    rates:'Day rates, overtime and travel allowances by role',
+    inactive:'Staff who have exited or been removed',
+    master:'Lookup values used across the Staff module'
+  };
+
+  const primary = {
+    members:  (mgCanRoute('staff-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('staff-new')}><Icon name="plus" size={14}/> New Staff Member</button>),
+    files:    (mgCanRoute('staff-file-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('staff-file-new')}><Icon name="upload" size={14}/> Upload File</button>),
+    rates:    (mgCanRoute('staff-rate-new') && <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('staff-rate-new')}><Icon name="plus" size={14}/> New Rate</button>),
+    inactive: null,
+    master:   null
+  };
+
+
+  // Paging (25 a page) over the list the current tab shows.
+  const PAGED_LISTS = {
+    'members': () => STAFF_MEMBERS.filter(s=>!search||(s.id+s.name+s.jobTitle+s.dept+s.phone).toLowerCase().includes(search.toLowerCase())),
+    'files': () => STAFF_FILES.filter(f=>!search||(f.id+f.employee+f.type+f.name).toLowerCase().includes(search.toLowerCase())),
+    'rates': () => PROJECT_RATES.filter(r=>!search||(r.id+r.role+r.type).toLowerCase().includes(search.toLowerCase())),
+    'inactive': () => STAFF_DELETED.filter(s=>!search||(s.id+s.name+s.role+s.reason).toLowerCase().includes(search.toLowerCase())),
+  };
+  const [pageRows, pager] = usePaged(PAGED_LISTS[tab] ? PAGED_LISTS[tab]() : [], tab + '|' + (typeof search === 'string' ? search : ''));
+
+  return (
+    <>
+      <PageHeader title={titles[tab]} sub={subs[tab]} actions={primary[tab]}/>
+
+      <ModuleTabs tabs={subTabs} active={tab} onNavigate={onNavigate}/>
+
+      {tab !== 'master' && (
+        <FilterToolbar search={search} setSearch={setSearch}
+          chips={tab==='members' ? [{label:'Department',value:'All'},{label:'Role',value:'All'}]
+               : tab==='files' ? [{label:'Type',value:'All'},{label:'Employee',value:'All'}]
+               : tab==='rates' ? [{label:'Role',value:'All'}]
+               : [{label:'Reason',value:'All'}]}
+          onChipRemove={()=>{}}/>
+      )}
+
+      {/* MEMBERS */}
+      {tab === 'members' && (
+        <div className="table-wrap"><div className="table-scroll"><table className="data responsive-table">
+          <thead><tr>
+            <th>ID</th><th>Department</th><th>Type</th><th>Job Title</th><th>Name</th><th>Phone</th>
+            <th style={{width:40}}></th>
+          </tr></thead>
+          <tbody>
+            {pageRows.map(s=>(
+              <tr key={s.id} style={{cursor:'pointer'}} onClick={()=>mgCanRoute('staff-edit')&&onNavigate&&onNavigate('staff-edit')}>
+                <td data-label="ID" className="cell-mono link" style={{fontWeight:600}}>{s.id}</td>
+                <td data-label="Department"><Badge variant={s.dept==='Sales'?'sky':s.dept==='Operations'?'emerald':s.dept==='Factory'?'purple':'slate'}>{s.dept}</Badge></td>
+                <td data-label="Type"><Badge variant={s.type==='Permanent'?'emerald':s.type==='Contractor'?'purple':'amber'}>{s.type}</Badge></td>
+                <td data-label="Job Title" style={{fontWeight:500}}>{s.jobTitle}</td>
+                <td data-label="Name" className="full">
+                  <div className="av-row"><Avatar name={s.name} size={28}/><span style={{fontWeight:600}}>{s.name}</span></div>
+                </td>
+                <td data-label="Phone" className="cell-mono" style={{fontSize:12}}>{s.phone}</td>
+                <td className="actions" onClick={(e)=>e.stopPropagation()}>
+                  <RowMenu items={[
+                    {icon:'eye', label:'View Profile'},
+                    {hidden: !mgCanRoute('staff-edit'), icon:'pencil', label:'Edit', onClick:()=>onNavigate&&onNavigate('staff-edit')},
+                    {icon:'file-text', label:'Files'},
+                    {divider:true},
+                    {icon:'trash', label:'Deactivate', danger:true}
+                  ]}/>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div>{pager}</div>
+      )}
+
+      {/* FILES */}
+      {tab === 'files' && (
+        <div className="table-wrap"><div className="table-scroll"><table className="data responsive-table">
+          <thead><tr>
+            <th>Ref</th><th>Employee</th><th>Type</th><th>File Name</th>
+            <th style={{textAlign:'right'}}>Size</th><th>Uploaded</th><th style={{width:40}}></th>
+          </tr></thead>
+          <tbody>
+            {pageRows.map(f=>(
+              <tr key={f.id}>
+                <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{f.id}</td>
+                <td data-label="Employee" className="full">
+                  <div className="av-row"><Avatar name={f.employee} size={22}/><span style={{fontWeight:500}}>{f.employee}</span></div>
+                </td>
+                <td data-label="Type"><Badge variant={
+                  f.type==='Contract'?'sky':f.type==='Disciplinary'?'red':f.type==='Medical'?'amber':
+                  f.type==='Qualification'?'emerald':f.type==='Certification'?'purple':'slate'}>{f.type}</Badge></td>
+                <td data-label="File" style={{fontWeight:500}}>
+                  <span style={{display:'inline-flex',alignItems:'center',gap:6}}>
+                    <Icon name="file-text" size={13} style={{color:'var(--slate-500)'}}/>{f.name}
+                  </span>
+                </td>
+                <td data-label="Size" className="cell-num" style={{color:'var(--slate-600)', fontSize:12}}>{f.size}</td>
+                <td data-label="Uploaded" style={{color:'var(--slate-600)', fontSize:12, whiteSpace:'nowrap'}}>{f.uploaded}</td>
+                <td className="actions">
+                  <RowMenu items={[
+                    {icon:'eye', label:'View'},
+                    {icon:'download', label:'Download'},
+                    {icon:'pencil', label:'Edit Tags'},
+                    {divider:true},
+                    {icon:'trash', label:'Delete', danger:true}
+                  ]}/>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div>{pager}</div>
+      )}
+
+      {/* RATES */}
+      {tab === 'rates' && (
+        <div className="table-wrap"><div className="table-scroll"><table className="data responsive-table">
+          <thead><tr>
+            <th>Ref</th><th>Role</th><th>Type</th>
+            <th style={{textAlign:'right'}}>Base Rate</th>
+            <th style={{textAlign:'right'}}>OT Rate (R/hr)</th>
+            <th style={{textAlign:'right'}}>Per Diem (R)</th>
+            <th style={{textAlign:'right'}}>Mileage (R/km)</th>
+            <th>Effective</th><th style={{width:40}}></th>
+          </tr></thead>
+          <tbody>
+            {pageRows.map(r=>(
+              <tr key={r.id}>
+                <td data-label="Ref" className="cell-mono link" style={{fontWeight:600}}>{r.id}</td>
+                <td data-label="Role" className="cell-bold full">{r.role}</td>
+                <td data-label="Type"><Badge variant={r.type==='Hourly'?'sky':r.type==='Daily'?'emerald':'purple'}>{r.type}</Badge></td>
+                <td data-label="Base" className="cell-num" style={{fontWeight:600}}>R {r.baseRate.toLocaleString()}</td>
+                <td data-label="OT" className="cell-num">R {r.otRate.toLocaleString()}</td>
+                <td data-label="Per Diem" className="cell-num">R {r.perDiem.toLocaleString()}</td>
+                <td data-label="Mileage" className="cell-num">{r.mileage > 0 ? 'R ' + r.mileage.toFixed(2) : '—'}</td>
+                <td data-label="Effective" style={{color:'var(--slate-600)', fontSize:12}}>{r.effective}</td>
+                <td className="actions">
+                  <RowMenu items={[
+                    {hidden: !mgCanRoute('staff-rate-edit'), icon:'pencil', label:'Edit Rate', onClick:()=>onNavigate&&onNavigate('staff-rate-edit')},
+                    {icon:'eye', label:'Rate History'},
+                    {divider:true},
+                    {icon:'trash', label:'Delete', danger:true}
+                  ]}/>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div>{pager}</div>
+      )}
+
+      {/* INACTIVE / DELETED */}
+      {tab === 'inactive' && (
+        <div className="table-wrap"><div className="table-scroll"><table className="data responsive-table">
+          <thead><tr>
+            <th>ID</th><th>Name</th><th>Role</th><th>Department</th>
+            <th>Joined</th><th>Exit Date</th><th>Reason</th><th>Status</th><th style={{width:40}}></th>
+          </tr></thead>
+          <tbody>
+            {pageRows.map(s=>(
+              <tr key={s.id} className="muted">
+                <td data-label="ID" className="cell-mono" style={{fontWeight:600}}>{s.id}</td>
+                <td data-label="Name" className="full">
+                  <div className="av-row"><Avatar name={s.name} size={28}/><span style={{fontWeight:600}}>{s.name}</span></div>
+                </td>
+                <td data-label="Role" style={{fontWeight:500}}>{s.role}</td>
+                <td data-label="Department"><Badge variant="slate">{s.dept}</Badge></td>
+                <td data-label="Joined" style={{color:'var(--slate-600)', fontSize:12, whiteSpace:'nowrap'}}>{s.joined}</td>
+                <td data-label="Exit" style={{color:'var(--slate-600)', fontSize:12, whiteSpace:'nowrap'}}>{s.exit}</td>
+                <td data-label="Reason" style={{fontSize:12.5}}>{s.reason}</td>
+                <td data-label="Status"><Badge variant={s.status==='Deleted'?'red':'slate'}>{s.status}</Badge></td>
+                <td className="actions">
+                  <RowMenu items={[
+                    {icon:'eye', label:'View Record'},
+                    {icon:'refresh', label:'Reactivate'},
+                    {divider:true},
+                    {icon:'trash', label:'Permanent Delete', danger:true}
+                  ]}/>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div>{pager}</div>
+      )}
+
+      <style>{`@media(max-width:900px){ .md-grid{ grid-template-columns: 1fr !important; } }`}</style>
+    </>
+  );
+};
+
+// ===== FORMS =====
+const StaffMemberForm = ({ mode='new', onNavigate }) => {
+  const isEdit = mode==='edit';
+  return (
+    <>
+      <div style={{display:'flex', alignItems:'center', gap:14, marginBottom:16, flexWrap:'wrap'}}>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('settings/team')}><Icon name="arrow-left" size={14}/> Back to Staff</button>
+        {isEdit && <span className="mono" style={{fontSize:14, fontWeight:600}}>EMP-001</span>}
+      </div>
+      <PageHeader title={isEdit?'Edit Staff Member':'New Staff Member'} sub={isEdit?'Update employment details.':'Add a new employee or contractor.'}/>
+      <div className="card" style={{padding:24}}>
+        <h3 style={{margin:'0 0 16px', fontSize:14, color:'var(--slate-700)'}}>Personal Details</h3>
+        <div className="field-row">
+          <div className="field"><label>First Name *</label><input defaultValue={isEdit?'Liam':''}/></div>
+          <div className="field"><label>Last Name *</label><input defaultValue={isEdit?'Botha':''}/></div>
+        </div>
+        <div className="field-row">
+          <div className="field"><label>ID Number</label><input defaultValue={isEdit?'9002145800083':''}/></div>
+          <div className="field"><label>Date of Birth</label><input type="date"/></div>
+        </div>
+        <div className="field-row">
+          <div className="field"><label>Email *</label><input type="email" defaultValue={isEdit?'liam@managem.co.za':''}/></div>
+          <div className="field"><label>Phone *</label><input defaultValue={isEdit?'+27 82 555 0017':''}/></div>
+        </div>
+        <h3 style={{margin:'22px 0 12px', fontSize:14, color:'var(--slate-700)'}}>Employment</h3>
+        <div className="field-row">
+          <div className="field"><label>Role *</label>
+            <select defaultValue={isEdit?'Sales Manager':''}><option value="">— Select —</option>
+              <option>Sales Manager</option><option>Sales Rep</option><option>Foreman</option>
+              <option>Site Worker</option><option>Apprentice</option><option>Driver</option>
+              <option>Inspector</option><option>Bookkeeper</option><option>Factory Lead</option>
+            </select>
+          </div>
+          <div className="field"><label>Department *</label>
+            <select><option>Sales</option><option>Operations</option><option>Factory</option><option>Admin</option><option>Workshop</option></select>
+          </div>
+        </div>
+        <div className="field-row">
+          <div className="field"><label>Employment Type</label>
+            <select><option>Permanent</option><option>Fixed-term</option><option>Casual</option><option>Contractor</option><option>Apprentice</option></select>
+          </div>
+          <div className="field"><label>Start Date *</label><input type="date" defaultValue={isEdit?'2020-01-12':''}/></div>
+        </div>
+        <div className="field"><label>Address</label><textarea rows={2}/></div>
+        <div className="field" style={{display:'flex', alignItems:'center', justifyContent:'space-between', margin:0, padding:'12px 14px', background:'var(--slate-50)', border:'1px solid var(--border)', borderRadius:8}}>
+          <div><label style={{margin:0, fontWeight:500}}>Active</label><div style={{fontSize:11.5, color:'var(--slate-500)', marginTop:2}}>Inactive staff are hidden from assignment dropdowns.</div></div>
+          <Toggle on={true}/>
+        </div>
+        <div style={{display:'flex', justifyContent:'space-between', gap:8, marginTop:24, paddingTop:18, borderTop:'1px solid var(--border)'}}>
+          <div style={{display:'flex', gap:8}}>
+            <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('settings/team')}>Cancel</button>
+            {isEdit && <button className="btn btn-secondary" style={{color:'var(--red)', borderColor:'#FECACA'}}><Icon name="trash" size={14}/> Deactivate</button>}
+          </div>
+          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('settings/team')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save Staff Member'}</button>
+        </div>
+      </div>
+    </>
+  );
+};
+
+const StaffFileForm = ({ onNavigate }) => {
+  const fileInputRef = React.useRef();
+  return (
+    <>
+      <div style={{display:'flex', alignItems:'center', gap:14, marginBottom:16, flexWrap:'wrap'}}>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('settings/team/files')}><Icon name="arrow-left" size={14}/> Back to Staff Files</button>
+      </div>
+      <PageHeader title="Upload Staff File" sub="Attach a document to an employee's record."/>
+      <div className="card" style={{padding:24}}>
+        <div className="field"><label>Employee *</label>
+          <select><option value="">— Select employee —</option>{STAFF_MEMBERS.map(s=><option key={s.id}>{s.name}</option>)}</select>
+        </div>
+        <div className="field-row">
+          <div className="field"><label>File Type *</label>
+            <select><option>Contract</option><option>ID Document</option><option>Qualification</option><option>Medical</option><option>Certification</option><option>Disciplinary</option><option>Leave</option><option>Payroll</option></select>
+          </div>
+          <div className="field"><label>Document Date</label><input type="date" defaultValue="2026-05-27"/></div>
+        </div>
+        <div className="field" style={{padding:'18px', border:'1px dashed var(--slate-300)', borderRadius:8, textAlign:'center', background:'var(--slate-50)'}}>
+          <Icon name="upload" size={24} style={{color:'var(--slate-400)'}}/>
+          <div style={{fontSize:13, marginTop:8, fontWeight:500}}>Drag &amp; drop file here</div>
+          <div style={{fontSize:11, color:'var(--slate-500)', marginTop:4}}>PDF, PNG, JPEG up to 10MB</div>
+          <input ref={fileInputRef} type="file" accept=".pdf,image/png,image/jpeg" style={{display:'none'}}/>
+          <button className="btn btn-secondary btn-sm" style={{marginTop:10}} onClick={()=>fileInputRef.current?.click()}>Browse files</button>
+        </div>
+        <div className="field" style={{margin:0}}><label>Notes</label><textarea rows={3} placeholder="Any context about this document..."/></div>
+        <div style={{display:'flex', justifyContent:'space-between', gap:8, marginTop:24, paddingTop:18, borderTop:'1px solid var(--border)'}}>
+          <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('settings/team/files')}>Cancel</button>
+          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('settings/team/files')}><Icon name="upload" size={14}/> Upload File</button>
+        </div>
+      </div>
+    </>
+  );
+};
+
+const StaffRateForm = ({ mode='new', onNavigate }) => {
+  const isEdit = mode==='edit';
+  return (
+    <>
+      <div style={{display:'flex', alignItems:'center', gap:14, marginBottom:16, flexWrap:'wrap'}}>
+        <button className="btn btn-ghost btn-sm" onClick={()=>onNavigate&&onNavigate('settings/team/rates')}><Icon name="arrow-left" size={14}/> Back to Project Rates</button>
+        {isEdit && <span className="mono" style={{fontSize:14, fontWeight:600}}>PR-001</span>}
+      </div>
+      <PageHeader title={isEdit?'Edit Project Rate':'New Project Rate'} sub={isEdit?'Update rates for this role.':'Set a new role rate and travel allowance.'}/>
+      <div className="card" style={{padding:24}}>
+        <div className="field-row">
+          <div className="field"><label>Role *</label>
+            <select defaultValue={isEdit?'Foreman':''}><option value="">— Select —</option>
+              <option>Foreman</option><option>Senior Foreman</option><option>Site Worker</option>
+              <option>Apprentice</option><option>Driver</option><option>Inspector</option>
+            </select>
+          </div>
+          <div className="field"><label>Type *</label>
+            <select defaultValue={isEdit?'Hourly':'Hourly'}>
+              <option>Hourly</option><option>Daily</option><option>Fixed Fee</option><option>Per Square Metre</option><option>Per Project</option>
+            </select>
+          </div>
+        </div>
+        <div className="field"><label>Effective Date *</label><input type="date" defaultValue="2026-01-01"/></div>
+        <h3 style={{margin:'22px 0 12px', fontSize:14, color:'var(--slate-700)'}}>Rates</h3>
+        <div className="field-row">
+          <div className="field"><label>Base Rate (R/day) *</label><input type="number" defaultValue={isEdit?320:''}/></div>
+          <div className="field"><label>Overtime Rate (R/hour) *</label><input type="number" defaultValue={isEdit?480:''}/></div>
+        </div>
+        <div className="field-row">
+          <div className="field"><label>Per Diem (R)</label><input type="number" defaultValue={isEdit?280:''}/></div>
+          <div className="field"><label>Mileage (R/km)</label><input type="number" step="0.01" defaultValue={isEdit?4.50:''}/></div>
+        </div>
+        <div className="field"><label>Notes</label><textarea rows={3}/></div>
+        <div style={{display:'flex', justifyContent:'space-between', gap:8, marginTop:24, paddingTop:18, borderTop:'1px solid var(--border)'}}>
+          <div style={{display:'flex', gap:8}}>
+            <button className="btn btn-ghost" onClick={()=>onNavigate&&onNavigate('settings/team/rates')}>Cancel</button>
+            {isEdit && <button className="btn btn-secondary" style={{color:'var(--red)', borderColor:'#FECACA'}}><Icon name="trash" size={14}/> Delete</button>}
+          </div>
+          <button className="btn btn-primary" onClick={()=>onNavigate&&onNavigate('settings/team/rates')}><Icon name="check" size={14}/> {isEdit?'Save Changes':'Save Rate'}</button>
+        </div>
+      </div>
+    </>
+  );
+};
+
+Object.assign(window, { StaffRecords, StaffMemberForm, StaffFileForm, StaffRateForm });

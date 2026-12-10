@@ -1,0 +1,1021 @@
+{
+ "login": "same",
+ "dashboard": "same",
+ "customers": {
+  "before": [
+   "TH.sortable x=398 w=242 \"Name\"",
+   "TH. x=640 w=143 \"Account Type\"",
+   "TH. x=783 w=126 \"Status\""
+  ],
+  "after": [
+   "TH.sortable x=398 w=263 \"Name\"",
+   "TH. x=661 w=143 \"Account Type\"",
+   "TH. x=804 w=105 \"Status\""
+  ],
+  "nBefore": 15,
+  "nAfter": 15
+ },
+ "customer-detail": "same",
+ "contacts": {
+  "before": [
+   "TH. x=265 w=236 \"Contact\"",
+   "TH. x=501 w=166 \"Customer\"",
+   "TH. x=667 w=165 \"Role\"",
+   "TH. x=831 w=268 \"Email\"",
+   "TH. x=1099 w=141 \"Phone\"",
+   "TH. x=1240 w=119 \"Last Contact\""
+  ],
+  "after": [
+   "TH. x=265 w=227 \"Contact\"",
+   "TH. x=492 w=189 \"Customer\"",
+   "TH. x=681 w=158 \"Role\"",
+   "TH. x=839 w=273 \"Email\"",
+   "TH. x=1112 w=132 \"Phone\"",
+   "TH. x=1244 w=115 \"Last Contact\""
+  ],
+  "nBefore": 12,
+  "nAfter": 12
+ },
+ "warranties": {
+  "before": [
+   "TH. x=265 w=101 \"Ref No\"",
+   "TH. x=366 w=204 \"Customer\"",
+   "TH. x=571 w=193 \"Warranty\"",
+   "TH. x=764 w=199 \"Job\"",
+   "TH. x=963 w=121 \"Start\"",
+   "TH. x=1084 w=120 \"End\"",
+   "TH. x=1204 w=155 \"Maintenance\""
+  ],
+  "after": [
+   "TH. x=265 w=84 \"Ref No\"",
+   "TH. x=349 w=226 \"Customer\"",
+   "TH. x=574 w=176 \"Warranty\"",
+   "TH. x=750 w=237 \"Job\"",
+   "TH. x=987 w=113 \"Start\"",
+   "TH. x=1101 w=113 \"End\"",
+   "TH. x=1213 w=146 \"Maintenance\""
+  ],
+  "nBefore": 18,
+  "nAfter": 18
+ },
+ "new-enquiry": "same",
+ "enquiries": {
+  "before": [
+   "BUTTON.tab x=264 w=92 \"Open#\"",
+   "BUTTON.tab x=358 w=126 \"Not Quoted#\"",
+   "BUTTON.tab x=486 w=134 \"Opportunities#\"",
+   "BUTTON.tab x=622 w=112 \"All Sales#\"",
+   "BUTTON.tab x=736 w=100 \"Closed#\"",
+   "TH. x=308 w=81 \"Ref No\"",
+   "TH. x=389 w=90 \"Quote No\"",
+   "TH. x=478 w=59 \"Date\""
+  ],
+  "after": [
+   "BUTTON.tab x=264 w=90 \"Open#\"",
+   "BUTTON.tab x=356 w=124 \"Not Quoted#\"",
+   "BUTTON.tab x=482 w=134 \"Opportunities#\"",
+   "BUTTON.tab x=618 w=109 \"All Sales#\"",
+   "BUTTON.tab x=729 w=99 \"Closed#\"",
+   "TH. x=308 w=70 \"Ref No\"",
+   "TH. x=378 w=90 \"Quote No\"",
+   "TH. x=468 w=59 \"Date\""
+  ],
+  "nBefore": 30,
+  "nAfter": 30
+ },
+ "enquiry-detail": "same",
+ "closed": {
+  "before": [
+   "TH. x=265 w=81 \"Ref\"",
+   "TH. x=346 w=105 \"Customer\"",
+   "TH. x=450 w=179 \"Subject\"",
+   "TH. x=629 w=104 \"Area\"",
+   "TH. x=733 w=132 \"Contact Person\"",
+   "TH. x=865 w=151 \"Type\"",
+   "TH. x=1016 w=83 \"Value\"",
+   "TH. x=1099 w=74 \"Closed\""
+  ],
+  "after": [
+   "TH. x=265 w=58 \"Ref\"",
+   "TH. x=323 w=105 \"Customer\"",
+   "TH. x=428 w=200 \"Subject\"",
+   "TH. x=628 w=83 \"Area\"",
+   "TH. x=710 w=132 \"Contact Person\"",
+   "TH. x=843 w=151 \"Type\"",
+   "TH. x=994 w=98 \"Value\"",
+   "TH. x=1092 w=74 \"Closed\""
+  ],
+  "nBefore": 22,
+  "nAfter": 22
+ },
+ "invoices": {
+  "before": [
+   "TH. x=265 w=176 \"Invoice #\"",
+   "TH. x=441 w=228 \"Customer / Project\"",
+   "TH. x=669 w=138 \"Issued\"",
+   "TH. x=807 w=138 \"Due\"",
+   "TH. x=945 w=138 \"Total\"",
+   "TH. x=1083 w=138 \"Paid\"",
+   "TH. x=1221 w=138 \"Status\""
+  ],
+  "after": [
+   "TH. x=265 w=143 \"Invoice #\"",
+   "TH. x=408 w=313 \"Customer / Project\"",
+   "TH. x=721 w=128 \"Issued\"",
+   "TH. x=849 w=129 \"Due\"",
+   "TH. x=978 w=127 \"Total\"",
+   "TH. x=1105 w=127 \"Paid\"",
+   "TH. x=1232 w=127 \"Status\""
+  ],
+  "nBefore": 18,
+  "nAfter": 18
+ },
+ "sage": {
+  "before": [
+   "TH. x=265 w=113 \"Sage Ref\"",
+   "TH. x=378 w=149 \"Linked Invoice\"",
+   "TH. x=527 w=189 \"Customer\"",
+   "TH. x=716 w=117 \"Date\"",
+   "TH. x=832 w=116 \"Net\"",
+   "TH. x=949 w=107 \"VAT\"",
+   "TH. x=1056 w=116 \"Total\"",
+   "TH. x=1172 w=130 \"Last Sync\""
+  ],
+  "after": [
+   "TH. x=265 w=103 \"Sage Ref\"",
+   "TH. x=368 w=132 \"Linked Invoice\"",
+   "TH. x=500 w=209 \"Customer\"",
+   "TH. x=709 w=107 \"Date\"",
+   "TH. x=816 w=131 \"Net\"",
+   "TH. x=947 w=123 \"VAT\"",
+   "TH. x=1070 w=131 \"Total\"",
+   "TH. x=1201 w=110 \"Last Sync\""
+  ],
+  "nBefore": 19,
+  "nAfter": 19
+ },
+ "inspections": {
+  "before": [
+   "TH. x=265 w=107 \"Reference\"",
+   "TH. x=372 w=284 \"Description\"",
+   "TH. x=656 w=260 \"Comments\"",
+   "TH. x=916 w=138 \"Inspector\"",
+   "TH. x=1054 w=98 \"Start\""
+  ],
+  "after": [
+   "TH. x=265 w=95 \"Reference\"",
+   "TH. x=360 w=304 \"Description\"",
+   "TH. x=664 w=260 \"Comments\"",
+   "TH. x=924 w=129 \"Inspector\"",
+   "TH. x=1053 w=99 \"Start\""
+  ],
+  "nBefore": 14,
+  "nAfter": 14
+ },
+ "targets": {
+  "before": [
+   "TH. x=265 w=118 \"Reference\"",
+   "TH. x=383 w=118 \"Type\"",
+   "TH. x=501 w=63 \"Year\"",
+   "TH. x=563 w=134 \"Month / Period\"",
+   "TH. x=697 w=130 \"Sales Target\"",
+   "TH. x=827 w=130 \"Quote Target\"",
+   "TH. x=956 w=145 \"Sales Rep\"",
+   "TH. x=1102 w=149 \"Progress\""
+  ],
+  "after": [
+   "TH. x=265 w=119 \"Reference\"",
+   "TH. x=384 w=119 \"Type\"",
+   "TH. x=503 w=63 \"Year\"",
+   "TH. x=567 w=135 \"Month / Period\"",
+   "TH. x=702 w=123 \"Sales Target\"",
+   "TH. x=825 w=127 \"Quote Target\"",
+   "TH. x=952 w=147 \"Sales Rep\"",
+   "TH. x=1099 w=151 \"Progress\""
+  ],
+  "nBefore": 21,
+  "nAfter": 21
+ },
+ "templates": "same",
+ "template-items": "same",
+ "template-logos": "same",
+ "reports": {
+  "before": [
+   "TH. x=265 w=125 \"Ref\"",
+   "TH. x=390 w=93 \"Quote\"",
+   "TH. x=483 w=84 \"Date\"",
+   "TH. x=568 w=200 \"Customer\"",
+   "TH. x=767 w=137 \"Sales Rep\"",
+   "TH. x=904 w=138 \"Area\"",
+   "TH. x=1042 w=161 \"Type\"",
+   "TH. x=1204 w=88 \"Status\""
+  ],
+  "after": [
+   "TH. x=265 w=102 \"Ref\"",
+   "TH. x=367 w=89 \"Quote\"",
+   "TH. x=456 w=91 \"Date\"",
+   "TH. x=547 w=245 \"Customer\"",
+   "TH. x=792 w=139 \"Sales Rep\"",
+   "TH. x=932 w=105 \"Area\"",
+   "TH. x=1036 w=164 \"Type\"",
+   "TH. x=1200 w=90 \"Status\""
+  ],
+  "nBefore": 18,
+  "nAfter": 18
+ },
+ "sales-master-data": "same",
+ "debtors": {
+  "before": [
+   "BUTTON.subtab x=440 w=154 \"Customer Receipts #\"",
+   "BUTTON.subtab x=598 w=171 \"Customer Statements #\"",
+   "TH. x=265 w=99 \"Enquiry\"",
+   "TH. x=364 w=121 \"Invoice No\"",
+   "TH. x=485 w=85 \"Ref No\"",
+   "TH. x=570 w=153 \"Customer\"",
+   "TH. x=723 w=130 \"Sales Rep\"",
+   "TH. x=853 w=114 \"Interactions\""
+  ],
+  "after": [
+   "BUTTON.subtab x=440 w=161 \"Customer Receipts #\"",
+   "BUTTON.subtab x=605 w=171 \"Customer Statements #\"",
+   "TH. x=265 w=80 \"Enquiry\"",
+   "TH. x=345 w=108 \"Invoice No\"",
+   "TH. x=453 w=91 \"Ref No\"",
+   "TH. x=544 w=179 \"Customer\"",
+   "TH. x=723 w=129 \"Sales Rep\"",
+   "TH. x=852 w=114 \"Interactions\""
+  ],
+  "nBefore": 25,
+  "nAfter": 25
+ },
+ "debtors-receipts": {
+  "before": [
+   "BUTTON.subtab x=440 w=154 \"Customer Receipts #\"",
+   "BUTTON.subtab x=598 w=171 \"Customer Statements #\"",
+   "TH. x=265 w=226 \"Customer\"",
+   "TH. x=491 w=249 \"Bank Account\"",
+   "TH. x=740 w=174 \"Doc No\"",
+   "TH. x=915 w=149 \"Reference\"",
+   "TH. x=1064 w=137 \"Total\"",
+   "TH. x=1200 w=159 \"Unallocated\""
+  ],
+  "after": [
+   "BUTTON.subtab x=440 w=161 \"Customer Receipts #\"",
+   "BUTTON.subtab x=605 w=171 \"Customer Statements #\"",
+   "TH. x=265 w=261 \"Customer\"",
+   "TH. x=526 w=225 \"Bank Account\"",
+   "TH. x=751 w=117 \"Doc No\"",
+   "TH. x=868 w=209 \"Reference\"",
+   "TH. x=1077 w=130 \"Total\"",
+   "TH. x=1208 w=151 \"Unallocated\""
+  ],
+  "nBefore": 21,
+  "nAfter": 21
+ },
+ "debtors-statements": {
+  "before": [
+   "BUTTON.subtab x=440 w=154 \"Customer Receipts #\"",
+   "BUTTON.subtab x=598 w=171 \"Customer Statements #\"",
+   "TH. x=265 w=206 \"Customer\"",
+   "TH. x=471 w=125 \"Period\"",
+   "TH. x=596 w=124 \"Opening\"",
+   "TH. x=720 w=124 \"Invoiced\"",
+   "TH. x=844 w=124 \"Receipts\"",
+   "TH. x=969 w=124 \"Balance\""
+  ],
+  "after": [
+   "BUTTON.subtab x=440 w=161 \"Customer Receipts #\"",
+   "BUTTON.subtab x=605 w=171 \"Customer Statements #\"",
+   "TH. x=265 w=254 \"Customer\"",
+   "TH. x=519 w=126 \"Period\"",
+   "TH. x=645 w=127 \"Opening\"",
+   "TH. x=772 w=117 \"Invoiced\"",
+   "TH. x=889 w=127 \"Receipts\"",
+   "TH. x=1015 w=127 \"Balance\""
+  ],
+  "nBefore": 23,
+  "nAfter": 23
+ },
+ "products": {
+  "before": [
+   "BUTTON.subtab x=699 w=129 \"Price Changes #\"",
+   "BUTTON.subtab x=833 w=133 \"Sync with Sage #\"",
+   "TH. x=741 w=90 \"Price\"",
+   "TH. x=832 w=75 \"Cost\"",
+   "TH. x=907 w=56 \"Unit\"",
+   "TH. x=963 w=51 \"Tax\"",
+   "TH. x=1013 w=96 \"Date\"",
+   "TH. x=1109 w=82 \"Current\""
+  ],
+  "after": [
+   "BUTTON.subtab x=699 w=133 \"Price Changes #\"",
+   "BUTTON.subtab x=837 w=137 \"Sync with Sage #\"",
+   "TH. x=741 w=106 \"Price\"",
+   "TH. x=848 w=106 \"Cost\"",
+   "TH. x=954 w=56 \"Unit\"",
+   "TH. x=1009 w=51 \"Tax\"",
+   "TH. x=1060 w=93 \"Date\"",
+   "TH. x=1154 w=82 \"Current\""
+  ],
+  "nBefore": 29,
+  "nAfter": 29
+ },
+ "product-variations": {
+  "before": [
+   "BUTTON.subtab x=699 w=129 \"Price Changes #\"",
+   "BUTTON.subtab x=833 w=133 \"Sync with Sage #\"",
+   "TH. x=265 w=186 \"Ref\"",
+   "TH. x=451 w=502 \"Product\"",
+   "TH. x=952 w=407 \"Variant\""
+  ],
+  "after": [
+   "BUTTON.subtab x=699 w=133 \"Price Changes #\"",
+   "BUTTON.subtab x=837 w=137 \"Sync with Sage #\"",
+   "TH. x=265 w=152 \"Ref\"",
+   "TH. x=417 w=609 \"Product\"",
+   "TH. x=1026 w=333 \"Variant\""
+  ],
+  "nBefore": 16,
+  "nAfter": 16
+ },
+ "product-components": {
+  "before": [
+   "BUTTON.subtab x=699 w=129 \"Price Changes #\"",
+   "BUTTON.subtab x=833 w=133 \"Sync with Sage #\""
+  ],
+  "after": [
+   "BUTTON.subtab x=699 w=133 \"Price Changes #\"",
+   "BUTTON.subtab x=837 w=137 \"Sync with Sage #\""
+  ],
+  "nBefore": 22,
+  "nAfter": 22
+ },
+ "product-kits": {
+  "before": [
+   "BUTTON.subtab x=699 w=129 \"Price Changes #\"",
+   "BUTTON.subtab x=833 w=133 \"Sync with Sage #\"",
+   "TH. x=265 w=206 \"Ref\"",
+   "TH. x=471 w=436 \"Kit\"",
+   "TH. x=907 w=452 \"Product\""
+  ],
+  "after": [
+   "BUTTON.subtab x=699 w=133 \"Price Changes #\"",
+   "BUTTON.subtab x=837 w=137 \"Sync with Sage #\"",
+   "TH. x=265 w=157 \"Ref\"",
+   "TH. x=422 w=434 \"Kit\"",
+   "TH. x=855 w=504 \"Product\""
+  ],
+  "nBefore": 16,
+  "nAfter": 16
+ },
+ "product-price-changes": {
+  "before": [
+   "BUTTON.subtab x=699 w=129 \"Price Changes #\"",
+   "BUTTON.subtab x=833 w=133 \"Sync with Sage #\"",
+   "TH. x=265 w=120 \"Type\"",
+   "TH. x=385 w=150 \"Supplier\"",
+   "TH. x=534 w=88 \"Code\"",
+   "TH. x=623 w=275 \"Description\"",
+   "TH. x=897 w=167 \"Price (ex)\"",
+   "TH. x=1065 w=68 \"Unit\""
+  ],
+  "after": [
+   "BUTTON.subtab x=699 w=133 \"Price Changes #\"",
+   "BUTTON.subtab x=837 w=137 \"Sync with Sage #\"",
+   "TH. x=265 w=109 \"Type\"",
+   "TH. x=374 w=149 \"Supplier\"",
+   "TH. x=522 w=80 \"Code\"",
+   "TH. x=603 w=342 \"Description\"",
+   "TH. x=944 w=152 \"Price (ex)\"",
+   "TH. x=1096 w=61 \"Unit\""
+  ],
+  "nBefore": 22,
+  "nAfter": 22
+ },
+ "product-sync": {
+  "before": [
+   "BUTTON.subtab x=699 w=129 \"Price Changes #\"",
+   "BUTTON.subtab x=833 w=133 \"Sync with Sage #\"",
+   "TH. x=265 w=90 \"Code\"",
+   "TH. x=355 w=278 \"Description\"",
+   "TH. x=633 w=117 \"Sage Link\"",
+   "TH. x=750 w=138 \"Price (ex VAT)\"",
+   "TH. x=889 w=108 \"Unit (per)\"",
+   "TH. x=997 w=111 \"Unit Cost\""
+  ],
+  "after": [
+   "BUTTON.subtab x=699 w=133 \"Price Changes #\"",
+   "BUTTON.subtab x=837 w=137 \"Sync with Sage #\"",
+   "TH. x=265 w=81 \"Code\"",
+   "TH. x=346 w=343 \"Description\"",
+   "TH. x=689 w=106 \"Sage Link\"",
+   "TH. x=794 w=124 \"Price (ex VAT)\"",
+   "TH. x=918 w=97 \"Unit (per)\"",
+   "TH. x=1016 w=117 \"Unit Cost\""
+  ],
+  "nBefore": 22,
+  "nAfter": 22
+ },
+ "projects": {
+  "before": [
+   "BUTTON.subtab x=264 w=122 \"Current Jobs#\"",
+   "BUTTON.subtab x=390 w=95 \"Pending#\"",
+   "BUTTON.subtab x=489 w=88 \"Closed#\"",
+   "BUTTON.subtab x=581 w=92 \"Deleted#\"",
+   "BUTTON.subtab x=676 w=117 \"Projects Reports\"",
+   "TH. x=265 w=125 \"Job No\"",
+   "TH. x=390 w=184 \"Customer\"",
+   "TH. x=574 w=190 \"Description\""
+  ],
+  "after": [
+   "BUTTON.subtab x=264 w=121 \"Current Jobs#\"",
+   "BUTTON.subtab x=389 w=96 \"Pending#\"",
+   "BUTTON.subtab x=489 w=94 \"Closed#\"",
+   "BUTTON.subtab x=586 w=94 \"Deleted#\"",
+   "BUTTON.subtab x=684 w=117 \"Projects Reports\"",
+   "TH. x=265 w=80 \"Job No\"",
+   "TH. x=345 w=194 \"Customer\"",
+   "TH. x=540 w=261 \"Description\""
+  ],
+  "nBefore": 21,
+  "nAfter": 21
+ },
+ "projects-current": {
+  "before": [
+   "BUTTON.subtab x=264 w=122 \"Current Jobs#\"",
+   "BUTTON.subtab x=390 w=95 \"Pending#\"",
+   "BUTTON.subtab x=489 w=88 \"Closed#\"",
+   "BUTTON.subtab x=581 w=92 \"Deleted#\"",
+   "BUTTON.subtab x=676 w=117 \"Projects Reports\"",
+   "TH. x=265 w=125 \"Job No\"",
+   "TH. x=390 w=184 \"Customer\"",
+   "TH. x=574 w=190 \"Description\""
+  ],
+  "after": [
+   "BUTTON.subtab x=264 w=121 \"Current Jobs#\"",
+   "BUTTON.subtab x=389 w=96 \"Pending#\"",
+   "BUTTON.subtab x=489 w=94 \"Closed#\"",
+   "BUTTON.subtab x=586 w=94 \"Deleted#\"",
+   "BUTTON.subtab x=684 w=117 \"Projects Reports\"",
+   "TH. x=265 w=80 \"Job No\"",
+   "TH. x=345 w=194 \"Customer\"",
+   "TH. x=540 w=261 \"Description\""
+  ],
+  "nBefore": 21,
+  "nAfter": 21
+ },
+ "projects-pending": {
+  "before": [
+   "BUTTON.subtab x=264 w=122 \"Current Jobs#\"",
+   "BUTTON.subtab x=390 w=95 \"Pending#\"",
+   "BUTTON.subtab x=489 w=88 \"Closed#\"",
+   "BUTTON.subtab x=581 w=92 \"Deleted#\"",
+   "BUTTON.subtab x=676 w=117 \"Projects Reports\"",
+   "TH. x=265 w=129 \"Job No\"",
+   "TH. x=394 w=177 \"Customer\"",
+   "TH. x=571 w=165 \"Description\""
+  ],
+  "after": [
+   "BUTTON.subtab x=264 w=121 \"Current Jobs#\"",
+   "BUTTON.subtab x=389 w=96 \"Pending#\"",
+   "BUTTON.subtab x=489 w=94 \"Closed#\"",
+   "BUTTON.subtab x=586 w=94 \"Deleted#\"",
+   "BUTTON.subtab x=684 w=117 \"Projects Reports\"",
+   "TH. x=265 w=98 \"Job No\"",
+   "TH. x=363 w=190 \"Customer\"",
+   "TH. x=553 w=266 \"Description\""
+  ],
+  "nBefore": 21,
+  "nAfter": 21
+ },
+ "projects-closed": {
+  "before": [
+   "BUTTON.subtab x=264 w=122 \"Current Jobs#\"",
+   "BUTTON.subtab x=390 w=95 \"Pending#\"",
+   "BUTTON.subtab x=489 w=88 \"Closed#\"",
+   "BUTTON.subtab x=581 w=92 \"Deleted#\"",
+   "BUTTON.subtab x=676 w=117 \"Projects Reports\"",
+   "TH. x=265 w=137 \"Job No\"",
+   "TH. x=402 w=172 \"Customer\"",
+   "TH. x=575 w=153 \"Description\""
+  ],
+  "after": [
+   "BUTTON.subtab x=264 w=121 \"Current Jobs#\"",
+   "BUTTON.subtab x=389 w=96 \"Pending#\"",
+   "BUTTON.subtab x=489 w=94 \"Closed#\"",
+   "BUTTON.subtab x=586 w=94 \"Deleted#\"",
+   "BUTTON.subtab x=684 w=117 \"Projects Reports\"",
+   "TH. x=265 w=81 \"Job No\"",
+   "TH. x=346 w=197 \"Customer\"",
+   "TH. x=542 w=271 \"Description\""
+  ],
+  "nBefore": 21,
+  "nAfter": 21
+ },
+ "projects-deleted": {
+  "before": [
+   "BUTTON.subtab x=264 w=122 \"Current Jobs#\"",
+   "BUTTON.subtab x=390 w=95 \"Pending#\"",
+   "BUTTON.subtab x=489 w=88 \"Closed#\"",
+   "BUTTON.subtab x=581 w=92 \"Deleted#\"",
+   "BUTTON.subtab x=676 w=117 \"Projects Reports\"",
+   "TH. x=265 w=154 \"Job No\"",
+   "TH. x=419 w=217 \"Customer\"",
+   "TH. x=636 w=147 \"Description\""
+  ],
+  "after": [
+   "BUTTON.subtab x=264 w=121 \"Current Jobs#\"",
+   "BUTTON.subtab x=389 w=96 \"Pending#\"",
+   "BUTTON.subtab x=489 w=94 \"Closed#\"",
+   "BUTTON.subtab x=586 w=94 \"Deleted#\"",
+   "BUTTON.subtab x=684 w=117 \"Projects Reports\"",
+   "TH. x=265 w=101 \"Job No\"",
+   "TH. x=366 w=247 \"Customer\"",
+   "TH. x=613 w=196 \"Description\""
+  ],
+  "nBefore": 21,
+  "nAfter": 21
+ },
+ "projects-reports": {
+  "before": [
+   "BUTTON.subtab x=264 w=122 \"Current Jobs#\"",
+   "BUTTON.subtab x=390 w=95 \"Pending#\"",
+   "BUTTON.subtab x=489 w=88 \"Closed#\"",
+   "BUTTON.subtab x=581 w=92 \"Deleted#\"",
+   "BUTTON.subtab x=676 w=117 \"Projects Reports\""
+  ],
+  "after": [
+   "BUTTON.subtab x=264 w=121 \"Current Jobs#\"",
+   "BUTTON.subtab x=389 w=96 \"Pending#\"",
+   "BUTTON.subtab x=489 w=94 \"Closed#\"",
+   "BUTTON.subtab x=586 w=94 \"Deleted#\"",
+   "BUTTON.subtab x=684 w=117 \"Projects Reports\""
+  ],
+  "nBefore": 11,
+  "nAfter": 11
+ },
+ "bookings": {
+  "before": [
+   "BUTTON.subtab x=264 w=101 \"Bookings#\"",
+   "BUTTON.subtab x=369 w=117 \"Booking Reports\"",
+   "BUTTON.subtab x=490 w=78 \"Calendar\"",
+   "BUTTON.subtab x=572 w=124 \"Sage Imports#\"",
+   "BUTTON.subtab x=699 w=101 \"Sage Settings\"",
+   "TH. x=265 w=124 \"Booking\"",
+   "TH. x=389 w=183 \"Customer\"",
+   "TH. x=572 w=217 \"Address\""
+  ],
+  "after": [
+   "BUTTON.subtab x=264 w=106 \"Bookings#\"",
+   "BUTTON.subtab x=374 w=117 \"Booking Reports\"",
+   "BUTTON.subtab x=495 w=78 \"Calendar\"",
+   "BUTTON.subtab x=576 w=100 \"Sage Imports\"",
+   "BUTTON.subtab x=680 w=101 \"Sage Settings\"",
+   "TH. x=265 w=90 \"Booking\"",
+   "TH. x=355 w=212 \"Customer\"",
+   "TH. x=568 w=304 \"Address\""
+  ],
+  "nBefore": 21,
+  "nAfter": 21
+ },
+ "bookings-reports": {
+  "before": [
+   "BUTTON.subtab x=264 w=101 \"Bookings#\"",
+   "BUTTON.subtab x=369 w=117 \"Booking Reports\"",
+   "BUTTON.subtab x=490 w=78 \"Calendar\"",
+   "BUTTON.subtab x=572 w=124 \"Sage Imports#\"",
+   "BUTTON.subtab x=699 w=101 \"Sage Settings\""
+  ],
+  "after": [
+   "BUTTON.subtab x=264 w=106 \"Bookings#\"",
+   "BUTTON.subtab x=374 w=117 \"Booking Reports\"",
+   "BUTTON.subtab x=495 w=78 \"Calendar\"",
+   "BUTTON.subtab x=576 w=100 \"Sage Imports\"",
+   "BUTTON.subtab x=680 w=101 \"Sage Settings\""
+  ],
+  "nBefore": 11,
+  "nAfter": 11
+ },
+ "bookings-calendar": {
+  "before": [
+   "BUTTON.subtab x=264 w=101 \"Bookings#\"",
+   "BUTTON.subtab x=369 w=117 \"Booking Reports\"",
+   "BUTTON.subtab x=490 w=78 \"Calendar\"",
+   "BUTTON.subtab x=572 w=124 \"Sage Imports#\"",
+   "BUTTON.subtab x=699 w=101 \"Sage Settings\""
+  ],
+  "after": [
+   "BUTTON.subtab x=264 w=106 \"Bookings#\"",
+   "BUTTON.subtab x=374 w=117 \"Booking Reports\"",
+   "BUTTON.subtab x=495 w=78 \"Calendar\"",
+   "BUTTON.subtab x=576 w=100 \"Sage Imports\"",
+   "BUTTON.subtab x=680 w=101 \"Sage Settings\""
+  ],
+  "nBefore": 11,
+  "nAfter": 11
+ },
+ "bookings-sage": {
+  "before": [
+   "BUTTON.subtab x=264 w=101 \"Bookings#\"",
+   "BUTTON.subtab x=369 w=117 \"Booking Reports\"",
+   "BUTTON.subtab x=490 w=78 \"Calendar\"",
+   "BUTTON.subtab x=572 w=124 \"Sage Imports#\"",
+   "BUTTON.subtab x=699 w=101 \"Sage Settings\"",
+   "TH. x=265 w=200 \"Booking\"",
+   "TH. x=465 w=294 \"Customer\"",
+   "TH. x=759 w=178 \"Start\""
+  ],
+  "after": [
+   "BUTTON.subtab x=264 w=106 \"Bookings#\"",
+   "BUTTON.subtab x=374 w=117 \"Booking Reports\"",
+   "BUTTON.subtab x=495 w=78 \"Calendar\"",
+   "BUTTON.subtab x=576 w=100 \"Sage Imports\"",
+   "BUTTON.subtab x=680 w=101 \"Sage Settings\"",
+   "TH. x=265 w=152 \"Booking\"",
+   "TH. x=417 w=358 \"Customer\"",
+   "TH. x=775 w=180 \"Start\""
+  ],
+  "nBefore": 18,
+  "nAfter": 18
+ },
+ "bookings-settings": {
+  "before": [
+   "BUTTON.subtab x=264 w=101 \"Bookings#\"",
+   "BUTTON.subtab x=369 w=117 \"Booking Reports\"",
+   "BUTTON.subtab x=490 w=78 \"Calendar\"",
+   "BUTTON.subtab x=572 w=124 \"Sage Imports#\"",
+   "BUTTON.subtab x=699 w=101 \"Sage Settings\""
+  ],
+  "after": [
+   "BUTTON.subtab x=264 w=106 \"Bookings#\"",
+   "BUTTON.subtab x=374 w=117 \"Booking Reports\"",
+   "BUTTON.subtab x=495 w=78 \"Calendar\"",
+   "BUTTON.subtab x=576 w=100 \"Sage Imports\"",
+   "BUTTON.subtab x=680 w=101 \"Sage Settings\""
+  ],
+  "nBefore": 11,
+  "nAfter": 11
+ },
+ "factory": {
+  "before": [
+   "BUTTON.tab x=731 w=138 \"Not Invoiced#\"",
+   "BUTTON.tab x=871 w=92 \"Completed\""
+  ],
+  "after": [
+   "BUTTON.tab x=730 w=138 \"Not Invoiced#\"",
+   "BUTTON.tab x=870 w=92 \"Completed\""
+  ],
+  "nBefore": 19,
+  "nAfter": 19
+ },
+ "stock": {
+  "before": [
+   "BUTTON.subtab x=773 w=114 \"Stock Movements#\"",
+   "BUTTON.subtab x=891 w=93 \"Receive#\"",
+   "BUTTON.subtab x=988 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1091 w=100 \"Dispatch#\"",
+   "BUTTON.subtab x=1195 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1269 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1366 w=82 \"Stock Take#\""
+  ],
+  "after": [
+   "BUTTON.subtab x=773 w=121 \"Stock Movements#\"",
+   "BUTTON.subtab x=898 w=93 \"Receive#\"",
+   "BUTTON.subtab x=995 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1096 w=103 \"Dispatch#\"",
+   "BUTTON.subtab x=1204 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1278 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1374 w=81 \"Stock Take#\""
+  ],
+  "nBefore": 37,
+  "nAfter": 37
+ },
+ "stock-suppliers": {
+  "before": [
+   "BUTTON.subtab x=773 w=114 \"Stock Movements#\"",
+   "BUTTON.subtab x=891 w=93 \"Receive#\"",
+   "BUTTON.subtab x=988 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1091 w=100 \"Dispatch#\"",
+   "BUTTON.subtab x=1195 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1269 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1366 w=82 \"Stock Take#\"",
+   "TH. x=265 w=90 \"Code\""
+  ],
+  "after": [
+   "BUTTON.subtab x=773 w=121 \"Stock Movements#\"",
+   "BUTTON.subtab x=898 w=93 \"Receive#\"",
+   "BUTTON.subtab x=995 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1096 w=103 \"Dispatch#\"",
+   "BUTTON.subtab x=1204 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1278 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1374 w=81 \"Stock Take#\"",
+   "TH. x=265 w=92 \"Code\""
+  ],
+  "nBefore": 27,
+  "nAfter": 27
+ },
+ "stock-pos": {
+  "before": [
+   "BUTTON.subtab x=773 w=114 \"Stock Movements#\"",
+   "BUTTON.subtab x=891 w=93 \"Receive#\"",
+   "BUTTON.subtab x=988 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1091 w=100 \"Dispatch#\"",
+   "BUTTON.subtab x=1195 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1269 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1366 w=82 \"Stock Take#\"",
+   "TH. x=265 w=160 \"PO No\""
+  ],
+  "after": [
+   "BUTTON.subtab x=773 w=121 \"Stock Movements#\"",
+   "BUTTON.subtab x=898 w=93 \"Receive#\"",
+   "BUTTON.subtab x=995 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1096 w=103 \"Dispatch#\"",
+   "BUTTON.subtab x=1204 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1278 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1374 w=81 \"Stock Take#\"",
+   "TH. x=265 w=159 \"PO No\""
+  ],
+  "nBefore": 26,
+  "nAfter": 26
+ },
+ "stock-warehouses": {
+  "before": [
+   "BUTTON.subtab x=773 w=114 \"Stock Movements#\"",
+   "BUTTON.subtab x=891 w=93 \"Receive#\"",
+   "BUTTON.subtab x=988 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1091 w=100 \"Dispatch#\"",
+   "BUTTON.subtab x=1195 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1269 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1366 w=82 \"Stock Take#\"",
+   "TH. x=265 w=99 \"Code\""
+  ],
+  "after": [
+   "BUTTON.subtab x=773 w=121 \"Stock Movements#\"",
+   "BUTTON.subtab x=898 w=93 \"Receive#\"",
+   "BUTTON.subtab x=995 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1096 w=103 \"Dispatch#\"",
+   "BUTTON.subtab x=1204 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1278 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1374 w=81 \"Stock Take#\"",
+   "TH. x=265 w=90 \"Code\""
+  ],
+  "nBefore": 26,
+  "nAfter": 26
+ },
+ "stock-bays": {
+  "before": [
+   "BUTTON.subtab x=773 w=114 \"Stock Movements#\"",
+   "BUTTON.subtab x=891 w=93 \"Receive#\"",
+   "BUTTON.subtab x=988 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1091 w=100 \"Dispatch#\"",
+   "BUTTON.subtab x=1195 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1269 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1366 w=82 \"Stock Take#\""
+  ],
+  "after": [
+   "BUTTON.subtab x=773 w=121 \"Stock Movements#\"",
+   "BUTTON.subtab x=898 w=93 \"Receive#\"",
+   "BUTTON.subtab x=995 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1096 w=103 \"Dispatch#\"",
+   "BUTTON.subtab x=1204 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1278 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1374 w=81 \"Stock Take#\""
+  ],
+  "nBefore": 24,
+  "nAfter": 24
+ },
+ "stock-movements": {
+  "before": [
+   "BUTTON.subtab x=773 w=114 \"Stock Movements#\"",
+   "BUTTON.subtab x=891 w=93 \"Receive#\"",
+   "BUTTON.subtab x=988 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1091 w=100 \"Dispatch#\"",
+   "BUTTON.subtab x=1195 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1269 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1366 w=82 \"Stock Take#\"",
+   "TH. x=265 w=142 \"Date\""
+  ],
+  "after": [
+   "BUTTON.subtab x=773 w=121 \"Stock Movements#\"",
+   "BUTTON.subtab x=898 w=93 \"Receive#\"",
+   "BUTTON.subtab x=995 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1096 w=103 \"Dispatch#\"",
+   "BUTTON.subtab x=1204 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1278 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1374 w=81 \"Stock Take#\"",
+   "TH. x=265 w=115 \"Date\""
+  ],
+  "nBefore": 26,
+  "nAfter": 26
+ },
+ "stock-receive": {
+  "before": [
+   "BUTTON.subtab x=773 w=114 \"Stock Movements#\"",
+   "BUTTON.subtab x=891 w=93 \"Receive#\"",
+   "BUTTON.subtab x=988 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1091 w=100 \"Dispatch#\"",
+   "BUTTON.subtab x=1195 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1269 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1366 w=82 \"Stock Take#\"",
+   "TH. x=265 w=151 \"Date\""
+  ],
+  "after": [
+   "BUTTON.subtab x=773 w=121 \"Stock Movements#\"",
+   "BUTTON.subtab x=898 w=93 \"Receive#\"",
+   "BUTTON.subtab x=995 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1096 w=103 \"Dispatch#\"",
+   "BUTTON.subtab x=1204 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1278 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1374 w=81 \"Stock Take#\"",
+   "TH. x=265 w=144 \"Date\""
+  ],
+  "nBefore": 26,
+  "nAfter": 26
+ },
+ "stock-transfer": {
+  "before": [
+   "BUTTON.subtab x=773 w=114 \"Stock Movements#\"",
+   "BUTTON.subtab x=891 w=93 \"Receive#\"",
+   "BUTTON.subtab x=988 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1091 w=100 \"Dispatch#\"",
+   "BUTTON.subtab x=1195 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1269 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1366 w=82 \"Stock Take#\"",
+   "TH. x=265 w=142 \"Date\""
+  ],
+  "after": [
+   "BUTTON.subtab x=773 w=121 \"Stock Movements#\"",
+   "BUTTON.subtab x=898 w=93 \"Receive#\"",
+   "BUTTON.subtab x=995 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1096 w=103 \"Dispatch#\"",
+   "BUTTON.subtab x=1204 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1278 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1374 w=81 \"Stock Take#\"",
+   "TH. x=265 w=135 \"Date\""
+  ],
+  "nBefore": 26,
+  "nAfter": 26
+ },
+ "stock-dispatch": {
+  "before": [
+   "BUTTON.subtab x=773 w=114 \"Stock Movements#\"",
+   "BUTTON.subtab x=891 w=93 \"Receive#\"",
+   "BUTTON.subtab x=988 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1091 w=100 \"Dispatch#\"",
+   "BUTTON.subtab x=1195 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1269 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1366 w=82 \"Stock Take#\"",
+   "TH. x=265 w=132 \"Date\""
+  ],
+  "after": [
+   "BUTTON.subtab x=773 w=121 \"Stock Movements#\"",
+   "BUTTON.subtab x=898 w=93 \"Receive#\"",
+   "BUTTON.subtab x=995 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1096 w=103 \"Dispatch#\"",
+   "BUTTON.subtab x=1204 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1278 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1374 w=81 \"Stock Take#\"",
+   "TH. x=265 w=105 \"Date\""
+  ],
+  "nBefore": 25,
+  "nAfter": 25
+ },
+ "stock-sell": {
+  "before": [
+   "BUTTON.subtab x=773 w=114 \"Stock Movements#\"",
+   "BUTTON.subtab x=891 w=93 \"Receive#\"",
+   "BUTTON.subtab x=988 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1091 w=100 \"Dispatch#\"",
+   "BUTTON.subtab x=1195 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1269 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1366 w=82 \"Stock Take#\"",
+   "TH. x=265 w=155 \"Date\""
+  ],
+  "after": [
+   "BUTTON.subtab x=773 w=121 \"Stock Movements#\"",
+   "BUTTON.subtab x=898 w=93 \"Receive#\"",
+   "BUTTON.subtab x=995 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1096 w=103 \"Dispatch#\"",
+   "BUTTON.subtab x=1204 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1278 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1374 w=81 \"Stock Take#\"",
+   "TH. x=265 w=152 \"Date\""
+  ],
+  "nBefore": 26,
+  "nAfter": 26
+ },
+ "stock-returns": {
+  "before": [
+   "BUTTON.subtab x=773 w=114 \"Stock Movements#\"",
+   "BUTTON.subtab x=891 w=93 \"Receive#\"",
+   "BUTTON.subtab x=988 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1091 w=100 \"Dispatch#\"",
+   "BUTTON.subtab x=1195 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1269 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1366 w=82 \"Stock Take#\"",
+   "TH. x=265 w=106 \"Date\""
+  ],
+  "after": [
+   "BUTTON.subtab x=773 w=121 \"Stock Movements#\"",
+   "BUTTON.subtab x=898 w=93 \"Receive#\"",
+   "BUTTON.subtab x=995 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1096 w=103 \"Dispatch#\"",
+   "BUTTON.subtab x=1204 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1278 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1374 w=81 \"Stock Take#\"",
+   "TH. x=265 w=91 \"Date\""
+  ],
+  "nBefore": 26,
+  "nAfter": 26
+ },
+ "stock-take": {
+  "before": [
+   "BUTTON.subtab x=773 w=114 \"Stock Movements#\"",
+   "BUTTON.subtab x=891 w=93 \"Receive#\"",
+   "BUTTON.subtab x=988 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1091 w=100 \"Dispatch#\"",
+   "BUTTON.subtab x=1195 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1269 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1366 w=82 \"Stock Take#\"",
+   "TH. x=265 w=148 \"Date\""
+  ],
+  "after": [
+   "BUTTON.subtab x=773 w=121 \"Stock Movements#\"",
+   "BUTTON.subtab x=898 w=93 \"Receive#\"",
+   "BUTTON.subtab x=995 w=98 \"Transfer#\"",
+   "BUTTON.subtab x=1096 w=103 \"Dispatch#\"",
+   "BUTTON.subtab x=1204 w=70 \"Sell#\"",
+   "BUTTON.subtab x=1278 w=93 \"Returns#\"",
+   "BUTTON.subtab x=1374 w=81 \"Stock Take#\"",
+   "TH. x=265 w=144 \"Date\""
+  ],
+  "nBefore": 26,
+  "nAfter": 26
+ },
+ "staff": "same",
+ "staff-files": {
+  "before": [
+   "TH. x=265 w=144 \"Ref\"",
+   "TH. x=409 w=208 \"Employee\"",
+   "TH. x=617 w=185 \"Type\"",
+   "TH. x=803 w=324 \"File Name\"",
+   "TH. x=1126 w=100 \"Size\"",
+   "TH. x=1226 w=133 \"Uploaded\""
+  ],
+  "after": [
+   "TH. x=265 w=145 \"Ref\"",
+   "TH. x=410 w=209 \"Employee\"",
+   "TH. x=618 w=181 \"Type\"",
+   "TH. x=800 w=325 \"File Name\"",
+   "TH. x=1124 w=100 \"Size\"",
+   "TH. x=1224 w=135 \"Uploaded\""
+  ],
+  "nBefore": 19,
+  "nAfter": 19
+ },
+ "staff-rates": {
+  "before": [
+   "TH. x=265 w=98 \"Ref\"",
+   "TH. x=363 w=164 \"Role\"",
+   "TH. x=527 w=136 \"Type\"",
+   "TH. x=663 w=121 \"Base Rate\"",
+   "TH. x=783 w=155 \"OT Rate (R/hr)\"",
+   "TH. x=938 w=135 \"Per Diem (R)\"",
+   "TH. x=1073 w=162 \"Mileage (R/km)\"",
+   "TH. x=1235 w=124 \"Effective\""
+  ],
+  "after": [
+   "TH. x=265 w=97 \"Ref\"",
+   "TH. x=362 w=180 \"Role\"",
+   "TH. x=542 w=132 \"Type\"",
+   "TH. x=674 w=119 \"Base Rate\"",
+   "TH. x=793 w=153 \"OT Rate (R/hr)\"",
+   "TH. x=945 w=133 \"Per Diem (R)\"",
+   "TH. x=1078 w=159 \"Mileage (R/km)\"",
+   "TH. x=1238 w=122 \"Effective\""
+  ],
+  "nBefore": 21,
+  "nAfter": 21
+ },
+ "staff-inactive": "same",
+ "staff-master": "same",
+ "companies": "same",
+ "users": {
+  "before": [
+   "TH. x=529 w=303 \"Email\"",
+   "TH. x=832 w=172 \"Role\"",
+   "TH. x=1004 w=211 \"Last Login\"",
+   "TH. x=1214 w=145 \"Status\""
+  ],
+  "after": [
+   "TH. x=529 w=302 \"Email\"",
+   "TH. x=831 w=172 \"Role\"",
+   "TH. x=1003 w=212 \"Last Login\"",
+   "TH. x=1215 w=144 \"Status\""
+  ],
+  "nBefore": 13,
+  "nAfter": 13
+ },
+ "master-data": "same",
+ "settings": "same"
+}
